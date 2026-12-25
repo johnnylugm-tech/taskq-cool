@@ -1,0 +1,347 @@
+{
+  "deliverable": "/Users/johnny/projects/taskq-cool/01-requirements/SRS.md",
+  "canonical": "/Users/johnny/projects/taskq-cool/SPEC.md",
+  "mode": "srs_vs_spec",
+  "spec_present": true,
+  "summary": {
+    "total_ac": 22,
+    "total_acceptance_criteria": 111,
+    "canonical_units": 2,
+    "canonical_unit_max_chars": 7406,
+    "verdict_counts": {
+      "transcribed": 0,
+      "overlaps_canonical": 12,
+      "cites_canonical": 8,
+      "unmatched_and_uncited": 2
+    },
+    "citation_counts": {
+      "cited": 10,
+      "resolves": 10,
+      "does_not_resolve": 0
+    },
+    "over_spec_threshold": 0.7,
+    "high_score_count": 1
+  },
+  "fr_coverage": {
+    "in_spec_only": [],
+    "in_srs_only": [],
+    "in_both": [
+      "FR-01",
+      "FR-02",
+      "FR-03",
+      "FR-04",
+      "FR-05",
+      "FR-06",
+      "FR-07",
+      "FR-08",
+      "FR-09",
+      "FR-10"
+    ]
+  },
+  "config_keys": {
+    "declared": [
+      "TASKQ_CORS_ORIGINS",
+      "TASKQ_DB_POOL_SIZE",
+      "TASKQ_DB_URL",
+      "TASKQ_DRAIN_TIMEOUT",
+      "TASKQ_HOST",
+      "TASKQ_LOG_FORMAT",
+      "TASKQ_LOG_LEVEL",
+      "TASKQ_MAX_CONCURRENT",
+      "TASKQ_PORT",
+      "TASKQ_RATE_BURST",
+      "TASKQ_RATE_PER_SEC",
+      "TASKQ_TASK_TIMEOUT"
+    ],
+    "absent_from_srs": []
+  },
+  "machine_block_parity": [],
+  "per_ac": [
+    {
+      "label": "FR-01",
+      "fr_id": "FR-01",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.5,
+        "best_match_ratio": 0.5,
+        "derived_present": true,
+        "verdict": "overlaps_canonical",
+        "citation": "DERIVED: SPEC.md lines 168 — SPEC.md:88 lists 名稱唯一 under 422 while SPEC.md:168 and SPEC.md:364 give 409 for 名稱衝突; duplicate name is assigned to AC-1.7 (OI-03).",
+        "citation_resolves": true
+      }
+    },
+    {
+      "label": "FR-02",
+      "fr_id": "FR-02",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.66,
+        "best_match_ratio": 0.34,
+        "derived_present": false,
+        "verdict": "unmatched_and_uncited",
+        "citation": null,
+        "citation_resolves": null
+      }
+    },
+    {
+      "label": "FR-03",
+      "fr_id": "FR-03",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.463,
+        "best_match_ratio": 0.537,
+        "derived_present": false,
+        "verdict": "overlaps_canonical",
+        "citation": null,
+        "citation_resolves": null
+      }
+    },
+    {
+      "label": "FR-04",
+      "fr_id": "FR-04",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.412,
+        "best_match_ratio": 0.588,
+        "derived_present": false,
+        "verdict": "overlaps_canonical",
+        "citation": null,
+        "citation_resolves": null
+      }
+    },
+    {
+      "label": "FR-05",
+      "fr_id": "FR-05",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.5,
+        "best_match_ratio": 0.5,
+        "derived_present": false,
+        "verdict": "overlaps_canonical",
+        "citation": null,
+        "citation_resolves": null
+      }
+    },
+    {
+      "label": "FR-06",
+      "fr_id": "FR-06",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.382,
+        "best_match_ratio": 0.618,
+        "derived_present": false,
+        "verdict": "overlaps_canonical",
+        "citation": null,
+        "citation_resolves": null
+      }
+    },
+    {
+      "label": "FR-07",
+      "fr_id": "FR-07",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.391,
+        "best_match_ratio": 0.609,
+        "derived_present": false,
+        "verdict": "overlaps_canonical",
+        "citation": null,
+        "citation_resolves": null
+      }
+    },
+    {
+      "label": "FR-08",
+      "fr_id": "FR-08",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.459,
+        "best_match_ratio": 0.541,
+        "derived_present": false,
+        "verdict": "overlaps_canonical",
+        "citation": null,
+        "citation_resolves": null
+      }
+    },
+    {
+      "label": "FR-09",
+      "fr_id": "FR-09",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.5,
+        "best_match_ratio": 0.5,
+        "derived_present": false,
+        "verdict": "overlaps_canonical",
+        "citation": null,
+        "citation_resolves": null
+      }
+    },
+    {
+      "label": "FR-10",
+      "fr_id": "FR-10",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.333,
+        "best_match_ratio": 0.667,
+        "derived_present": false,
+        "verdict": "overlaps_canonical",
+        "citation": null,
+        "citation_resolves": null
+      }
+    },
+    {
+      "label": "NFR-01",
+      "fr_id": "NFR-01",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.58,
+        "best_match_ratio": 0.42,
+        "derived_present": true,
+        "verdict": "cites_canonical",
+        "citation": "DERIVED: SPEC.md lines 177-183 — canonical bullets verbatim; the coverage note is a harness annotation",
+        "citation_resolves": true
+      }
+    },
+    {
+      "label": "NFR-02",
+      "fr_id": "NFR-02",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.584,
+        "best_match_ratio": 0.416,
+        "derived_present": true,
+        "verdict": "cites_canonical",
+        "citation": "DERIVED: SPEC.md lines 185-194 — canonical bullets verbatim; coverage notes are harness annotations",
+        "citation_resolves": true
+      }
+    },
+    {
+      "label": "NFR-03",
+      "fr_id": "NFR-03",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.479,
+        "best_match_ratio": 0.521,
+        "derived_present": false,
+        "verdict": "overlaps_canonical",
+        "citation": null,
+        "citation_resolves": null
+      }
+    },
+    {
+      "label": "NFR-04",
+      "fr_id": "NFR-04",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.673,
+        "best_match_ratio": 0.327,
+        "derived_present": true,
+        "verdict": "cites_canonical",
+        "citation": "DERIVED: SPEC.md lines 206-212 — canonical bullets verbatim; coverage notes are harness annotations",
+        "citation_resolves": true
+      }
+    },
+    {
+      "label": "NFR-05",
+      "fr_id": "NFR-05",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.516,
+        "best_match_ratio": 0.484,
+        "derived_present": false,
+        "verdict": "overlaps_canonical",
+        "citation": null,
+        "citation_resolves": null
+      }
+    },
+    {
+      "label": "NFR-06",
+      "fr_id": "NFR-06",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.667,
+        "best_match_ratio": 0.333,
+        "derived_present": true,
+        "verdict": "cites_canonical",
+        "citation": "DERIVED: SPEC.md lines 220-232 — canonical bullets verbatim (plus line 377); coverage notes are harness annotations",
+        "citation_resolves": true
+      }
+    },
+    {
+      "label": "NFR-07",
+      "fr_id": "NFR-07",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.579,
+        "best_match_ratio": 0.421,
+        "derived_present": true,
+        "verdict": "cites_canonical",
+        "citation": "DERIVED: SPEC.md lines 234-240 — canonical bullets verbatim; coverage notes are harness annotations",
+        "citation_resolves": true
+      }
+    },
+    {
+      "label": "NFR-08",
+      "fr_id": "NFR-08",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.795,
+        "best_match_ratio": 0.205,
+        "derived_present": true,
+        "verdict": "cites_canonical",
+        "citation": "DERIVED: SPEC.md lines 242-247 — canonical bullets verbatim; coverage notes are harness annotations",
+        "citation_resolves": true
+      }
+    },
+    {
+      "label": "NFR-09",
+      "fr_id": "NFR-09",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.693,
+        "best_match_ratio": 0.307,
+        "derived_present": true,
+        "verdict": "cites_canonical",
+        "citation": "DERIVED: SPEC.md lines 249-257 — canonical bullets verbatim; the 100% line-coverage row (line 358) is placed here because SPEC.md names no NFR for it",
+        "citation_resolves": true
+      }
+    },
+    {
+      "label": "NFR-10",
+      "fr_id": "NFR-10",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.54,
+        "best_match_ratio": 0.46,
+        "derived_present": true,
+        "verdict": "overlaps_canonical",
+        "citation": "DERIVED: SPEC.md lines 259-264 — canonical bullets verbatim; coverage notes are harness annotations",
+        "citation_resolves": true
+      }
+    },
+    {
+      "label": "NFR-11",
+      "fr_id": "NFR-11",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.621,
+        "best_match_ratio": 0.379,
+        "derived_present": false,
+        "verdict": "unmatched_and_uncited",
+        "citation": null,
+        "citation_resolves": null
+      }
+    },
+    {
+      "label": "NFR-12",
+      "fr_id": "NFR-12",
+      "unit": "requirement",
+      "score": {
+        "over_spec_score": 0.556,
+        "best_match_ratio": 0.444,
+        "derived_present": true,
+        "verdict": "cites_canonical",
+        "citation": "DERIVED: SPEC.md lines 273-281 — canonical steps verbatim; the .env.example row (line 382) is placed here because SPEC.md names no NFR for it",
+        "citation_resolves": true
+      }
+    }
+  ]
+}
