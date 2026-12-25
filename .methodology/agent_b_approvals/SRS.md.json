@@ -40,5 +40,18 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "27a405f933abf54e88c27131f69194170fadee137f3a807b74344951e77a7c97"
+  "reviewed_sha256": "fadc6bc890311f724f918542120309319bd0ab141d33d39314771598c9f3d94d",
+  "change_reviews": [
+    {
+      "from": "27a405f933abf54e88c27131f69194170fadee137f3a807b74344951e77a7c97",
+      "to": "fadc6bc890311f724f918542120309319bd0ab141d33d39314771598c9f3d94d",
+      "reason": "老闆，SRS.md 的唯一變更是 SRS.md:501 新增 FR-01-deferred 的決議：7 個黑名單字元，含任一字元回 422。它補上 SPEC.md:88 未定義的字元集合，沒有刪除或弱化任何需求、約束、威脅或高風險模組；格式符合 phase2_plan 要求的 `FR-01-deferred: resolved — <decision>`。與 SAD.md:297、TEST_SPEC.md:60 及 72-77（7 個字元各有案例）、SAB.json 的 decision_issues 一致；T-05（TEST_SPEC.md:143）直接寫入資料列，不受輸入驗證影響。未驗證：「沿用第 1 輪 taskq SPEC」與 stakeholder 決定只有該行自身的紀錄。非阻擋事項：SRS.md:114 與 491 仍寫「見 OI-01 / stakeholder to supply」，SPEC_TRACKING.md:21 仍列 OI-01 為 Open。",
+      "citations": [
+        "01-requirements/SRS.md:501",
+        "01-requirements/SRS.md:114",
+        "01-requirements/SRS.md:491"
+      ],
+      "gaps": []
+    }
+  ]
 }
