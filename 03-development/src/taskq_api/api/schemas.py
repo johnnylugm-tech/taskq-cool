@@ -1,0 +1,51 @@
+"""Request and response models. [FR-01]
+
+Citations: 01-requirements/SRS.md#L106; 02-architecture/SAD.md#L108
+"""
+
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, field_validator
+
+from taskq_api.models.domain import TaskStatus
+from taskq_api.models.validation import validate_command, validate_text
+
+
+class TaskCreate(BaseModel):
+    """Body of ``POST /v1/tasks``. [FR-01]
+
+    Citations: 01-requirements/SRS.md#L106; 01-requirements/SRS.md#L114
+    """
+
+    name: str
+    command: str
+
+    _check_name = field_validator("name")(validate_text)
+    _check_command = field_validator("command")(validate_command)
+
+
+class TaskOut(BaseModel):
+    """All fields of a task. [FR-01]
+
+    Citations: 01-requirements/SRS.md#L108
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    name: str
+    command: str
+    status: TaskStatus
+    created_at: datetime
+
+
+class TaskPage(BaseModel):
+    """One page of tasks. [FR-01]
+
+    Citations: 01-requirements/SRS.md#L109
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    items: list[TaskOut]
+    next_cursor: str | None

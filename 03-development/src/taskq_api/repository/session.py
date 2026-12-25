@@ -1,0 +1,44 @@
+"""Engine and transaction boundary. [FR-01]
+
+Citations: 02-architecture/SAD.md#L121; 02-architecture/SAD.md#L154
+"""
+
+from collections.abc import Iterator
+from contextlib import contextmanager
+
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session, sessionmaker
+
+from taskq_api.repository.task_repo import TaskRepository
+
+
+class UnitOfWork:
+    """Repositories sharing one transaction. [FR-01]
+
+    Citations: 02-architecture/SAD.md#L154
+    """
+
+    def __init__(self, session: Session) -> None:
+        """Expose repositories over ``session``. [FR-01]
+
+        Citations: 02-architecture/SAD.md#L154
+        """
+        self.tasks = TaskRepository(session)
+
+
+def make_session_factory(db_url: str) -> sessionmaker[Session]:
+    """Create the engine and its session factory. [FR-01]
+
+    Citations: 02-architecture/SAD.md#L121
+    """
+    return sessionmaker(create_engine(db_url))
+
+
+@contextmanager
+def session_scope(factory: sessionmaker[Session]) -> Iterator[UnitOfWork]:
+    """Commit on success, roll back on any exception. [FR-01]
+
+    Citations: 01-requirements/SRS.md#L110; 02-architecture/SAD.md#L199
+    """
+    with factory.begin() as session:
+        yield UnitOfWork(session)

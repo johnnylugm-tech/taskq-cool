@@ -1,0 +1,76 @@
+"""SQLAlchemy table mappings. [FR-01]
+
+Citations: 02-architecture/SAD.md#L122; 02-architecture/SAD.md#L241-L244
+"""
+
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, Index
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+
+class Base(DeclarativeBase):
+    """Declarative base. [FR-01]
+
+    Citations: 02-architecture/SAD.md#L122
+    """
+
+
+class TaskRow(Base):
+    """``tasks`` table. [FR-01]
+
+    Citations: 01-requirements/SRS.md#L108
+    """
+
+    __tablename__ = "tasks"
+    __table_args__ = (
+        Index("ix_tasks_created_at_id", "created_at", "id"),
+        Index("ix_tasks_status_created_at_id", "status", "created_at", "id"),
+    )
+
+    id: Mapped[str] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(unique=True)
+    command: Mapped[str]
+    status: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class TaskResultRow(Base):
+    """``task_results`` table. [FR-01]
+
+    Citations: 01-requirements/SRS.md#L110
+    """
+
+    __tablename__ = "task_results"
+
+    id: Mapped[str] = mapped_column(primary_key=True)
+    task_id: Mapped[str] = mapped_column(ForeignKey("tasks.id"), index=True)
+    exit_code: Mapped[int | None]
+    stdout_tail: Mapped[str]
+    stderr_tail: Mapped[str]
+    duration_ms: Mapped[int]
+    finished_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class TagRow(Base):
+    """``tags`` table. [FR-01]
+
+    Citations: 02-architecture/SAD.md#L132
+    """
+
+    __tablename__ = "tags"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(unique=True)
+
+
+class TaskTagRow(Base):
+    """``task_tags`` link table. [FR-01]
+
+    Citations: 02-architecture/SAD.md#L132
+    """
+
+    __tablename__ = "task_tags"
+
+    task_id: Mapped[str] = mapped_column(ForeignKey("tasks.id"), primary_key=True)
+    tag_id: Mapped[int] = mapped_column(ForeignKey("tags.id"), primary_key=True)

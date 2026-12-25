@@ -1,0 +1,89 @@
+"""Task CRUD routes. [FR-01]
+
+Citations: 01-requirements/SRS.md#L106-L118; 02-architecture/SAD.md#L164-L169
+"""
+
+import asyncio
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query, Security
+
+from taskq_api.api.deps import authorize, get_uow
+from taskq_api.api.schemas import TaskCreate, TaskOut, TaskPage
+from taskq_api.models.domain import TaskStatus
+from taskq_api.repository.session import UnitOfWork
+from taskq_api.service import tasks as service
+
+router = APIRouter(prefix="/v1/tasks", tags=["tasks"])
+
+# "function" scope commits before the response is sent.
+Uow = Annotated[UnitOfWork, Depends(get_uow, scope="function")]
+
+
+@router.post(
+    "",
+    status_code=201,
+    response_model=TaskOut,
+    summary="Create a task",
+    description="Store a new pending task. Requires the write scope.",
+    dependencies=[Security(authorize, scopes=["write"])],
+)
+async def create_task(body: TaskCreate, uow: Uow):
+    """Create a task. [FR-01]
+
+    Citations: 01-requirements/SRS.md#L106-L107
+    """
+    return await asyncio.to_thread(service.create_task, uow, body.name, body.command)
+
+
+@router.get(
+    "/{task_id}",
+    response_model=TaskOut,
+    summary="Get a task",
+    description="Return all fields of one task. Requires the read scope.",
+    dependencies=[Security(authorize, scopes=["read"])],
+)
+async def get_task(task_id: str, uow: Uow):
+    """Get a task. [FR-01]
+
+    Citations: 01-requirements/SRS.md#L108
+    """
+    return await asyncio.to_thread(service.get_task, uow, task_id)
+
+
+@router.get(
+    "",
+    response_model=TaskPage,
+    summary="List tasks",
+    description="Cursor-paginated task list. Requires the read scope.",
+    dependencies=[Security(authorize, scopes=["read"])],
+)
+async def list_tasks(
+    uow: Uow,
+    status: TaskStatus | None = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    cursor: Annotated[str | None, Query(max_length=512)] = None,
+):
+    """List tasks. [FR-01]
+
+    Citations: 01-requirements/SRS.md#L109; 01-requirements/SRS.md#L117-L118
+    """
+    items, next_cursor = await asyncio.to_thread(
+        service.list_tasks, uow, status, limit, cursor
+    )
+    return {"items": items, "next_cursor": next_cursor}
+
+
+@router.delete(
+    "/{task_id}",
+    status_code=204,
+    summary="Delete a task",
+    description="Delete a task and its results. Requires the admin scope.",
+    dependencies=[Security(authorize, scopes=["admin"])],
+)
+async def delete_task(task_id: str, uow: Uow) -> None:
+    """Delete a task. [FR-01]
+
+    Citations: 01-requirements/SRS.md#L110
+    """
+    await asyncio.to_thread(service.delete_task, uow, task_id)
