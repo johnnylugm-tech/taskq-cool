@@ -29,7 +29,8 @@
         "taskq_api.api.tasks",
         "taskq_api.api.runs",
         "taskq_api.api.health",
-        "taskq_api.api.metrics"
+        "taskq_api.api.metrics",
+        "taskq_api.api"
       ],
       "allowed_dependencies": [
         "service",
@@ -50,7 +51,8 @@
         "taskq_api.service.auth",
         "taskq_api.service.ratelimit",
         "taskq_api.service.health",
-        "taskq_api.service.metrics"
+        "taskq_api.service.metrics",
+        "taskq_api.service"
       ],
       "allowed_dependencies": [
         "repository",
@@ -68,7 +70,8 @@
         "taskq_api.repository.result_repo",
         "taskq_api.repository.key_repo",
         "taskq_api.repository.rate_repo",
-        "taskq_api.repository.schema_state"
+        "taskq_api.repository.schema_state",
+        "taskq_api.repository"
       ],
       "allowed_dependencies": [
         "models",
@@ -81,7 +84,8 @@
       "modules": [
         "taskq_api.models.domain",
         "taskq_api.models.validation",
-        "taskq_api.models.redaction"
+        "taskq_api.models.redaction",
+        "taskq_api.models"
       ],
       "allowed_dependencies": []
     },
