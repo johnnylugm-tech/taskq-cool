@@ -1,22 +1,20 @@
 {
   "fr": "SAD.md",
   "review_status": "APPROVE",
-  "reason": "I read SAD.md and SRS.md from disk. FR-01 to FR-10 each map to at least one module (SAD 137-148, repeated in the SAB at 431-441), and NFR-01 to NFR-12 each have a design response and verification. All 12 SAB dimensions match the SRS `dimension:` values, all types are legal, NFR-08 carries scope_layers for service and repository, and phase is a bare int. The module dependency table shows no cycle. No directory exceeds 15 files. The SEC block has four boundaries and twelve threats, each with one verified_by test name. `generate_sab.py --validate` passes. I did not run import-linter or CRG because the source does not exist yet, so the 50-node community limit is unverified. The remaining gaps are all low severity.",
+  "reason": "Checked SAD.md against SRS.md on disk. All ten FRs map to at least one module in the FR table and the SAB, and all twelve NFRs have a design response and a traceability entry. NFR dimension values match SRS.md, the type values are legal, and phase is the bare int 2. The harness validate_sab_block returns no errors. The declared module dependencies show no cycle, no directory exceeds 15 files, and the SEC block has boundaries and threats with one test name each. The gaps below are all low severity and do not block Phase 3.",
   "citations": [
-    "02-architecture/SAD.md:9",
+    "02-architecture/SAD.md:22",
     "02-architecture/SAD.md:92",
-    "02-architecture/SAD.md:135-148",
-    "02-architecture/SAD.md:157",
-    "02-architecture/SAD.md:267-282",
-    "02-architecture/SAD.md:303",
-    "02-architecture/SAD.md:308",
-    "02-architecture/SAD.md:408",
-    "02-architecture/SAD.md:459-463",
-    "02-architecture/SAD.md:489",
-    "01-requirements/SRS.md:237",
-    "01-requirements/SRS.md:323",
-    "01-requirements/SRS.md:368",
-    "01-requirements/SRS.md:491"
+    "02-architecture/SAD.md:139-148",
+    "02-architecture/SAD.md:199",
+    "02-architecture/SAD.md:219",
+    "02-architecture/SAD.md:315",
+    "02-architecture/SAD.md:415",
+    "02-architecture/SAD.md:496",
+    "01-requirements/SRS.md:45-46",
+    "01-requirements/SRS.md:175",
+    "01-requirements/SRS.md:178",
+    "01-requirements/SRS.md:330"
   ],
   "docs_embedded": [
     "SRS.md",
@@ -26,28 +24,36 @@
   "gaps": [
     {
       "severity": "low",
-      "evidence_type": "methodology_artifact",
-      "canonical_ref": "02-architecture/SAD.md:301",
-      "message": "Section 5 still says 'Filled in the SAB Generation phase from §2 and §6', but the SAB block below it is already filled. The sentence is stale.",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "01-requirements/SRS.md:45-46",
+      "message": "SAD.md names no consumer for TASKQ_HOST or TASKQ_PORT. The service is started with `uvicorn taskq_api.app:app`, which does not read these variables, and no CLI serve command is designed.",
       "fr_id": null,
       "category": "nit"
     },
     {
       "severity": "low",
       "evidence_type": "over_interpretation",
-      "canonical_ref": "02-architecture/SAD.md:192-194",
-      "message": "The sequence diagram in §3.2 shows 'handler calls service' coming from api.deps, and a commit/rollback arrow going straight from repository to Client. Both disagree with the layering described in the text. There is no separate route-handler participant.",
-      "fr_id": "FR-03",
+      "canonical_ref": "01-requirements/SRS.md:175",
+      "message": "SAD.md:199 says get_uow commits on success but not whether the commit happens before the response is sent. For a FastAPI yield dependency this depends on the framework version and dependency scope (Requires Verification; no version is pinned yet). A commit failure after a 2xx has been sent could not be reported to the client.",
+      "fr_id": "FR-06",
       "category": "nit"
     },
     {
       "severity": "low",
       "evidence_type": "over_interpretation",
-      "canonical_ref": "01-requirements/SRS.md:187",
-      "message": "SAD line 131 creates rate_buckets in v1, while AC-7.2 says v1 creates only tasks and api_keys. The SAD records this as OI-02 (line 291) and follows SPEC §5.2. Stakeholder confirmation is still pending, and the AC-7.2 test expectations must match the choice.",
-      "fr_id": "FR-07",
+      "canonical_ref": "01-requirements/SRS.md:178",
+      "message": "The repository.session design mentions engine and pool but does not state pool_pre_ping=True from AC-6.5.",
+      "fr_id": "FR-06",
+      "category": "nit"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "methodology_artifact",
+      "canonical_ref": "02-architecture/SAD.md:219",
+      "message": "The task execution sequence diagram draws the 202 response as a self-message (A-->>A) because it has no client participant.",
+      "fr_id": "FR-02",
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "dce9eebd194a954c328853c58fff9389dabf0a8a9f8694517a201f8ac4459b55"
+  "reviewed_sha256": "0f582ae892eb48adff0338c8b7262fafe044158955570a00056ba23de7021a1b"
 }

@@ -1,60 +1,82 @@
 {
   "fr": "TEST_SPEC.md",
   "review_status": "APPROVE",
-  "reason": "I read TEST_SPEC.md in full, SRS sections 2-8, SAD from section 2.2 through section 6, and the ADR traceability matrix. A script over the tables found 158 catalogued and 31 deferred cases, matching the Summary and its per-type counts, with no duplicate names, no case lacking a sub-assertion, and no predicate using an undeclared input. All FR-01..FR-10 have table rows, Classification and Active Patterns; the NFR Pattern Activation table is filled, and the NP-13 and NP-15 cases cited to SAD modules are present. Unit and static NFRs sit in the Deferred table, and integration-level NFRs have concrete Inputs and Sub-assertions. check-property-spec and check-test-spec-consistency both report OK with 0 contradictions; their needs-review items are expected production-output predicates. I confirm t",
+  "reason": "I read TEST_SPEC.md in full and checked it against SRS.md and SAD.md. All ten FRs have table rows with happy-path and validation cases, and every FR acceptance-criterion ID is referenced by at least one case. NFR criteria are covered by a case, a Deferred table row or an explicit Deferred line. A recount matches the summary: 166 catalogued plus 31 deferred, 197 unique names, and no TEST_INVENTORY.yaml test name is missing. check-test-spec-consistency reports 0 contradictions and check-property-spec passes. Their needs-review items were judged by reading the tables, and I confirm the four accepted properties. The commit-before-response caveat from the ADR review is covered by the FR-06 commit-failure case. The remaining gaps are low severity and do not block Phase 3.",
   "citations": [
-    "02-architecture/TEST_SPEC.md:142",
-    "02-architecture/TEST_SPEC.md:143",
-    "02-architecture/TEST_SPEC.md:271",
-    "02-architecture/TEST_SPEC.md:281",
-    "02-architecture/TEST_SPEC.md:348",
-    "02-architecture/TEST_SPEC.md:450",
-    "02-architecture/TEST_SPEC.md:767",
+    "02-architecture/TEST_SPEC.md:122",
+    "02-architecture/TEST_SPEC.md:279",
+    "02-architecture/TEST_SPEC.md:291",
+    "02-architecture/TEST_SPEC.md:326",
+    "02-architecture/TEST_SPEC.md:339",
+    "02-architecture/TEST_SPEC.md:342",
+    "02-architecture/TEST_SPEC.md:419",
+    "02-architecture/TEST_SPEC.md:476",
+    "02-architecture/TEST_SPEC.md:618",
+    "02-architecture/TEST_SPEC.md:702",
+    "02-architecture/TEST_SPEC.md:785",
     "01-requirements/SRS.md:165",
-    "02-architecture/SAD.md:220",
-    "02-architecture/SAD.md:223",
-    "02-architecture/adr/ADR.md:35"
+    "01-requirements/SRS.md:177",
+    "01-requirements/SRS.md:217",
+    "02-architecture/SAD.md:157",
+    "02-architecture/SAD.md:300"
   ],
   "docs_embedded": [
     "SRS.md",
     "SAD.md",
     "ADR.md",
-    "TEST_SPEC.md"
+    "TEST_SPEC.md",
+    "TEST_INVENTORY.yaml"
   ],
   "confidence": 0.9,
   "gaps": [
     {
       "severity": "low",
-      "evidence_type": "methodology_artifact",
-      "canonical_ref": "02-architecture/TEST_SPEC.md:271",
-      "message": "FR-05, FR-07 (line 348) and FR-09 (line 450) have no row typed 'validation', although the checklist calls happy_path plus validation mandatory. Their rejection and failure paths are covered (FR-05 cases 3 and 8, FR-07 case 13, FR-09 cases 3 and 4) under other types, so this is a labelling gap.",
-      "fr_id": "FR-05",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "02-architecture/TEST_SPEC.md:339",
+      "message": "test_fr06_relationship_queries_eager_load_without_n_plus_1 does not name the operation or endpoint whose statements are counted. TaskOut as asserted in FR-01 carries no tags, so the case could be written against a path that reads no relationship and pass without exercising AC-6.4.",
+      "fr_id": "FR-06",
       "category": "nit"
     },
     {
       "severity": "low",
       "evidence_type": "over_interpretation",
-      "canonical_ref": "01-requirements/SRS.md:130",
-      "message": "No case covers GET /v1/tasks/{id}/runs for an unknown task id. FR-02 case 8 covers only ordering and count, and the unknown-id cases exercise other operations.",
-      "fr_id": "FR-02",
-      "category": "nit"
-    },
-    {
-      "severity": "low",
-      "evidence_type": "methodology_artifact",
-      "canonical_ref": "02-architecture/TEST_SPEC.md:6",
-      "message": "The header says TEST_INVENTORY.yaml names are all preserved, which holds, but 63 TEST_SPEC test names do not appear in TEST_INVENTORY.yaml. TEST_SPEC declares itself the single source of truth; confirm no downstream check treats the inventory as complete.",
+      "canonical_ref": "02-architecture/TEST_SPEC.md:618",
+      "message": "test_nfr04_secret_lines_redacted_in_logs_and_error_bodies has no precondition saying how secret_line reaches a log record or an error body. With fixed safe detail strings, the body assertion can pass without any redaction taking place.",
       "fr_id": null,
       "category": "nit"
     },
     {
       "severity": "low",
       "evidence_type": "over_interpretation",
-      "canonical_ref": "02-architecture/adr/ADR.md:35",
-      "message": "Upstream ADR caveats on config injection into service.executor and service.ratelimit, pg8000 licence verification, and the FR-09 metrics row in the ADR matrix remain ADR/SAD matters. TEST_SPEC does not resolve them; metrics behaviour itself is tested by FR-09 cases 5 and 6.",
+      "canonical_ref": "02-architecture/TEST_SPEC.md:476",
+      "message": "The metrics case requires rejected_requests=3 but gives no rate_burst or precondition for producing the rejections. The Conventions default is a burst high enough not to interfere, so the implementer must infer a small burst and a separate key for the admin request.",
       "fr_id": "FR-09",
+      "category": "nit"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "01-requirements/SRS.md:165",
+      "message": "The row-level lock of AC-5.3 is checked only through write-before-read ordering and transaction identity on SQLite. No case exercises PostgreSQL locking.",
+      "fr_id": "FR-05",
+      "category": "nit"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "02-architecture/TEST_SPEC.md:702",
+      "message": "The AC-N2.1 static case adopts the builtin-only reading of exec( while SAD 4.1 records OI-04 as unresolved and needing a stakeholder decision. The precondition states that it is open.",
+      "fr_id": null,
+      "category": "nit"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "methodology_artifact",
+      "canonical_ref": "02-architecture/TEST_SPEC.md:424",
+      "message": "FR-08 lists NP-03, which the activation table defines as rate limit 429, and the T-06 process-group case derives from it. The threat concerns resource exhaustion, so the pattern label does not match; the test content is unaffected.",
+      "fr_id": "FR-08",
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "e285fd34e151d58da4d645e5871af846c77266ef86a7a335282d255f0608c64c"
+  "reviewed_sha256": "a06798c58cdc8464074664dbdb72042b29680c9884d128add52172cb72aee02c"
 }

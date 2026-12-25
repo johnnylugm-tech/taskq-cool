@@ -2,7 +2,7 @@
 
 **Checkpoint**: `P2-exit-20261225`  
 **Phase**: P2 — Architecture & Design  
-**Generated**: 2026-12-25T13:26:15Z
+**Generated**: 2026-12-25T13:52:38Z
 
 > ⚠️  **開始下一個工作階段前，請先執行 `/compact` 壓縮上下文**，再從「接下來的工作」繼續。
 
@@ -53,7 +53,7 @@ P2 phase completed — pushed for record.
 
 ## 交付物清單
 
-- `02-architecture/SAD.md` ✅ (604L)
+- `02-architecture/SAD.md` ✅ (611L)
 
 ## 目前執行狀況
 
@@ -130,28 +130,33 @@ P2 phase completed — pushed for record.
   - ? / persist-TEST_SPEC.md-try1: **complete**
   - ? / sab-generation: **complete**
   - ? / aci-post-sab: **complete**
+  - ? / changed-docs-2-1: **complete**
+  - ? / b-sad-final-r1: **complete**
+  - ? / stale-approvals-2: **complete**
+  - ? / changed-docs-2-2: **complete**
+  - ? / stale-approvals-3: **complete**
 
 **Recently Committed Files:**
+  - `.methodology/SAB.json`
+  - `.methodology/agent_b_approvals/SAD.md.json`
+  - `.methodology/degradations.jsonl`
+  - `.methodology/workflow_blocks.jsonl`
+  - `00-summary/Phase2_STAGE_PASS.md`
+  - `01-requirements/SRS.md`
+  - `01-requirements/TRACEABILITY_MATRIX.md`
+  - `02-architecture/SAD.md`
+  - `02-architecture/TEST_SPEC.md`
+  - `.importlinter`
+  - `.methodology/agent_b_approvals/ADR.md.json`
+  - `.methodology/agent_b_approvals/TEST_SPEC.md.json`
   - `.methodology/state.json`
+  - `.methodology/trace/attestation.json`
+  - `02-architecture/adr/ADR.md`
+  - `HANDOVER.md`
   - `.methodology/fr_progress.json`
   - `00-summary/Phase1_STAGE_PASS.md`
-  - `01-requirements/TRACEABILITY_MATRIX.md`
   - `CLAUDE.md`
-  - `HANDOVER.md`
   - `.methodology/.state.lock`
-  - `.methodology/agent_b_approvals/SPEC_TRACKING.md.json`
-  - `.methodology/agent_b_approvals/SRS.md.json`
-  - `.methodology/agent_b_approvals/TEST_INVENTORY.yaml.json`
-  - `.methodology/trace/attestation.json`
-  - `01-requirements/SPEC_TRACKING.md`
-  - `01-requirements/SRS.md`
-  - `TEST_INVENTORY.yaml`
-  - `srs_vs_spec_diff.json`
-  - `.github/workflows/harness_quality_gate.yml`
-  - `.gitignore`
-  - `.gitleaks.toml`
-  - `.gitmodules`
-  - `.methodology/phase1_plan.md`
 
 ## 接下來的工作
 

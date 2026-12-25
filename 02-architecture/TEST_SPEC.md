@@ -57,7 +57,7 @@ The SAD declares no cache and no network client, so the cache and retry-backoff 
 | 7 | `test_fr01_empty_command_rejected` | command=""; expected_valid="False" | rejected | validation | Q2; AC-1.6 |
 | 8 | `test_fr01_command_over_1000_chars_rejected` | command_char="a"; command_length="1001"; expected_valid="False" | rejected | boundary | Q3; AC-1.6 |
 | 9 | `test_fr01_command_at_1000_chars_accepted` | command_char="a"; command_length="1000"; expected_valid="True" | accepted | boundary | Q3; AC-1.6 |
-| 10 | `test_fr01_command_with_blacklisted_injection_chars_rejected` | command="echo a; rm b"; expected_valid="False"; precondition="forbidden set decided under FR-01-deferred (SRS section 7): semicolon, pipe, ampersand, dollar, greater-than, less-than, backtick; reject each of the seven individually, the sample shows the semicolon" | rejected | validation | Q2; AC-1.6 |
+| 10 | `test_fr01_command_with_blacklisted_injection_chars_rejected` | command="echo a; rm b"; expected_valid="False"; precondition="forbidden set decided under FR-01-deferred (SRS section 7); this row is the semicolon, cases 22-27 are the other six" | rejected | validation | Q2; AC-1.6 |
 | 11 | `test_fr01_invalid_body_returns_422_problem_json` | command=""; name="bad"; expected_status="422"; expected_media="application/problem+json"; state_mode="isolate_per_test" | 422 problem+json | validation | Q6/NP-04; AC-1.6 |
 | 12 | `test_fr01_duplicate_name_returns_409` | name="dup"; command="echo hi"; create_count="2"; expected_status="409"; state_mode="isolate_per_test" | second create is 409 | validation | Q2; AC-1.7 |
 | 13 | `test_fr01_unknown_task_id_returns_404_problem_json` | task_id="00000000-0000-0000-0000-000000000000"; expected_status="404"; expected_type="/errors/not-found"; state_mode="isolate_per_test" | 404 problem+json | validation | Q2; AC-1.8 |
@@ -69,6 +69,12 @@ The SAD declares no cache and no network client, so the cache and retry-backoff 
 | 19 | `test_fr01_delete_task_failure_keeps_task_results_and_tag_links` | fault="task_row_delete_raises"; seeded_result_rows="2"; seeded_tag_links="1"; scope="admin"; expected_status="500"; precondition="an engine event raises on the DELETE of the tasks row, after the result and tag-link deletes of the SAD 3.3 order have run"; state_mode="isolate_per_test" | 500; task, both results and the tag link all remain | fault_injection | Q5; AC-1.5 |
 | 20 | `test_fr01_undecodable_cursor_returns_422` | cursor="%%%not-a-cursor"; expected_status="422"; expected_type="/errors/validation"; state_mode="isolate_per_test" | 422 problem+json, tables intact | validation | Q2/NP-12; SEC: T-08 |
 | 21 | `test_fr01_wrong_typed_cursor_returns_422` | cursor_created_at="not-a-timestamp"; cursor_id="not-a-task-id"; expected_status="422"; expected_type="/errors/validation"; precondition="build the cursor with the same encoding as a cursor the API returned, replacing its two keyset values"; state_mode="isolate_per_test" | decodes but fails the type check: 422 | validation | Q2/NP-12; SEC: T-08 |
+| 22 | `test_fr01_command_with_blacklisted_injection_chars_rejected_pipe` | command="echo a \| rm b"; expected_valid="False" | rejected | validation | Q2; AC-1.6; FR-01-deferred |
+| 23 | `test_fr01_command_with_blacklisted_injection_chars_rejected_ampersand` | command="echo a & rm b"; expected_valid="False" | rejected | validation | Q2; AC-1.6; FR-01-deferred |
+| 24 | `test_fr01_command_with_blacklisted_injection_chars_rejected_dollar` | command="echo $HOME"; expected_valid="False" | rejected | validation | Q2; AC-1.6; FR-01-deferred |
+| 25 | `test_fr01_command_with_blacklisted_injection_chars_rejected_greater_than` | command="echo a > b"; expected_valid="False" | rejected | validation | Q2; AC-1.6; FR-01-deferred |
+| 26 | `test_fr01_command_with_blacklisted_injection_chars_rejected_less_than` | command="echo a < b"; expected_valid="False" | rejected | validation | Q2; AC-1.6; FR-01-deferred |
+| 27 | `test_fr01_command_with_blacklisted_injection_chars_rejected_backtick` | command="echo `id`"; expected_valid="False" | rejected | validation | Q2; AC-1.6; FR-01-deferred |
 
 **Sub-assertions**:
 
@@ -92,7 +98,7 @@ The SAD declares no cache and no network client, so the cache and retry-backoff 
 | AC-1.6-empty | `result_is_valid == (expected_valid == "True")` | 7 |
 | AC-1.6-too-long | `result_is_valid == (expected_valid == "True")` | 8 |
 | AC-1.6-at-limit | `result_is_valid == (expected_valid == "True")` | 9 |
-| AC-1.6-blacklist | `result_is_valid == (expected_valid == "True")` | 10 |
+| AC-1.6-blacklist | `result_is_valid == (expected_valid == "True")` | 10, 22, 23, 24, 25, 26, 27 |
 | AC-1.6-media | `expected_media in result_content_type` | 11 |
 | AC-1.7-single-row | `result_rows_with_name == 1` | 12 |
 | AC-1.8-type | `result_type == expected_type` | 13 |
@@ -141,6 +147,7 @@ PROP-FR01-pages-partition: accepted — walking every cursor page must yield eac
 | 17 | `test_fr02_oversize_output_tail_is_bounded` | line_count="200000"; last_line="line-199999"; precondition="seed an awk command printing line-0 to line-199999; SPEC gives no tail size, so the bound is the runner's own constant"; state_mode="isolate_per_test"; subprocess_mode="in_process"; shared_TASKQ_HOME="false" | stored tail is shorter than the output and keeps its end | boundary | Q3; SEC: T-06; SAD 3.3 |
 | 18 | `test_fr02_truncation_drops_leading_partial_secret_line` | secret_prefix="token="; fill_char="Z"; fill_multiple="2"; secret_fragment="ZZZZ"; next_line="after-cut"; precondition="seed a command printing secret_prefix, then fill_char repeated fill_multiple times the runner's tail bound (read from the runner constant), a newline, then next_line"; state_mode="isolate_per_test"; subprocess_mode="in_process"; shared_TASKQ_HOME="false" | the cut secret line is dropped; next_line is kept | boundary | Q3; SEC: T-11; ADR-013 |
 | 19 | `test_fr02_truncated_single_long_line_stored_as_redacted` | secret_prefix="token="; fill_char="Z"; fill_multiple="2"; secret_fragment="ZZZZ"; expected_line="[REDACTED]"; precondition="as the previous case but with no newline anywhere, so the tail holds no complete line start"; state_mode="isolate_per_test"; subprocess_mode="in_process"; shared_TASKQ_HOME="false" | stored tail is [REDACTED] | boundary | Q3; SEC: T-11; ADR-013 |
+| 20 | `test_fr02_stderr_secret_line_redacted` | command="ls token=errsecret123 taskq-plain-missing"; secret_value="errsecret123"; plain_fragment="taskq-plain-missing"; expected_line="[REDACTED]"; precondition="seed the task row directly; ls reports each missing operand on its own stderr line"; state_mode="isolate_per_test"; subprocess_mode="in_process"; shared_TASKQ_HOME="false" | stored stderr_tail has the secret line replaced and the plain line kept | nfr_pattern | Q6/1c/NP-08, NP-14; SEC: T-11; AC-N4.1 |
 
 **Sub-assertions**:
 
@@ -183,6 +190,9 @@ PROP-FR01-pages-partition: accepted — walking every cursor page must yield eac
 | T-11-cut-no-fragment | `secret_fragment not in result_stdout_tail` | 18, 19 |
 | T-11-cut-next-line-kept | `next_line in result_stdout_tail` | 18 |
 | T-11-cut-whole-redacted | `result_stdout_tail == expected_line` | 19 |
+| N4-stderr-redacted | `expected_line in result_stderr_tail` | 20 |
+| N4-stderr-no-secret | `secret_value not in result_stderr_tail` | 20 |
+| N4-stderr-plain-kept | `plain_fragment in result_stderr_tail` | 20 |
 
 ### FR-03: API key authentication
 
@@ -277,8 +287,8 @@ PROP-FR04-monotonic: accepted — access is allowed exactly when the held rank i
 |---|---|---|---|---|---|
 | 1 | `test_fr05_bucket_capacity_limited_to_burst` | burst="3"; rate_per_sec="1"; idle_seconds="1000"; expected_admitted="3" | only 3 admitted after a long idle | boundary | Q3; AC-5.1 |
 | 2 | `test_fr05_bucket_refills_at_rate_per_sec` | burst="10"; rate_per_sec="5"; start_tokens="0"; elapsed_seconds="1"; expected_tokens="5" | 5 tokens after 1 s (injected clock) | happy_path | Q1; AC-5.1 |
-| 3 | `test_fr05_over_limit_returns_429_with_retry_after` | burst="2"; rate_per_sec="0.01"; request_count="3"; expected_status="429"; state_mode="isolate_per_test" | third request 429 with Retry-After | nfr_pattern | Q6/NP-03; AC-5.2 |
-| 4 | `test_fr05_bucket_state_persisted_in_database` | burst="2"; rate_per_sec="0.01"; app_instances="2"; expected_status="429"; precondition="record SQL statements and transaction boundaries of the first admitted request"; state_mode="isolate_per_test" | a second app instance on the same database sees the spent bucket; the bucket write precedes or is the token read, in one transaction | integration | Q7/FR-06; AC-5.3 |
+| 3 | `test_fr05_over_limit_returns_429_with_retry_after` | burst="2"; rate_per_sec="0.01"; request_count="3"; expected_status="429"; state_mode="isolate_per_test" | third request 429 with Retry-After | validation | Q2/NP-03; AC-5.2 |
+| 4 | `test_fr05_bucket_state_persisted_in_database` | burst="2"; rate_per_sec="0.01"; app_instances="2"; first_instance_requests="2"; second_instance_requests="1"; expected_status="429"; precondition="record SQL statements and transaction boundaries of the first admitted request"; state_mode="isolate_per_test" | the first instance admits both requests; the second instance answers 429; the bucket write precedes or is the token read, in one transaction | integration | Q7/FR-06; AC-5.3 |
 | 5 | `test_fr05_concurrent_consume_does_not_over_admit` | burst="5"; rate_per_sec="0.01"; concurrent_requests="25"; expected_admitted="5"; state_mode="shared"; precondition="all 25 callers share one bucket row in a fresh SQLite file" | exactly 5 admitted | nfr_pattern | Q6/1b/NP-13; SAD: taskq_api.repository.rate_repo; AC-5.3 |
 | 6 | `test_fr05_health_endpoints_not_rate_limited` | burst="1"; request_count="10"; paths="/healthz,/readyz"; expected_status="200"; state_mode="isolate_per_test" | all 200 | negative_constraint | Q8; AC-5.4 |
 | 7 | `test_sec_t04_concurrent_requests_do_not_exceed_burst` | burst="3"; rate_per_sec="0.01"; concurrent_requests="12"; expected_admitted="3"; state_mode="shared" | 3 pass, 9 are 429 | nfr_pattern | Q6/1c/NP-03; SEC: T-04 |
@@ -329,6 +339,7 @@ PROP-FR05-bounds: accepted — for any sequence of consumes and elapsed times th
 | 5 | `test_fr06_relationship_queries_eager_load_without_n_plus_1` | small_rows="2"; large_rows="20"; tags_per_task="2"; state_mode="isolate_per_test" | same statement count for both sizes | integration | Q7/FR-01; AC-6.4 |
 | 6 | `test_fr06_engine_pool_size_and_pre_ping_configured` | db_pool_size="7"; expected_pre_ping="True" | engine uses size 7 and pre-ping | happy_path | Q1; AC-6.5 |
 | 7 | `test_fr06_concurrent_requests_use_separate_sessions` | concurrent_requests="10"; pool_size="2"; expected_rows="10"; state_mode="isolate_per_test" | 10 creates all commit with a pool of 2 | nfr_pattern | Q6/1b/NP-13; SAD: taskq_api.repository.session |
+| 8 | `test_fr06_commit_failure_returns_500_and_no_row` | fault="commit_raises"; command="echo hi"; name="commit-fail"; expected_status="500"; expected_rows="0"; precondition="a session before_commit hook raises RuntimeError only for the unit of work that inserts the task, not for the auth and rate-limit transaction"; state_mode="isolate_per_test" | POST /v1/tasks answers 500, never 2xx; no row | fault_injection | Q5; AC-6.2; SAD 3.3 |
 
 **Sub-assertions**:
 
@@ -344,6 +355,9 @@ PROP-FR05-bounds: accepted — for any sequence of consumes and elapsed times th
 | AC-6.5-pre-ping | `result_pre_ping == (expected_pre_ping == "True")` | 6 |
 | NP13-all-committed | `result_row_count == int(expected_rows)` | 7 |
 | NP13-distinct-sessions | `len(set(result_session_ids)) == int(concurrent_requests)` | 7 |
+| AC-6.2-commit-fault-fired | `result_fault_count == 1` | 8 |
+| AC-6.2-commit-fault-status | `result_status_code == int(expected_status)` | 8 |
+| AC-6.2-commit-fault-no-row | `result_row_count == int(expected_rows)` | 8 |
 
 ### FR-07: Schema migration (Alembic v1, v2, v3)
 
@@ -356,11 +370,11 @@ PROP-FR05-bounds: accepted — for any sequence of consumes and elapsed times th
 | 2 | `test_fr07_each_revision_downgrade_works_v2` | from_revision="v2"; to_revision="v1"; db_kind="sqlite_file"; state_mode="isolate_per_test" | downgrade exits cleanly | state_transition | Q4; AC-7.1 |
 | 3 | `test_fr07_each_revision_downgrade_works_v3` | from_revision="v3"; to_revision="v2"; db_kind="sqlite_file"; state_mode="isolate_per_test" | downgrade exits cleanly | state_transition | Q4; AC-7.1 |
 | 4 | `test_fr07_v1_upgrade_and_downgrade_tasks_api_keys` | db_kind="sqlite_file"; state_mode="isolate_per_test" | v1 creates tasks, api_keys and rate_buckets; base drops them | happy_path | Q1; AC-7.2 |
-| 5 | `test_fr07_v2_adds_tags_and_unique_name_index_downgrade_keeps_v1_data` | task_name="keep-me"; db_kind="sqlite_file"; state_mode="isolate_per_test" | v2 adds tags, task_tags, unique index; downgrade keeps the row | nfr_pattern | Q6/NP-11; AC-7.3 |
+| 5 | `test_fr07_v2_adds_tags_and_unique_name_index_downgrade_keeps_v1_data` | task_name="keep-me"; db_kind="sqlite_file"; state_mode="isolate_per_test" | v2 adds tags, task_tags, unique index; downgrade keeps the row | validation | Q2/NP-11; AC-7.3 |
 | 6 | `test_fr07_v3_upgrade_moves_result_json_into_task_results` | exit_code="3"; stdout_tail="out"; db_kind="sqlite_file"; state_mode="isolate_per_test" | row moved; result_json column gone | nfr_pattern | Q6/NP-10; AC-7.4 |
 | 7 | `test_fr07_v3_downgrade_restores_result_json_without_loss` | results_per_task="2"; expected_count="2"; db_kind="sqlite_file"; state_mode="isolate_per_test" | result_json array holds both results | boundary | Q3; AC-7.5 |
 | 8 | `test_fr07_upgrade_head_and_downgrade_base_leave_no_tables` | expected_exit="0"; expected_tables="0"; state_mode="isolate_per_test"; subprocess_mode="out_of_process"; shared_TASKQ_HOME="false" | both commands exit 0; no application table left | interface_contract | Step 2.5; AC-7.6 |
-| 9 | `test_fr07_round_trip_preserves_sample_data_column_by_column` | sample_tasks="3"; downgrade_step="-1"; unicode_tail="結果 ok"; db_kind="sqlite_file"; state_mode="isolate_per_test" | every column equal after down and up | nfr_pattern | Q6/NP-10; AC-7.7 |
+| 9 | `test_fr07_round_trip_preserves_sample_data_column_by_column` | sample_tasks="3"; downgrade_step="-1"; seeded_result_rows="3"; unicode_tail="結果 ok"; precondition="at head, each sample task gets one task_results row before the downgrade"; db_kind="sqlite_file"; state_mode="isolate_per_test" | every column equal after down and up | nfr_pattern | Q6/NP-10; AC-7.7 |
 | 10 | `test_fr07_migrations_have_no_destructive_drop_table_shortcut` | scanned_dir="migrations/versions"; expected_hits="0" | no op.execute DROP TABLE | negative_constraint | Q8; AC-7.8 |
 | 11 | `test_fr07_migration_offline_sql_generation` | revision_range="base:head" | offline SQL names each table | happy_path | Q1; AC-7.9 |
 | 12 | `test_fr07_cli_migrate_upgrades_to_head` | argv="migrate"; expected_exit="0"; precondition="behaviour derived in SAD OI-09"; state_mode="isolate_per_test"; subprocess_mode="out_of_process"; shared_TASKQ_HOME="false" | exit 0 and revision is head | interface_contract | Step 2.5 |
@@ -384,6 +398,7 @@ PROP-FR05-bounds: accepted — for any sequence of consumes and elapsed times th
 | AC-7.6-exit | `result_exit_code == int(expected_exit)` | 8 |
 | AC-7.6-empty | `result_app_table_count == int(expected_tables)` | 8 |
 | AC-7.7-equal | `result_rows_after == result_rows_before` | 9 |
+| AC-7.7-results-seeded | `result_result_row_count == int(seeded_result_rows)` | 9 |
 | AC-7.8-none | `result_hit_count == int(expected_hits)` | 10 |
 | AC-7.9-sql | `all(t in result_sql for t in ["tasks", "api_keys", "rate_buckets", "tags", "task_tags", "task_results"])` | 11 |
 | CLI-migrate-exit | `result_exit_code == int(expected_exit)` | 12 |
@@ -458,8 +473,8 @@ PROP-FR07-round-trip: accepted — v3 downgrade followed by upgrade must be the 
 | 2 | `test_fr09_readyz_200_when_db_up_and_at_head` | path="/readyz"; revision="head"; expected_status="200"; state_mode="isolate_per_test" | 200 | happy_path | Q1; AC-9.2 |
 | 3 | `test_fr09_readyz_503_when_db_unavailable` | fault="database_unreachable"; expected_status="503"; expected_type="/errors/not-ready"; state_mode="isolate_per_test" | 503; detail names the database | fault_injection | Q5/NP-07; AC-9.3 |
 | 4 | `test_fr09_readyz_503_after_downgrade_one_revision` | downgrade_step="-1"; expected_status="503"; state_mode="isolate_per_test" | 503; detail names migration | negative_constraint | Q8; AC-9.4 |
-| 5 | `test_fr09_metrics_reports_status_counts_latency_quantiles_rejections` | done_count="2"; failed_count="1"; rejected_requests="3"; expected_status="200"; precondition="quantiles p50, p95, p99 derived in SAD OI-05"; state_mode="isolate_per_test" | counts, quantiles, rejection total | interface_contract | Step 2.5; AC-9.5 |
-| 6 | `test_fr09_metrics_requires_admin_scope` | held_scope="write"; path="/v1/metrics"; expected_status="403"; state_mode="isolate_per_test" | 403 | nfr_pattern | Q6/NP-02; AC-9.5 |
+| 5 | `test_fr09_metrics_reports_status_counts_latency_quantiles_rejections` | done_count="2"; failed_count="1"; rejected_requests="3"; expected_status="200"; fast_rows="60"; fast_ms="100"; mid_rows="37"; mid_ms="200"; slow_rows="3"; slow_ms="1000"; precondition="quantiles p50, p95, p99 derived in SAD OI-05; seed task_results rows under the done tasks with these duration_ms values, chosen so nearest-rank and linear interpolation agree"; state_mode="isolate_per_test" | counts, quantiles, rejection total | interface_contract | Step 2.5; AC-9.5 |
+| 6 | `test_fr09_metrics_requires_admin_scope` | held_scope="write"; path="/v1/metrics"; expected_status="403"; state_mode="isolate_per_test" | 403 | validation | Q2/NP-02; AC-9.5 |
 | 7 | `test_fr09_cli_healthcheck_exits_nonzero_when_not_ready` | argv="healthcheck"; revision="base"; precondition="behaviour derived in SAD OI-09"; state_mode="isolate_per_test"; subprocess_mode="out_of_process"; shared_TASKQ_HOME="false" | non-zero exit | interface_contract | Step 2.5 |
 
 **Sub-assertions**:
@@ -476,6 +491,9 @@ PROP-FR07-round-trip: accepted — v3 downgrade followed by upgrade must be the 
 | AC-9.5-failed | `result_failed_count == int(failed_count)` | 5 |
 | AC-9.5-rejections | `result_rejected_count == int(rejected_requests)` | 5 |
 | AC-9.5-quantiles | `all(q in result_quantiles for q in ["p50", "p95", "p99"])` | 5 |
+| AC-9.5-p50 | `result_quantiles["p50"] == int(fast_ms)` | 5 |
+| AC-9.5-p95 | `result_quantiles["p95"] == int(mid_ms)` | 5 |
+| AC-9.5-p99 | `result_quantiles["p99"] == int(slow_ms)` | 5 |
 | AC-9.5-forbidden | `result_type == "/errors/forbidden"` | 6 |
 | CLI-healthcheck | `result_exit_code != 0` | 7 |
 
@@ -659,7 +677,7 @@ PROP-FR07-round-trip: accepted — v3 downgrade followed by upgrade must be the 
 | 7 | `test_nfr10_each_error_code_429` | trigger="burst_exhausted"; expected_status="429"; state_mode="isolate_per_test" | 429 end to end | validation | Q2; AC-N10.3 |
 | 8 | `test_nfr10_each_error_code_503` | trigger="database_unreachable"; path="/v1/tasks"; expected_status="503"; state_mode="isolate_per_test" | 503 end to end | validation | Q2; AC-N10.3 |
 | 9 | `test_nfr10_migration_round_trip` | db_kind="sqlite_file"; downgrade_step="-1"; state_mode="isolate_per_test" | data equal after down and up | integration | Q7/FR-07; AC-N10.3 |
-| 10 | `test_nfr10_rate_limit_trigger_and_recovery` | burst="1"; rate_per_sec="10"; wait_seconds="0.3"; expected_statuses="200,429,200"; state_mode="isolate_per_test" | limited then recovered | integration | Q7/FR-05; AC-N10.3 |
+| 10 | `test_nfr10_rate_limit_trigger_and_recovery` | burst="1"; rate_per_sec="0.01"; advance_seconds="100"; precondition="the app uses an injected rate-limit clock that the test advances; no sleeping"; expected_statuses="200,429,200"; state_mode="isolate_per_test" | limited then recovered | integration | Q7/FR-05; AC-N10.3 |
 | 11 | `test_nfr10_graceful_drain` | command="sleep 0.3"; drain_timeout="5"; expected_state="done"; state_mode="isolate_per_test"; subprocess_mode="in_process"; shared_TASKQ_HOME="false" | lifespan shutdown waits for the run | integration | Q7/FR-08; AC-N10.3 |
 
 **Sub-assertions**:
@@ -687,7 +705,7 @@ Unit and static NFR tests. P3 implements each one and reads the thresholds decla
 | 4 | NFR-02 | `test_nfr02_bandit_reports_no_high_or_medium` | static | bandit_high="0"; bandit_medium="0" | AC-N2.7: bandit reports no high or medium |
 | 5 | NFR-03 | `test_nfr03_no_bare_except_or_except_exception_pass` | static | bare_except_hits="0"; except_pass_hits="0" | AC-N3.2: no bare except or except exception pass |
 | 6 | NFR-03 | `test_nfr03_cancelled_error_is_reraised` | unit | swallowed_cancellations="0" | AC-N3.3: cancelled error is reraised |
-| 7 | NFR-04 | `test_nfr04_secret_lines_redacted_in_output_tails` | unit | unredacted_lines="0"; secret_shapes="4"; driver_url_line="postgresql+pg8000://user:s3cretpw@db.example/taskq"; password_hits="0" | AC-N4.1: secret lines redacted in output tails |
+| 7 | NFR-04 | `test_nfr04_secret_lines_redacted_in_output_tails` | unit | unredacted_lines="0"; secret_shapes="4"; sk_line="key sk-abcdefgh12345678"; token_line="token=abc123secret"; bearer_line="Bearer abc.def.ghi"; postgres_line="postgres://user:pgpw@db.example/taskq"; stderr_line="token=errsecret123"; tail_fields="stdout_tail,stderr_tail"; driver_url_line="postgresql+pg8000://user:s3cretpw@db.example/taskq"; password_hits="0" | AC-N4.1: secret lines redacted in output tails |
 | 8 | NFR-04 | `test_nfr04_db_url_password_absent_from_logs_and_errors` | unit | password_hits="0" | AC-N4.2: db url password absent from logs and errors |
 | 9 | NFR-05 | `test_nfr05_public_symbols_have_docstrings_with_requirement_refs` | static | docstring_coverage_pct="100" | AC-N5.1: public symbols have docstrings with requirement refs |
 | 10 | NFR-06 | `test_nfr06_importlinter_declares_layers_contract` | static | layer_count="4" | AC-N6.1: importlinter declares layers contract |
@@ -764,13 +782,13 @@ Deferred: AC-N12.5 — `make verify-system` (system-verification tool at Gates 2
 |---|---|
 | FRs covered | 10 |
 | NFRs covered | 12 |
-| Total test cases | 189 (158 catalogued + 31 deferred) |
+| Total test cases | 197 (166 catalogued + 31 deferred) |
 | By type: happy_path | 24 |
-| By type: validation | 32 |
+| By type: validation | 41 |
 | By type: boundary | 10 |
 | By type: state_transition | 9 |
-| By type: fault_injection | 11 |
-| By type: nfr_pattern | 33 |
+| By type: fault_injection | 12 |
+| By type: nfr_pattern | 31 |
 | By type: integration | 9 |
 | By type: negative_constraint | 17 |
 | By type: interface_contract | 12 |

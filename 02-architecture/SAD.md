@@ -102,7 +102,7 @@ Module names are dotted paths relative to `03-development/src/`.
 | `taskq_api.config` | Read environment | `Settings`, `load_settings()` | none |
 | `taskq_api.errors` | `ProblemError` subclasses (status, type, title, safe detail) | exception classes | none |
 | `taskq_api.logging_setup` | Log format, redaction filter, correlation id | `configure(level, fmt)` | models.redaction |
-| `taskq_api.api.deps` | The only authn/authz/rate-limit gate; unit of work per request | `authorize`, `get_uow` | service.auth, service.ratelimit, repository.session, models, errors |
+| `taskq_api.api.deps` | The only authn/authz/rate-limit gate; unit of work per request | `authorize`, `get_uow` | service.auth, service.ratelimit, repository.session, models, config, errors |
 | `taskq_api.api.middleware` | `X-Correlation-Id`; CORS deny by default | pure ASGI middleware | config, logging_setup (correlation id context variable) |
 | `taskq_api.api.problems` | Map all errors to RFC 7807 | `register_handlers(app)` | errors, logging_setup, models.redaction |
 | `taskq_api.api.schemas` | `TaskCreate`, `TaskOut`, `TaskPage`, `RunAccepted`, `RunOut`, `MetricsOut` | pydantic models | models |
@@ -126,7 +126,7 @@ Module names are dotted paths relative to `03-development/src/`.
 | `taskq_api.repository.rate_repo` | Bucket row creation on demand, locked read/update | class | orm, models |
 | `taskq_api.repository.schema_state` | Connectivity and revision checks | `ping`, `current_revision`, `head_revision`, `upgrade_head` | config |
 | `taskq_api.models.domain` | Plain data types | dataclasses, enums | none |
-| `taskq_api.models.validation` | Non-empty, length at most 1000, forbidden characters | pure functions | none |
+| `taskq_api.models.validation` | Non-empty, length at most 1000, forbidden characters in `command` (§4.1 OI-01) | pure functions | none |
 | `taskq_api.models.redaction` | NFR-04 pattern plus `postgres(ql)?\+\w+://` URLs, whole line to `[REDACTED]` | `redact(text)` | none |
 | `migrations.versions.v1_initial` | `tasks` (incl. `result_json`, `active_run_id`), `api_keys`, `rate_buckets` | `upgrade`, `downgrade` | alembic, sqlalchemy |
 | `migrations.versions.v2_tags` | `tags`, `task_tags`, unique `tasks.name` | `upgrade`, `downgrade` | alembic, sqlalchemy |
@@ -154,6 +154,7 @@ Module names are dotted paths relative to `03-development/src/`.
 - **Sessions.** One `Session` per request. The service layer sees a `UnitOfWork` exposing repositories and never a `Session`. The auth and rate-limit step commits its own short transaction before business work, so the bucket lock is not held for the whole request and a later rollback does not refund the token.
 - **Blocking I/O.** Handlers are `async def`; synchronous database work runs in a worker thread (`asyncio.to_thread`), so the event loop is not blocked. A session is used by one thread at a time.
 - **Relationships.** ORM relationships are `lazy="raise"`; a path that reads one declares `selectinload`/`joinedload`.
+- **Settings injection.** `app` holds the `Settings` it was built with and passes the values on: task timeout, concurrency limit and drain timeout to `service.executor`, and burst and rate, through `api.deps`, to `service.ratelimit`. Neither service module reads the environment.
 - **No cycles.** Within `service`, `runs -> executor -> runner` is one way. Within `repository`, `session -> repos -> orm` is one way.
 
 ## 3. Interfaces and Data Flows
@@ -179,6 +180,7 @@ sequenceDiagram
   participant C as Client
   participant M as api.middleware
   participant D as api.deps.authorize
+  participant H as api route handler
   participant S as service
   participant R as repository
   C->>M: request + X-API-Key
@@ -189,9 +191,13 @@ sequenceDiagram
   S->>R: rate_repo locked update (commit)
   D->>S: auth.require_scope
   D-->>M: 401 / 429 / 403 before any resource lookup
-  D->>S: handler calls service
+  D->>H: authorized
+  H->>S: call service
   S->>R: queries via UnitOfWork
-  R-->>C: commit on success, rollback on exception
+  R-->>S: rows
+  S-->>H: result
+  Note over D,R: get_uow commits on success, rolls back on exception
+  H-->>C: response
 ```
 
 - Each `/v1` route declares `Security(authorize, scopes=[...])`: one callable for every route. A route with no declared scope is denied.
@@ -224,6 +230,7 @@ sequenceDiagram
 
 - `executor` owns an `asyncio.Queue` and exactly `TASKQ_MAX_CONCURRENT` workers inside one `asyncio.TaskGroup`. Excess runs wait in the queue; no coroutine is created per run.
 - `runner` uses `asyncio.create_subprocess_exec(*shlex.split(command))` with `start_new_session=True`, keeps only bounded output tails, and applies `asyncio.wait_for`. On timeout or cancellation it kills the process group and the process, then awaits `process.wait()`. `CancelledError` is re-raised.
+- When truncation to the tail cuts inside a line, `runner` drops that leading partial line before redaction; a tail with no complete line start is stored as `[REDACTED]` (ADR-013).
 - A failure that ends one command (bad quoting, missing executable) is recorded as `failed`, so it does not end the `TaskGroup`.
 - Drain: stop accepting runs, wait for the queue up to `TASKQ_DRAIN_TIMEOUT`, then cancel the workers. Running and still-queued tasks are marked `interrupted` and their `active_run_id` is cleared. A `submit` after drain has started is refused; `service.runs` marks that run `interrupted`, clears the reservation and returns 503.
 
@@ -287,7 +294,7 @@ Cost: SPEC states no cost requirement.
 
 | Item | Status |
 |------|--------|
-| OI-01 forbidden character set | Unresolved. Stakeholder must supply it; it will be one constant in `models.validation`. |
+| OI-01 forbidden character set | Resolved (SRS §7, `FR-01-deferred`): `;` `\|` `&` `$` `>` `<` and the backtick. A `command` containing any of them returns 422. One constant in `models.validation`. |
 | OI-02 `rate_buckets` revision | Design follows SPEC §5.2: created in v1. `rejected_count` is an added column. |
 | OI-03 duplicate name | 409, as in SRS AC-1.7. |
 | OI-04 literal grep `exec(` | Unresolved. It matches the FR-02 mandated `create_subprocess_exec(`, so SPEC §8 #16 cannot return 0 hits as written. Proposed reading: builtin `exec(` only. Needs stakeholder decision. |
@@ -298,7 +305,7 @@ Cost: SPEC states no cost requirement.
 
 ## 5. SAB Block (machine-readable)
 
-Filled in the SAB Generation phase from §2 and §6.
+Derived from §2 and §6.
 
 <!-- SAB:START -->
 ```yaml
