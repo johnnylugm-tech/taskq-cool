@@ -1,14 +1,17 @@
 {
   "state": "RUNNING",
-  "current_phase": 1,
+  "current_phase": 2,
   "last_gate": null,
   "last_fr": null,
-  "last_update": "2026-12-25T12:09:56.722322+00:00",
+  "last_update": "2026-12-25T12:38:29.129768+00:00",
   "language": "python",
   "phase_completed": {
     "1": {
       "sha": "ac5e47ab317386ba9aaa8a6fb284d53839d88d77",
       "timestamp": "2026-12-25T12:36:02.826027+00:00"
     }
-  }
+  },
+  "test_inventory_checksum": "162768eae7a8f662ab131358abef297d50a1ebefdcf735b750deaa3e3a4d1d8c",
+  "phase_truth_passed": true,
+  "last_milestone_command": "advance-phase --completed-phase 1"
 }
