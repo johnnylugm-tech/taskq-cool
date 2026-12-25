@@ -1,9 +1,9 @@
 {
   "state": "RUNNING",
   "current_phase": 3,
-  "last_gate": null,
-  "last_fr": null,
-  "last_update": "2026-12-25T13:55:38.232273+00:00",
+  "last_gate": 1,
+  "last_fr": "FR-01",
+  "last_update": "2026-12-25T14:10:17.383812+00:00",
   "language": "python",
   "phase_completed": {
     "1": {
@@ -33,5 +33,6 @@
   },
   "test_inventory_checksum": "162768eae7a8f662ab131358abef297d50a1ebefdcf735b750deaa3e3a4d1d8c",
   "phase_truth_passed": true,
-  "last_milestone_command": "advance-phase --completed-phase 2"
+  "last_milestone_command": "advance-phase --completed-phase 2",
+  "integrity": 100.0
 }

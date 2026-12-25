@@ -1,0 +1,140 @@
+{
+  "gate": 1,
+  "phase": 3,
+  "fr_id": "FR-01",
+  "overall_score": 100.0,
+  "quality_complete": true,
+  "rounds_used": 1,
+  "breakdown": {
+    "linting": {
+      "score": 100.0,
+      "threshold": 100,
+      "tool_evidence": "All checks passed!\n",
+      "score_source": "framework",
+      "tool_output": ".methodology/gate_evidence/harness_verification/linting_harness.txt",
+      "effective_threshold": 100.0,
+      "passed": true
+    },
+    "type_safety": {
+      "score": 100.0,
+      "threshold": 100,
+      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798207772785\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 20,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 0.959\n    }\n}\n\n",
+      "score_source": "framework",
+      "tool_output": ".methodology/gate_evidence/harness_verification/type_safety_harness.txt",
+      "effective_threshold": 100.0,
+      "passed": true
+    },
+    "test_coverage": {
+      "score": 100.0,
+      "threshold": 100,
+      "tool_evidence": "kages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 27 passed, 1 warning in 1.43s =========================\nWrote JSON report to .sessi-work/coverage_FR-01.json\ncoverage_FR-01.json: 132/132 statements, 100%",
+      "tests_passed": 27,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "evidence_file": ".sessi-work/round_1/tools/test_coverage.txt",
+      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-01.txt",
+      "coverage_scope": "per_fr",
+      "coverage_scope_fr": "FR-01",
+      "score_source": "framework",
+      "effective_threshold": 100.0,
+      "passed": true
+    },
+    "architecture_constraints": {
+      "score": 100.0,
+      "threshold": 100,
+      "tool_evidence": "[PYTHONPATH=03-development/src:src; literal PYTHONPATH=src exits 1: Could not find package 'taskq_api'] =============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 34 files, 46 dependencies.\n-----------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken.\n",
+      "score_source": "framework",
+      "tool_output": ".methodology/gate_evidence/harness_verification/architecture_constraints_harness.txt",
+      "effective_threshold": 100.0,
+      "passed": true
+    }
+  },
+  "enforcer_sha": "9cd3cbbc42d3d240dc14a2470d5e6a076a945c24",
+  "enforcer_surface": {
+    "core/quality_gate": "813c990dd26191c323ede20b958982bd0a34781f",
+    "harness/harness_bridge.py": "3c55a91f0951cd634b054465a039183752dbafe2",
+    "harness/gate_configs": "d91e4c3c9409081ea44b75ae3060f3293fa59cab"
+  },
+  "evidence_digest": {
+    "secrets_scanning::.gitleaks.toml": {
+      "source": ".gitleaks.toml (score-altering exclusions)",
+      "kind": "file",
+      "sha256": "4ee792a8dd8ca8022e0d9f658a30140cb275f083395cff0c5e0d745432f04614",
+      "bytes": 2157,
+      "head": "# Delivered by `init-project` — templates/.gitleaks.toml is the single\n# source; a project's copy is written once and not re-synced (same shape as\n# harness_quality_gate.yml, see core/ci_template.py). SKIP, never overwrite:\n# unlike the CI workflow this file is one projects already hand-author\n# (three corpus projects shipped their own before this template existed),\n# so init-project never touches an existing copy, with or without\n# --overwrite.\n#\n# Round 92. secrets_scanning (tier-1, threshold 100) treats a clean gitleaks\n# run as proof of no secrets. The framework itself writes free-text agent\n# excerpts (test names, coverage summaries) into `.methodology/*.json` and\n# commits them (Round 90: the record has to reach git). generic-api-key's\n# entropy rule fires on names like `test_invalid_api_key_returns_401` —\n# measured on a real project's committed Gate 1 evidence, which blocked P5.\n# Scoped to that ONE rule so a real credential under .methodology/ is still\n# caught by private-key / aws-access-token / github-pat / etc. — verified:\n# a private key planted under .methodology/ is still flagged under this\n# config; a real secret outside .methodology/ is unaffected.\n#\n# The path is `(^|/)\\.methodology...`, not `^\\.methodology...`: two of the"
+    },
+    "mutation_testing::setup.cfg": {
+      "source": "setup.cfg (score-altering exclusions)",
+      "kind": "file",
+      "sha256": "924e133cb296c509b1ff068e16dc36408fc993a0dc7da529099ed42f9e474194",
+      "bytes": 358,
+      "head": "# [mutmut] paths_to_mutate — auto-generated from SAB scope_layers\n# by core.quality_gate.mutmut_scope during advance-phase P2→P3 handoff.\n# Human edits will be overwritten on the next P2→P3 advance.\n[mutmut]\npaths_to_mutate = 03-development/src/taskq_api/repository, 03-development/src/taskq_api/service\n\n\n[tool:pytest]\npythonpath = 03-development/src"
+    },
+    "test_coverage::setup.cfg": {
+      "source": "setup.cfg (score-altering exclusions)",
+      "kind": "file",
+      "sha256": "924e133cb296c509b1ff068e16dc36408fc993a0dc7da529099ed42f9e474194",
+      "bytes": 358,
+      "head": "# [mutmut] paths_to_mutate — auto-generated from SAB scope_layers\n# by core.quality_gate.mutmut_scope during advance-phase P2→P3 handoff.\n# Human edits will be overwritten on the next P2→P3 advance.\n[mutmut]\npaths_to_mutate = 03-development/src/taskq_api/repository, 03-development/src/taskq_api/service\n\n\n[tool:pytest]\npythonpath = 03-development/src"
+    },
+    "linting": {
+      "source": "tool_evidence (inline)",
+      "kind": "inline",
+      "sha256": "f0d0b1081d9d3ebb26c4c93543053ecdc0a58998f22c071dc4ddb26021b57645",
+      "bytes": 18,
+      "head": "All checks passed!"
+    },
+    "type_safety": {
+      "source": "tool_evidence (inline)",
+      "kind": "inline",
+      "sha256": "4921d8dc33a8785cbeeadb82a910244eb7f47dee53b8825973fa583c27371674",
+      "bytes": 250,
+      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798207772785\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 20,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 0.959\n    }\n}"
+    },
+    "test_coverage": {
+      "source": "tool_evidence (inline)",
+      "kind": "inline",
+      "sha256": "e2ddcdf0595a24941b0875120e02e47ce70a54b3bb6b997e7e46892dcf35a9b2",
+      "bytes": 465,
+      "head": "kages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 27 passed, 1 warning in 1.43s =========================\nWrote JSON report to .sessi-work/coverage_FR-01.json\ncoverage_FR-01.json: 132/132 statements, 100%"
+    },
+    "architecture_constraints": {
+      "source": "tool_evidence (inline)",
+      "kind": "inline",
+      "sha256": "83a8e3d998c9e8519d31306523a76fd1bf376f3e6ad079a7b4dfcab5f6318fbf",
+      "bytes": 384,
+      "head": "[PYTHONPATH=03-development/src:src; literal PYTHONPATH=src exits 1: Could not find package 'taskq_api'] =============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 34 files, 46 dependencies.\n-----------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken."
+    }
+  },
+  "composite_score": 100.0,
+  "verdict": "PASS",
+  "passed": true,
+  "spec_undelivered": [],
+  "spec_declared": 0,
+  "denominator_provenance": {},
+  "measurement_scope": {
+    "weight_covered": 1.0,
+    "weight_total": 1.0,
+    "weight_artifact_verified": 0,
+    "dimensions_scored": [
+      "architecture_constraints",
+      "linting",
+      "test_coverage",
+      "type_safety"
+    ],
+    "dimensions_unscored": [],
+    "dimensions_artifact_verified": [],
+    "dimensions_declared_absent": [
+      "documentation",
+      "error_handling",
+      "execute_verification_target",
+      "integration_coverage",
+      "license_compliance",
+      "mutation_testing",
+      "performance",
+      "readability",
+      "security",
+      "test_assertion_quality"
+    ]
+  }
+}

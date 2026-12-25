@@ -1,0 +1,59 @@
+{
+  "classified_at": "2026-12-25T13:59:13Z",
+  "cli_tools": [
+    "alembic",
+    "bandit",
+    "code-review-graph",
+    "fastapi",
+    "git",
+    "gitleaks",
+    "httpx",
+    "lint-imports",
+    "make",
+    "mutmut",
+    "pip-licenses",
+    "pydantic",
+    "pyright",
+    "pytest",
+    "pytest_benchmark",
+    "pytest_cov",
+    "python3.11",
+    "radon",
+    "ruff",
+    "scancode",
+    "sqlalchemy",
+    "uvicorn"
+  ],
+  "enforcer_sha": "9cd3cbbc42d3d240dc14a2470d5e6a076a945c24",
+  "env_vars": {
+    "dev_opt_in": [],
+    "has_default": [
+      "TASKQ_CORS_ORIGINS",
+      "TASKQ_DB_POOL_SIZE",
+      "TASKQ_DB_URL",
+      "TASKQ_DRAIN_TIMEOUT",
+      "TASKQ_HOST",
+      "TASKQ_LOG_FORMAT",
+      "TASKQ_LOG_LEVEL",
+      "TASKQ_MAX_CONCURRENT",
+      "TASKQ_PORT",
+      "TASKQ_RATE_BURST",
+      "TASKQ_RATE_PER_SEC",
+      "TASKQ_TASK_TIMEOUT"
+    ],
+    "mandatory": []
+  },
+  "infra_services": {
+    "docker_compose_services": [],
+    "required": [
+      {
+        "checked_via": "python sqlite3: create, insert, select on a temporary database file",
+        "name": "sqlite",
+        "reachable": true,
+        "type": "SQLite (file database, dev/test)"
+      }
+    ]
+  },
+  "schema_version": 1,
+  "source_sha256": "9d574f1c087d3e1ad226ad6e7655ee9c95f87f42a6b93221f8c02fa9f477605b"
+}

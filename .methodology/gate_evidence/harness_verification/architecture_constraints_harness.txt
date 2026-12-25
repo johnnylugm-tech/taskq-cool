@@ -1,0 +1,20 @@
+# Harness-executed: import-linter
+# returncode: 0
+# agent_score: 100.0 | threshold: 100.0
+
+[1m=============[0m
+[1mImport Linter[0m
+[1m=============[0m
+[22m[0m
+[1m---------[0m
+[1mContracts[0m
+[1m---------[0m
+[22m[0m
+[1mAnalyzed 34 files, 46 dependencies.[0m
+[1m-----------------------------------[0m
+[22m[0m
+[22mLayered architecture [0m[32m[22mKEPT[0m[33m[22m[0m[22m[0m
+[22mconfig and errors are independent [0m[32m[22mKEPT[0m[33m[22m[0m[22m[0m
+[22msqlalchemy only inside repository [0m[32m[22mKEPT[0m[33m[22m[0m[22m[0m
+[22m[0m
+[22mContracts: 3 kept, 0 broken.[0m
