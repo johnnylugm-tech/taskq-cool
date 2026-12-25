@@ -1,0 +1,64 @@
+{
+  "fr": "ADR.md",
+  "review_status": "APPROVE",
+  "reason": "I read ADR.md, SAD.md, SPEC.md, the SRS requirement sections and the ADR template from disk. All 13 ADRs carry Status, Context, Decision, Rationale, positive and negative Consequences and Alternatives, matching the template's block structure. Stack, layering, persistence, execution, HTTP interface, auth, rate limiting and redaction decisions are covered. The decisions I compared with SAD sections 2 to 4 do not contradict them. The traceability matrix lists FR-01 to FR-10 and NFR-01 to NFR-12. The remaining findings are low severity and do not block approval. Licence status of pg8000 and its dependencies was not verified in this review; neither pg8000 nor scramp is installed in the project venv.",
+  "citations": [
+    "02-architecture/adr/ADR.md:21",
+    "02-architecture/adr/ADR.md:35",
+    "02-architecture/adr/ADR.md:119",
+    "02-architecture/adr/ADR.md:131",
+    "02-architecture/adr/ADR.md:147",
+    "02-architecture/adr/ADR.md:306",
+    "02-architecture/adr/ADR.md:331",
+    "02-architecture/SAD.md:115",
+    "02-architecture/SAD.md:118",
+    "02-architecture/SAD.md:226",
+    "02-architecture/SAD.md:263",
+    "02-architecture/SAD.md:295",
+    "01-requirements/SRS.md:217",
+    "01-requirements/SRS.md:349",
+    "harness/templates/ADR.md:22"
+  ],
+  "docs_embedded": [
+    "SRS.md",
+    "SAD.md",
+    "ADR.md",
+    "SPEC.md"
+  ],
+  "confidence": 0.9,
+  "gaps": [
+    {
+      "severity": "low",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "02-architecture/adr/ADR.md:147",
+      "message": "The upstream SAD review caveat is still open. ADR-005 and ADR-012 use TASKQ_MAX_CONCURRENT, TASKQ_DRAIN_TIMEOUT and TASKQ_RATE_BURST, but neither they nor SAD.md:115-118 say whether service.executor and service.ratelimit import config or receive the values from app.",
+      "fr_id": "FR-08",
+      "category": "nit"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "02-architecture/adr/ADR.md:331",
+      "message": "ADR-013 adds a truncation rule (drop the leading partial line; store [REDACTED] if the tail has no complete line start) that SAD.md:226 and SAD.md:272 do not mention. It does not contradict the SAD, but the SAD or TEST_SPEC should carry it so it gets implemented and tested.",
+      "fr_id": "FR-02",
+      "category": "nit"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "02-architecture/adr/ADR.md:131",
+      "message": "ADR-004 states as fact that pg8000 is BSD-3-Clause, then marks the licences of pg8000 and its transitive dependencies as Requires Verification. Verify before moving the ADR from Proposed to Accepted, including scramp's licence against the AC-N7.2 allowlist.",
+      "fr_id": null,
+      "category": "nit"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "02-architecture/adr/ADR.md:35",
+      "message": "The matrix maps FR-09 only to ADR-009, which covers /healthz and /readyz. The /v1/metrics part of FR-09 (AC-9.5) is not addressed there; only the rejection count appears, in ADR-012. Add ADR-012 to the row or mark metrics as designed in the SAD.",
+      "fr_id": "FR-09",
+      "category": "nit"
+    }
+  ],
+  "reviewed_sha256": "b5d57e3b5041bf5031b429472fd0ef4b3ed98b33f89a25511c2d7d335160dfe8"
+}

@@ -1,7 +1,7 @@
 {
   "schema": "harness/traceability/attestation/v1",
-  "git_sha": "ac5e47ab317386ba9aaa8a6fb284d53839d88d77",
-  "content_sha256": "dc4a2404239d155b425996727fa645d317b2750be84d8b871f1d0d50a2f08cb6",
+  "git_sha": "43098ef51005c576748b88fe103858a179131423",
+  "content_sha256": "9d436746b24067d6a4930b3473a42b02abdd0384ae50c324c1866ba2cae8e136",
   "tool": "scripts/build_trace_attestation.py",
   "overlay_used": null,
   "overlay_errors": [],
@@ -41,16 +41,7 @@
           "FR-09",
           "FR-10"
         ],
-        "fr_without_design": [
-          "FR-03",
-          "FR-04",
-          "FR-05",
-          "FR-06",
-          "FR-07",
-          "FR-08",
-          "FR-09",
-          "FR-10"
-        ]
+        "fr_without_design": []
       }
     },
     "missing": {
@@ -79,16 +70,7 @@
         "FR-09",
         "FR-10"
       ],
-      "fr_without_design": [
-        "FR-03",
-        "FR-04",
-        "FR-05",
-        "FR-06",
-        "FR-07",
-        "FR-08",
-        "FR-09",
-        "FR-10"
-      ]
+      "fr_without_design": []
     },
     "requirements": {
       "FR-01": {

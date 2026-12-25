@@ -1,0 +1,60 @@
+{
+  "fr": "TEST_SPEC.md",
+  "review_status": "APPROVE",
+  "reason": "I read TEST_SPEC.md in full, SRS sections 2-8, SAD from section 2.2 through section 6, and the ADR traceability matrix. A script over the tables found 158 catalogued and 31 deferred cases, matching the Summary and its per-type counts, with no duplicate names, no case lacking a sub-assertion, and no predicate using an undeclared input. All FR-01..FR-10 have table rows, Classification and Active Patterns; the NFR Pattern Activation table is filled, and the NP-13 and NP-15 cases cited to SAD modules are present. Unit and static NFRs sit in the Deferred table, and integration-level NFRs have concrete Inputs and Sub-assertions. check-property-spec and check-test-spec-consistency both report OK with 0 contradictions; their needs-review items are expected production-output predicates. I confirm t",
+  "citations": [
+    "02-architecture/TEST_SPEC.md:142",
+    "02-architecture/TEST_SPEC.md:143",
+    "02-architecture/TEST_SPEC.md:271",
+    "02-architecture/TEST_SPEC.md:281",
+    "02-architecture/TEST_SPEC.md:348",
+    "02-architecture/TEST_SPEC.md:450",
+    "02-architecture/TEST_SPEC.md:767",
+    "01-requirements/SRS.md:165",
+    "02-architecture/SAD.md:220",
+    "02-architecture/SAD.md:223",
+    "02-architecture/adr/ADR.md:35"
+  ],
+  "docs_embedded": [
+    "SRS.md",
+    "SAD.md",
+    "ADR.md",
+    "TEST_SPEC.md"
+  ],
+  "confidence": 0.9,
+  "gaps": [
+    {
+      "severity": "low",
+      "evidence_type": "methodology_artifact",
+      "canonical_ref": "02-architecture/TEST_SPEC.md:271",
+      "message": "FR-05, FR-07 (line 348) and FR-09 (line 450) have no row typed 'validation', although the checklist calls happy_path plus validation mandatory. Their rejection and failure paths are covered (FR-05 cases 3 and 8, FR-07 case 13, FR-09 cases 3 and 4) under other types, so this is a labelling gap.",
+      "fr_id": "FR-05",
+      "category": "nit"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "01-requirements/SRS.md:130",
+      "message": "No case covers GET /v1/tasks/{id}/runs for an unknown task id. FR-02 case 8 covers only ordering and count, and the unknown-id cases exercise other operations.",
+      "fr_id": "FR-02",
+      "category": "nit"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "methodology_artifact",
+      "canonical_ref": "02-architecture/TEST_SPEC.md:6",
+      "message": "The header says TEST_INVENTORY.yaml names are all preserved, which holds, but 63 TEST_SPEC test names do not appear in TEST_INVENTORY.yaml. TEST_SPEC declares itself the single source of truth; confirm no downstream check treats the inventory as complete.",
+      "fr_id": null,
+      "category": "nit"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "02-architecture/adr/ADR.md:35",
+      "message": "Upstream ADR caveats on config injection into service.executor and service.ratelimit, pg8000 licence verification, and the FR-09 metrics row in the ADR matrix remain ADR/SAD matters. TEST_SPEC does not resolve them; metrics behaviour itself is tested by FR-09 cases 5 and 6.",
+      "fr_id": "FR-09",
+      "category": "nit"
+    }
+  ],
+  "reviewed_sha256": "e285fd34e151d58da4d645e5871af846c77266ef86a7a335282d255f0608c64c"
+}
