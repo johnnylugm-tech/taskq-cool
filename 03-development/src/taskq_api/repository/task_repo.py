@@ -24,6 +24,16 @@ def _to_domain(row: TaskRow) -> Task:
     )
 
 
+def _to_row(task: Task) -> TaskRow:
+    return TaskRow(
+        id=task.id,
+        name=task.name,
+        command=task.command,
+        status=task.status.value,
+        created_at=task.created_at,
+    )
+
+
 class TaskRepository:
     """Task persistence bound to one session. [FR-01]
 
@@ -42,15 +52,7 @@ class TaskRepository:
 
         Citations: 01-requirements/SRS.md#L115; 02-architecture/SAD.md#L260
         """
-        self._session.add(
-            TaskRow(
-                id=task.id,
-                name=task.name,
-                command=task.command,
-                status=task.status.value,
-                created_at=task.created_at,
-            )
-        )
+        self._session.add(_to_row(task))
         try:
             self._session.flush()
         except IntegrityError as exc:
@@ -78,9 +80,7 @@ class TaskRepository:
         if status is not None:
             statement = statement.where(TaskRow.status == status.value)
         if after is not None:
-            statement = statement.where(
-                tuple_(TaskRow.created_at, TaskRow.id) > after
-            )
+            statement = statement.where(tuple_(TaskRow.created_at, TaskRow.id) > after)
         rows = self._session.scalars(statement.limit(limit))
         return [_to_domain(row) for row in rows]
 
@@ -94,9 +94,8 @@ class TaskRepository:
         locked = select(TaskRow.id).where(TaskRow.id == task_id).with_for_update()
         if self._session.scalar(locked) is None:
             return False
-        self._session.execute(
-            delete(TaskResultRow).where(TaskResultRow.task_id == task_id)
-        )
-        self._session.execute(delete(TaskTagRow).where(TaskTagRow.task_id == task_id))
+        # Dependents go first so their foreign keys never dangle.
+        for dependent in (TaskResultRow, TaskTagRow):
+            self._session.execute(delete(dependent).where(dependent.task_id == task_id))
         self._session.execute(delete(TaskRow).where(TaskRow.id == task_id))
         return True

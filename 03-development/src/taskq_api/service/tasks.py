@@ -9,7 +9,7 @@ import uuid
 from datetime import datetime, timezone
 
 from taskq_api.errors import NotFoundError, ValidationError
-from taskq_api.models.domain import Task, TaskStatus
+from taskq_api.models.domain import Page, Task, TaskStatus
 from taskq_api.repository.session import UnitOfWork
 
 
@@ -56,16 +56,17 @@ def get_task(uow: UnitOfWork, task_id: str) -> Task:
 
 def list_tasks(
     uow: UnitOfWork, status: TaskStatus | None, limit: int, cursor: str | None
-) -> tuple[list[Task], str | None]:
+) -> Page:
     """Return one page and the cursor of the next, if any. [FR-01]
 
     Citations: 01-requirements/SRS.md#L109; 01-requirements/SRS.md#L117
     """
     after = None if cursor is None else _decode_cursor(cursor)
+    # One extra row tells whether another page follows.
     rows = uow.tasks.list_after(status, after, limit + 1)
-    page = rows[:limit]
-    next_cursor = _encode_cursor(page[-1]) if len(rows) > limit else None
-    return page, next_cursor
+    items = rows[:limit]
+    next_cursor = _encode_cursor(items[-1]) if len(rows) > limit else None
+    return Page(items, next_cursor)
 
 
 def delete_task(uow: UnitOfWork, task_id: str) -> None:

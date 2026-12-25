@@ -34,3 +34,14 @@ class Task:
     command: str
     status: TaskStatus
     created_at: datetime
+
+
+@dataclass(frozen=True)
+class Page:
+    """One keyset page; ``next_cursor`` is None on the last one. [FR-01]
+
+    Citations: 01-requirements/SRS.md#L109; 01-requirements/SRS.md#L117
+    """
+
+    items: list[Task]
+    next_cursor: str | None

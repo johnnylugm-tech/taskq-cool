@@ -14,6 +14,10 @@ from taskq_api.models.domain import TaskStatus
 from taskq_api.repository.session import UnitOfWork
 from taskq_api.service import tasks as service
 
+DEFAULT_PAGE_SIZE = 50
+MAX_PAGE_SIZE = 200
+MAX_CURSOR_LENGTH = 512
+
 router = APIRouter(prefix="/v1/tasks", tags=["tasks"])
 
 # "function" scope commits before the response is sent.
@@ -61,17 +65,14 @@ async def get_task(task_id: str, uow: Uow):
 async def list_tasks(
     uow: Uow,
     status: TaskStatus | None = None,
-    limit: Annotated[int, Query(ge=1, le=200)] = 50,
-    cursor: Annotated[str | None, Query(max_length=512)] = None,
+    limit: Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE)] = DEFAULT_PAGE_SIZE,
+    cursor: Annotated[str | None, Query(max_length=MAX_CURSOR_LENGTH)] = None,
 ):
     """List tasks. [FR-01]
 
     Citations: 01-requirements/SRS.md#L109; 01-requirements/SRS.md#L117-L118
     """
-    items, next_cursor = await asyncio.to_thread(
-        service.list_tasks, uow, status, limit, cursor
-    )
-    return {"items": items, "next_cursor": next_cursor}
+    return await asyncio.to_thread(service.list_tasks, uow, status, limit, cursor)
 
 
 @router.delete(
