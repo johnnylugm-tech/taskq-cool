@@ -1,22 +1,26 @@
 {
   "fr": "SAD.md",
   "review_status": "APPROVE",
-  "reason": "I checked the SAD on disk against SRS.md and SPEC.md. FR-01 to FR-10 each map to at least one declared module (SAD.md:135-149), and NFR-01 to NFR-12 each have a design response and a verification method (SAD.md:265-282). The declared dependencies follow api > service > repository > models, and I found no cycle in the module table. The data flows for authentication, execution, drain and migration match FR-02, FR-05, FR-07 and FR-08. No source directory exceeds 15 files. The SEC block covers all four trust boundaries, and each threat has a single verified_by test name. The SAB block is still a placeholder, which the Phase 2 workflow fills in a later SAB Generation step, so phase, NFR type, dimension and scope_layers could not be checked here. The remaining gaps are low severity and do not bl",
+  "reason": "I read SAD.md and SRS.md from disk. FR-01 to FR-10 each map to at least one module (SAD 137-148, repeated in the SAB at 431-441), and NFR-01 to NFR-12 each have a design response and verification. All 12 SAB dimensions match the SRS `dimension:` values, all types are legal, NFR-08 carries scope_layers for service and repository, and phase is a bare int. The module dependency table shows no cycle. No directory exceeds 15 files. The SEC block has four boundaries and twelve threats, each with one verified_by test name. `generate_sab.py --validate` passes. I did not run import-linter or CRG because the source does not exist yet, so the 50-node community limit is unverified. The remaining gaps are all low severity.",
   "citations": [
-    "02-architecture/SAD.md:94",
-    "02-architecture/SAD.md:135",
+    "02-architecture/SAD.md:9",
+    "02-architecture/SAD.md:92",
+    "02-architecture/SAD.md:135-148",
     "02-architecture/SAD.md:157",
-    "02-architecture/SAD.md:201",
-    "02-architecture/SAD.md:265",
-    "02-architecture/SAD.md:301",
-    "02-architecture/SAD.md:311",
-    "01-requirements/SRS.md:98",
-    "01-requirements/SRS.md:231"
+    "02-architecture/SAD.md:267-282",
+    "02-architecture/SAD.md:303",
+    "02-architecture/SAD.md:308",
+    "02-architecture/SAD.md:408",
+    "02-architecture/SAD.md:459-463",
+    "02-architecture/SAD.md:489",
+    "01-requirements/SRS.md:237",
+    "01-requirements/SRS.md:323",
+    "01-requirements/SRS.md:368",
+    "01-requirements/SRS.md:491"
   ],
   "docs_embedded": [
     "SRS.md",
-    "SAD.md",
-    "SPEC.md"
+    "SAD.md"
   ],
   "confidence": 0.9,
   "gaps": [
@@ -24,26 +28,26 @@
       "severity": "low",
       "evidence_type": "methodology_artifact",
       "canonical_ref": "02-architecture/SAD.md:301",
-      "message": "SAB block is a placeholder pending SAB Generation. That step must use a bare int phase, copy each SRS dimension verbatim, and set scope_layers for layer-limited NFRs (NFR-08: service and repository). Review it then.",
+      "message": "Section 5 still says 'Filled in the SAB Generation phase from §2 and §6', but the SAB block below it is already filled. The sentence is stale.",
       "fr_id": null,
       "category": "nit"
     },
     {
       "severity": "low",
       "evidence_type": "over_interpretation",
-      "canonical_ref": "02-architecture/SAD.md:115",
-      "message": "service.executor and service.ratelimit need TASKQ_MAX_CONCURRENT, TASKQ_TASK_TIMEOUT, TASKQ_DRAIN_TIMEOUT, TASKQ_RATE_BURST and TASKQ_RATE_PER_SEC, but neither lists config as a dependency (see also SAD.md:118), and the SAD does not say whether app injects these values. State one of the two.",
-      "fr_id": "FR-08",
+      "canonical_ref": "02-architecture/SAD.md:192-194",
+      "message": "The sequence diagram in §3.2 shows 'handler calls service' coming from api.deps, and a commit/rollback arrow going straight from repository to Client. Both disagree with the layering described in the text. There is no separate route-handler participant.",
+      "fr_id": "FR-03",
       "category": "nit"
     },
     {
       "severity": "low",
       "evidence_type": "over_interpretation",
-      "canonical_ref": "02-architecture/SAD.md:284",
-      "message": "OI-01 (forbidden character set), OI-04 (literal exec( grep) and OI-10 (stale run reservation) are recorded as unresolved and need a stakeholder decision before the dependent implementation and tests can be finalised.",
-      "fr_id": "FR-01",
+      "canonical_ref": "01-requirements/SRS.md:187",
+      "message": "SAD line 131 creates rate_buckets in v1, while AC-7.2 says v1 creates only tasks and api_keys. The SAD records this as OI-02 (line 291) and follows SPEC §5.2. Stakeholder confirmation is still pending, and the AC-7.2 test expectations must match the choice.",
+      "fr_id": "FR-07",
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "8af48edb2e855e3401af2357f7b6e5d71f38bd08adbb2c9e17c7d6099165e760"
+  "reviewed_sha256": "dce9eebd194a954c328853c58fff9389dabf0a8a9f8694517a201f8ac4459b55"
 }

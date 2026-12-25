@@ -458,9 +458,9 @@ sab:
       forbidden_modules: ["sqlalchemy"]
   decision_issues:
     - id: FR-01-deferred
-      status: open
+      status: resolved
       blocks_phase: 3
-      resolution_ref: ""
+      resolution_ref: "01-requirements/SRS.md"
   high_risk_modules:
     - "taskq_api.service.runner"
     - "taskq_api.service.auth"

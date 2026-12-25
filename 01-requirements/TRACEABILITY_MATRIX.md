@@ -42,7 +42,6 @@
 
 ## Gaps
 
-- **FR without design (SAD)**: FR-03, FR-04, FR-05, FR-06, FR-07, FR-08, FR-09, FR-10
 - **FR without Code**: FR-01, FR-02, FR-03, FR-04, FR-05, FR-06, FR-07, FR-08, FR-09, FR-10
 - **FR without Test**: FR-01, FR-02, FR-03, FR-04, FR-05, FR-06, FR-07, FR-08, FR-09, FR-10
 
@@ -50,17 +49,17 @@
 
 | NFR ID | Test Coverage | Status |
 |--------|--------------|--------|
-| NFR-01 | — — absent: AC-N1.1 ← no TEST_SPEC case cites it, AC-N1.2 ← no TEST_SPEC case cites it, AC-N1.3 ← no TEST_SPEC case cites it | PARTIAL |
-| NFR-02 | — — absent: AC-N2.1 ← no TEST_SPEC case cites it, AC-N2.2 ← no TEST_SPEC case cites it, AC-N2.3 ← no TEST_SPEC case cites it, AC-N2.4 ← no TEST_SPEC case cites it, AC-N2.5 ← no TEST_SPEC case cites it, AC-N2.6 ← no TEST_SPEC case cites it, AC-N2.7 ← no TEST_SPEC case cites it | PARTIAL |
-| NFR-03 | — — absent: AC-N3.1 ← no TEST_SPEC case cites it, AC-N3.2 ← no TEST_SPEC case cites it, AC-N3.3 ← no TEST_SPEC case cites it, AC-N3.4 ← no TEST_SPEC case cites it, AC-N3.5 ← no TEST_SPEC case cites it, AC-N3.6 ← no TEST_SPEC case cites it | PARTIAL |
-| NFR-04 | — — absent: AC-N4.1 ← no TEST_SPEC case cites it, AC-N4.2 ← no TEST_SPEC case cites it, AC-N4.3 ← no TEST_SPEC case cites it | PARTIAL |
-| NFR-05 | — — absent: AC-N5.1 ← no TEST_SPEC case cites it, AC-N5.2 ← no TEST_SPEC case cites it | PARTIAL |
-| NFR-06 | — — absent: AC-N6.1 ← no TEST_SPEC case cites it, AC-N6.2 ← no TEST_SPEC case cites it, AC-N6.3 ← no TEST_SPEC case cites it, AC-N6.4 ← no TEST_SPEC case cites it, AC-N6.5 ← no TEST_SPEC case cites it | PARTIAL |
-| NFR-07 | — — absent: AC-N7.1 ← no TEST_SPEC case cites it, AC-N7.2 ← no TEST_SPEC case cites it, AC-N7.3 ← no TEST_SPEC case cites it, AC-N7.4 ← no TEST_SPEC case cites it | PARTIAL |
-| NFR-08 | — — absent: AC-N8.1 ← no TEST_SPEC case cites it, AC-N8.2 ← no TEST_SPEC case cites it, AC-N8.3 ← no TEST_SPEC case cites it | PARTIAL |
-| NFR-09 | — — absent: AC-N9.1 ← no TEST_SPEC case cites it, AC-N9.2 ← no TEST_SPEC case cites it, AC-N9.3 ← no TEST_SPEC case cites it, AC-N9.4 ← no TEST_SPEC case cites it, AC-N9.5 ← no TEST_SPEC case cites it, AC-N9.6 ← no TEST_SPEC case cites it, AC-N9.7 ← no TEST_SPEC case cites it | PARTIAL |
-| NFR-10 | — — absent: AC-N10.1 ← no TEST_SPEC case cites it, AC-N10.2 ← no TEST_SPEC case cites it, AC-N10.3 ← no TEST_SPEC case cites it | PARTIAL |
-| NFR-11 | — — absent: AC-N11.1 ← no TEST_SPEC case cites it, AC-N11.2 ← no TEST_SPEC case cites it, AC-N11.3 ← no TEST_SPEC case cites it, AC-N11.4 ← no TEST_SPEC case cites it | PARTIAL |
-| NFR-12 | — — absent: AC-N12.1 ← no TEST_SPEC case cites it, AC-N12.2 ← no TEST_SPEC case cites it, AC-N12.3 ← no TEST_SPEC case cites it, AC-N12.4 ← no TEST_SPEC case cites it, AC-N12.5 ← no TEST_SPEC case cites it, AC-N12.6 ← no TEST_SPEC case cites it | PARTIAL |
+| NFR-01 | — — absent: AC-N1.1 ← test_nfr01_get_task_p95_under_30ms_with_10k_rows (absent), AC-N1.2 ← test_nfr01_list_tasks_p95_under_80ms_with_10k_rows (absent), AC-N1.3 ← test_nfr01_list_sql_statement_count_constant (absent) | PARTIAL |
+| NFR-02 | — — absent: AC-N2.1 ← test_nfr02_no_shell_true_eval_exec_in_source (absent), AC-N2.2 ← test_nfr02_no_sql_string_concatenation (absent), AC-N2.3 ← test_nfr02_api_key_hashed_and_compared_in_constant_time (absent), AC-N2.4 ← test_nfr02_forbidden_response_does_not_leak_existence (absent), AC-N2.5 ← test_nfr02_internal_error_body_has_no_stack_sql_path (absent), AC-N2.6 ← test_nfr02_cors_allows_only_configured_origins (absent), AC-N2.6 ← test_nfr02_cors_denies_all_origins_by_default (absent), AC-N2.7 ← test_nfr02_bandit_reports_no_high_or_medium (absent) | PARTIAL |
+| NFR-03 | — — absent: AC-N3.1 ← test_nfr03_request_transaction_commit_and_rollback_boundary (absent), AC-N3.2 ← test_nfr03_no_bare_except_or_except_exception_pass (absent), AC-N3.3 ← test_nfr03_cancelled_error_is_reraised (absent), AC-N3.4 ← test_nfr03_db_failure_yields_readyz_503_without_endless_retry (absent), AC-N3.5 ← test_nfr03_timeout_leaves_no_orphan_process (absent), AC-N3.6 ← test_nfr03_failed_migration_rolls_back_to_previous_revision (absent) | PARTIAL |
+| NFR-04 | — — absent: AC-N4.1 ← test_nfr04_secret_lines_redacted_in_logs_and_error_bodies (absent), AC-N4.1 ← test_nfr04_secret_lines_redacted_in_output_tails (absent), AC-N4.2 ← test_nfr04_db_url_password_absent_from_logs_and_errors (absent), AC-N4.2 ← test_nfr04_db_url_password_absent_from_metrics_response (absent), AC-N4.3 ← test_nfr04_api_key_plaintext_never_persisted (absent) | PARTIAL |
+| NFR-05 | — — absent: AC-N5.1 ← test_nfr05_public_symbols_have_docstrings_with_requirement_refs (absent), AC-N5.2 ← test_nfr05_openapi_operations_have_summary_and_description (absent) | PARTIAL |
+| NFR-06 | — — absent: AC-N6.1 ← test_nfr06_importlinter_declares_layers_contract (absent), AC-N6.2 ← test_nfr06_config_and_errors_independence_contract (absent), AC-N6.3 ← test_nfr06_forbidden_contract_blocks_sqlalchemy_outside_repository (absent), AC-N6.4 ← test_nfr06_lint_imports_exits_zero (absent), AC-N6.5 ← test_nfr06_importlinter_has_no_wildcard_ignores_or_downgrade (absent) | PARTIAL |
+| NFR-07 | — — absent: AC-N7.1 ← test_nfr07_requirements_pinned_and_lock_complete (absent), AC-N7.2 ← test_nfr07_dependency_licenses_within_allowlist (absent), AC-N7.3 ← test_nfr07_license_scan_covers_full_dependency_tree (absent), AC-N7.4 ← test_nfr07_sbom_lists_name_version_license_and_direct_flag (absent) | PARTIAL |
+| NFR-08 | — — absent: AC-N8.1 ← test_nfr08_mutation_testing_enabled_in_harness_config (absent), AC-N8.3 ← test_nfr08_mutation_scope_service_repository_with_reason (absent) | PARTIAL |
+| NFR-09 | — — absent: AC-N9.4 ← test_nfr09_test_config_excludes_no_tests (absent), AC-N9.5 ← test_nfr09_migrations_tested_on_real_sqlite_file (absent) | PARTIAL |
+| NFR-10 | — — absent: AC-N10.2 ← test_nfr10_integration_tests_use_asgi_transport_not_handlers (absent), AC-N10.3 ← test_nfr10_crud_full_chain (absent), AC-N10.3 ← test_nfr10_each_error_code_401_403_404_409_422_429_503 (absent), AC-N10.3 ← test_nfr10_each_error_code_403 (absent), AC-N10.3 ← test_nfr10_each_error_code_404 (absent), AC-N10.3 ← test_nfr10_each_error_code_409 (absent), AC-N10.3 ← test_nfr10_each_error_code_422 (absent), AC-N10.3 ← test_nfr10_each_error_code_429 (absent), AC-N10.3 ← test_nfr10_each_error_code_503 (absent), AC-N10.3 ← test_nfr10_graceful_drain (absent), AC-N10.3 ← test_nfr10_migration_round_trip (absent), AC-N10.3 ← test_nfr10_rate_limit_trigger_and_recovery (absent) | PARTIAL |
+| NFR-11 | — — absent: AC-N11.1 ← test_nfr11_maintainability_index_lloc_weighted_at_least_80 (absent), AC-N11.2 ← test_nfr11_function_cyclomatic_complexity_at_most_10 (absent), AC-N11.3 ← test_nfr11_file_line_and_directory_file_limits (absent), AC-N11.4 ← test_nfr11_api_handlers_at_most_40_lines (absent) | PARTIAL |
+| NFR-12 | — — absent: AC-N12.1 ← test_nfr12_verify_system_runs_alembic_upgrade_head (absent), AC-N12.2 ← test_nfr12_verify_system_runs_full_test_suite (absent), AC-N12.3 ← test_nfr12_verify_system_smokes_healthz_and_readyz (absent), AC-N12.4 ← test_nfr12_verify_system_runs_downgrade_base_then_upgrade (absent), AC-N12.6 ← test_nfr12_env_example_declares_12_taskq_vars_with_comments (absent) | PARTIAL |
 | NFR-99 | — | PENDING |
 <!-- AUTO-GEN:END -->

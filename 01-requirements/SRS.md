@@ -498,6 +498,8 @@ SPEC.md declares no out-of-scope list. No feature beyond FR-01..FR-10 and NFR-01
 | OI-08 | NFR-99 | Success status of `DELETE`, and behaviour of `POST .../run` on a non-`pending` task, are not specified. | SPEC.md:86, 95-97 |
 | OI-09 | NFR-99 | The `python -m taskq_api` subcommands `migrate` / `seed` / `healthcheck` (§1) are named but belong to no FR and have no AC; the behaviour of `seed` is not defined, nor is the behaviour or exit status of `migrate` / `healthcheck`. `key create` is covered by AC-3.4. Stakeholder to define. | SPEC.md:54 |
 
+FR-01-deferred: resolved — 注入字元黑名單為 `;` `|` `&` `$` `>` `<` 與反引號(共 7 個);`command` 含任一字元 → HTTP 422(沿用第 1 輪 taskq SPEC 的定義;2026-12-25 stakeholder 決定)。
+
 Prompt-injection scan of SPEC.md: no hit.
 
 ## 8. Risks
