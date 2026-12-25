@@ -202,6 +202,7 @@ def test_fr01_list_tasks_filters_by_status(harness):
     result_item_count = len(items)
     assert result_item_count == int(expected_count)  # AC-1.4-filter
     assert {item["id"] for item in items} == set(done_ids)
+    assert harness.seen_scopes[-1] == ["read"]
 
 
 def test_fr01_list_tasks_applies_limit_and_cursor(harness):
