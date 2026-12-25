@@ -7,8 +7,16 @@
   "language": "python",
   "phase_completed": {
     "1": {
-      "sha": "ac5e47ab317386ba9aaa8a6fb284d53839d88d77",
-      "timestamp": "2026-12-25T12:36:02.826027+00:00"
+      "sha": "00e6ddc1233e0199477cc86e8ea80142b25c9c99",
+      "timestamp": "2026-12-25T12:38:29.615584+00:00",
+      "enforcer_sha": "9cd3cbbc42d3d240dc14a2470d5e6a076a945c24",
+      "enforcer_surface": {
+        "core/quality_gate": "813c990dd26191c323ede20b958982bd0a34781f",
+        "harness/harness_bridge.py": "3c55a91f0951cd634b054465a039183752dbafe2",
+        "harness/gate_configs": "d91e4c3c9409081ea44b75ae3060f3293fa59cab"
+      },
+      "delivered_tree_sha256": "c610cdc0fc93aeb4af0b0290490d1a765a7fd361f72c6279466fa603c73766cf",
+      "digest_scope": "8336b254e8702cb3"
     }
   },
   "test_inventory_checksum": "162768eae7a8f662ab131358abef297d50a1ebefdcf735b750deaa3e3a4d1d8c",
