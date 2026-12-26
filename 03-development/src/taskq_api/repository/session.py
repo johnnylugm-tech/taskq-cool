@@ -37,12 +37,15 @@ class UnitOfWork:
         self.rates = RateRepository(session)
 
 
-def make_session_factory(db_url: str) -> sessionmaker[Session]:
-    """Create the engine and its session factory. [FR-01]
+def make_session_factory(db_url: str, pool_size: int) -> sessionmaker[Session]:
+    """Create the pooled engine and its session factory. [FR-01] [FR-06]
 
-    Citations: 02-architecture/SAD.md#L121
+    Connections are pinged on checkout, so a dropped one is replaced.
+
+    Citations: SPEC.md#L128; 02-architecture/SAD.md#L121
     """
-    return sessionmaker(create_engine(db_url))
+    engine = create_engine(db_url, pool_size=pool_size, pool_pre_ping=True)
+    return sessionmaker(engine)
 
 
 @contextmanager

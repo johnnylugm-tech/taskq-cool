@@ -28,7 +28,8 @@ def main(argv: list[str] | None = None) -> int:
     Citations: SPEC.md#L105
     """
     args = _parse(argv)
-    factory = make_session_factory(load_settings().db_url)
+    settings = load_settings()
+    factory = make_session_factory(settings.db_url, settings.db_pool_size)
     with session_scope(factory) as uow:
         plaintext = auth.create_key(uow, Scope(args.scope))
     # Printed after the commit, so a shown key is always a stored one.

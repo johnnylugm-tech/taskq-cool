@@ -33,7 +33,9 @@ def create_app(settings: Settings) -> FastAPI:
     logging_setup.configure()
     app = FastAPI(title="taskq-api", lifespan=_lifespan)
     app.state.settings = settings
-    app.state.session_factory = make_session_factory(settings.db_url)
+    app.state.session_factory = make_session_factory(
+        settings.db_url, settings.db_pool_size
+    )
     app.state.executor = Executor(app.state.session_factory, settings.task_timeout)
     app.include_router(tasks.router)
     app.include_router(runs.router)
