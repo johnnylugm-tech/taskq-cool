@@ -9,9 +9,9 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Settings:
-    """Values read from the environment. [FR-01] [FR-02] [FR-05] [FR-06]
+    """Values read from the environment. [FR-01] [FR-02] [FR-05] [FR-06] [FR-08]
 
-    Citations: SPEC.md#L96; SPEC.md#L128; SPEC.md#L292; SPEC.md#L296-L297;
+    Citations: SPEC.md#L96; SPEC.md#L128; SPEC.md#L294-L295; SPEC.md#L292; SPEC.md#L296-L297;
     02-architecture/SAD.md#L102
     """
 
@@ -20,12 +20,14 @@ class Settings:
     rate_burst: int
     rate_per_sec: float
     db_pool_size: int
+    max_concurrent: int
+    drain_timeout: float
 
 
 def load_settings() -> Settings:
-    """Build settings from ``TASKQ_*`` variables. [FR-01] [FR-02] [FR-05] [FR-06]
+    """Build settings from ``TASKQ_*`` variables. [FR-01] [FR-02] [FR-05] [FR-06] [FR-08]
 
-    Citations: SPEC.md#L96; SPEC.md#L128; SPEC.md#L292; SPEC.md#L296-L297;
+    Citations: SPEC.md#L96; SPEC.md#L128; SPEC.md#L294-L295; SPEC.md#L292; SPEC.md#L296-L297;
     02-architecture/SAD.md#L102
     """
     return Settings(
@@ -34,4 +36,6 @@ def load_settings() -> Settings:
         rate_burst=int(os.environ.get("TASKQ_RATE_BURST", "20")),
         rate_per_sec=float(os.environ.get("TASKQ_RATE_PER_SEC", "5.0")),
         db_pool_size=int(os.environ.get("TASKQ_DB_POOL_SIZE", "5")),
+        max_concurrent=int(os.environ.get("TASKQ_MAX_CONCURRENT", "8")),
+        drain_timeout=float(os.environ.get("TASKQ_DRAIN_TIMEOUT", "30.0")),
     )

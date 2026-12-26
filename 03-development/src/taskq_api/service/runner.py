@@ -1,6 +1,6 @@
-"""Run one command and keep bounded, redacted output tails. [FR-02]
+"""Run one command and keep bounded, redacted output tails. [FR-02] [FR-08]
 
-Citations: SPEC.md#L96; 02-architecture/SAD.md#L232-L233
+Citations: SPEC.md#L96; SPEC.md#L149-L150; 02-architecture/SAD.md#L232-L233
 """
 
 import asyncio
@@ -50,12 +50,12 @@ def _kill(process: asyncio.subprocess.Process) -> None:
 
 
 async def run_command(command: str, timeout: float) -> RunResult:
-    """Execute ``command`` without a shell, bounded by ``timeout``. [FR-02]
+    """Execute ``command`` without a shell, bounded by ``timeout``. [FR-02] [FR-08]
 
     On timeout or cancellation the process group is killed and reaped;
     cancellation propagates.
 
-    Citations: SPEC.md#L96; 02-architecture/SAD.md#L232-L233
+    Citations: SPEC.md#L96; SPEC.md#L149-L150; 02-architecture/SAD.md#L232-L233
     """
     started = time.monotonic()
     process = await asyncio.create_subprocess_exec(

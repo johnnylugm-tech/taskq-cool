@@ -1,17 +1,16 @@
-"""Queue and fixed worker pool that carries out accepted runs. [FR-02]
+"""Queue and fixed worker pool that carries out accepted runs. [FR-02] [FR-08]
 
-Citations: 02-architecture/SAD.md#L226-L234
+Citations: SPEC.md#L145-L150; 02-architecture/SAD.md#L226-L235
 """
 
 import asyncio
 import logging
 from datetime import datetime, timezone
 
+from taskq_api.errors import NotReadyError
 from taskq_api.models.domain import Run, RunResult, TaskStatus
 from taskq_api.repository.session import SessionFactory, session_scope
 from taskq_api.service.runner import run_command
-
-DEFAULT_WORKERS = 8
 
 logger = logging.getLogger(__name__)
 
@@ -36,56 +35,81 @@ def _status_of(result: RunResult) -> TaskStatus:
 
 
 class Executor:
-    """Bounded workers inside one task group. [FR-02]
+    """Bounded workers inside one task group. [FR-02] [FR-08]
 
-    Citations: 02-architecture/SAD.md#L231
+    Citations: SPEC.md#L147-L148; 02-architecture/SAD.md#L231
     """
 
     def __init__(
         self,
         session_factory: SessionFactory,
         task_timeout: float,
-        workers: int = DEFAULT_WORKERS,
+        max_concurrent: int,
+        drain_timeout: float,
     ) -> None:
-        """Remember the settings; nothing runs until ``start``. [FR-02]
+        """Remember the settings; nothing runs until ``start``. [FR-02] [FR-08]
 
         Citations: 02-architecture/SAD.md#L157
         """
         self._factory = session_factory
         self._timeout = task_timeout
-        self._workers = workers
+        self._max_concurrent = max_concurrent
+        self._drain_timeout = drain_timeout
 
     async def start(self) -> None:
-        """Create the queue and workers on the running loop. [FR-02]
+        """Create the queue and workers on the running loop. [FR-02] [FR-08]
 
         Citations: 02-architecture/SAD.md#L231
         """
         self._queue: asyncio.Queue[tuple[str, str]] = asyncio.Queue()
+        # Accepted runs that have not finished, as run id -> task id.
+        self._unfinished: dict[str, str] = {}
+        self._draining = False
         self._serving = asyncio.create_task(self._serve())
 
-    async def stop(self) -> None:
-        """Cancel the workers and wait for them to end. [FR-02]
+    async def drain(self) -> None:
+        """Refuse new runs, wait for accepted ones, interrupt the rest. [FR-08]
 
-        Citations: 02-architecture/SAD.md#L232
+        Waits at most the drain timeout, then cancels the workers (which kills
+        their children) and marks what is left ``interrupted``. Calling it
+        again after it has finished does nothing.
+
+        Citations: SPEC.md#L147; 02-architecture/SAD.md#L235
         """
+        self._draining = True
+        if self._serving.done():
+            return
+        try:
+            await asyncio.wait_for(self._queue.join(), self._drain_timeout)
+        except asyncio.TimeoutError:
+            logger.warning("drain timed out unfinished=%d", len(self._unfinished))
         self._serving.cancel()
         await asyncio.wait([self._serving])
+        for run_id, task_id in self._unfinished.items():
+            await self._release(task_id, run_id, TaskStatus.INTERRUPTED)
 
     def submit(self, task_id: str, run_id: str) -> None:
-        """Queue a reserved run. [FR-02]
+        """Queue a reserved run; refused once draining. [FR-02] [FR-08]
 
-        Citations: 02-architecture/SAD.md#L231
+        Citations: 02-architecture/SAD.md#L231; 02-architecture/SAD.md#L235
         """
+        if self._draining:
+            raise NotReadyError
+        self._unfinished[run_id] = task_id
         self._queue.put_nowait((task_id, run_id))
 
     async def _serve(self) -> None:
         async with asyncio.TaskGroup() as group:
-            for _ in range(self._workers):
+            for _ in range(self._max_concurrent):
                 group.create_task(self._work())
 
     async def _work(self) -> None:
         while True:
-            await self._run_job(*await self._queue.get())
+            task_id, run_id = await self._queue.get()
+            await self._run_job(task_id, run_id)
+            # Not reached on cancellation, so ``drain`` still sees the run.
+            del self._unfinished[run_id]
+            self._queue.task_done()
 
     async def _run_job(self, task_id: str, run_id: str) -> None:
         """Per-job error boundary; cancellation is not caught."""
@@ -93,11 +117,12 @@ class Executor:
             await self._execute(task_id, run_id)
         except Exception:
             logger.exception("run failed task_id=%s run_id=%s", task_id, run_id)
-            await self._mark_failed(task_id, run_id)
+            await self._release(task_id, run_id, TaskStatus.FAILED)
 
-    async def _mark_failed(self, task_id: str, run_id: str) -> None:
+    async def _release(self, task_id: str, run_id: str, status: TaskStatus) -> None:
+        """Record a run that ends without a result; a write error is logged."""
         try:
-            await asyncio.to_thread(self._finish, task_id, run_id, TaskStatus.FAILED)
+            await asyncio.to_thread(self._finish, task_id, run_id, status)
         except Exception:
             logger.exception("status write failed task_id=%s", task_id)
 
@@ -107,9 +132,7 @@ class Executor:
             return
         result = await run_command(command, self._timeout)
         run = _to_run(task_id, run_id, result)
-        await asyncio.to_thread(
-            self._finish, task_id, run_id, _status_of(result), run
-        )
+        await asyncio.to_thread(self._finish, task_id, run_id, _status_of(result), run)
 
     def _claim(self, task_id: str, run_id: str) -> str | None:
         with session_scope(self._factory) as uow:

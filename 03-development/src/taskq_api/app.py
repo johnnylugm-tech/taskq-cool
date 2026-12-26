@@ -22,13 +22,14 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     try:
         yield
     finally:
-        await app.state.executor.stop()
+        await app.state.executor.drain()
 
 
 def create_app(settings: Settings) -> FastAPI:
-    """Wire routers, handlers, logging, database and executor. [FR-01] [FR-02]
+    """Wire routers, handlers, logging, database and executor. [FR-01] [FR-02] [FR-08]
 
-    Citations: 02-architecture/SAD.md#L100; 02-architecture/SAD.md#L157
+    Citations: SPEC.md#L147-L148; 02-architecture/SAD.md#L100;
+    02-architecture/SAD.md#L157
     """
     logging_setup.configure()
     app = FastAPI(title="taskq-api", lifespan=_lifespan)
@@ -36,7 +37,12 @@ def create_app(settings: Settings) -> FastAPI:
     app.state.session_factory = make_session_factory(
         settings.db_url, settings.db_pool_size
     )
-    app.state.executor = Executor(app.state.session_factory, settings.task_timeout)
+    app.state.executor = Executor(
+        app.state.session_factory,
+        settings.task_timeout,
+        settings.max_concurrent,
+        settings.drain_timeout,
+    )
     app.include_router(tasks.router)
     app.include_router(runs.router)
     app.include_router(health.router)
