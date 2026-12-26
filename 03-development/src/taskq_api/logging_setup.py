@@ -4,10 +4,14 @@ Citations: SPEC.md#L209-L211; 02-architecture/SAD.md#L104
 """
 
 import logging
+from contextvars import ContextVar
 
 from taskq_api.models.redaction import redact
 
-_FORMAT = "%(asctime)s %(levelname)s %(name)s %(message)s"
+_FORMAT = "%(asctime)s %(levelname)s %(name)s [%(correlation_id)s] %(message)s"
+
+# Set per request by the api middleware; "-" outside a request. [FR-10]
+correlation_id_var: ContextVar[str] = ContextVar("correlation_id", default="-")
 
 
 class _RedactingFilter(logging.Filter):
@@ -19,6 +23,7 @@ class _RedactingFilter(logging.Filter):
             message += "\n" + logging.Formatter().formatException(record.exc_info)
         record.msg = redact(message)
         record.args = record.exc_info = record.exc_text = None
+        record.correlation_id = correlation_id_var.get()
         return True
 
 

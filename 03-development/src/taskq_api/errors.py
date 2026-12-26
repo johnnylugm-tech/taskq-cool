@@ -4,6 +4,8 @@ Citations: 01-requirements/SRS.md#L114-L116; 02-architecture/SAD.md#L249-L258
 """
 
 import math
+from collections.abc import Mapping
+from http import HTTPStatus
 
 
 class ProblemError(Exception):
@@ -17,6 +19,27 @@ class ProblemError(Exception):
     title = "Internal Server Error"
     detail = "An internal error occurred."
     headers: dict[str, str] | None = None
+
+
+class FrameworkError(ProblemError):
+    """A status raised by the web framework itself, such as 405. [FR-10]
+
+    Citations: SPEC.md#L162-L168
+    """
+
+    def __init__(self, status: int, headers: Mapping[str, str] | None) -> None:
+        """Describe ``status`` by its standard phrase, keeping ``headers``. [FR-10]
+
+        Citations: SPEC.md#L162-L168
+        """
+        super().__init__()
+        self.status = status
+        self.title = HTTPStatus(status).phrase
+        self.detail = f"{self.title}."
+        self.type = (
+            NotFoundError.type if status == HTTPStatus.NOT_FOUND else "about:blank"
+        )
+        self.headers = dict(headers or {})
 
 
 class ValidationError(ProblemError):

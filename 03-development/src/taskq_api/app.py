@@ -10,6 +10,7 @@ from fastapi import FastAPI
 
 from taskq_api import logging_setup
 from taskq_api.api import health, metrics, runs, tasks
+from taskq_api.api.middleware import CorrelationIdMiddleware
 from taskq_api.api.problems import register_handlers
 from taskq_api.config import Settings
 from taskq_api.repository.session import make_session_factory
@@ -26,9 +27,9 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 def create_app(settings: Settings) -> FastAPI:
-    """Wire routers, handlers, logging, database and executor. [FR-01] [FR-02] [FR-08] [FR-09]
+    """Wire routers, handlers, logging, database and executor. [FR-01] [FR-02] [FR-08] [FR-09] [FR-10]
 
-    Citations: SPEC.md#L147-L148; SPEC.md#L152-L160; 02-architecture/SAD.md#L100;
+    Citations: SPEC.md#L147-L148; SPEC.md#L152-L168; 02-architecture/SAD.md#L100;
     02-architecture/SAD.md#L157
     """
     logging_setup.configure()
@@ -48,4 +49,5 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(health.router)
     app.include_router(metrics.router)
     register_handlers(app)
+    app.add_middleware(CorrelationIdMiddleware)
     return app
