@@ -22,6 +22,31 @@ class TaskStatus(str, Enum):
     INTERRUPTED = "interrupted"
 
 
+class Scope(str, Enum):
+    """API key scopes, stored as their lower-case value. [FR-03]
+
+    Citations: SPEC.md#L105; 02-architecture/SAD.md#L128
+    """
+
+    READ = "read"
+    WRITE = "write"
+    ADMIN = "admin"
+
+
+@dataclass(frozen=True)
+class ApiKey:
+    """A stored API key; only the digest is kept. [FR-03]
+
+    Citations: SPEC.md#L104-L106
+    """
+
+    id: str
+    key_hash: str
+    scope: Scope
+    created_at: datetime
+    revoked_at: datetime | None = None
+
+
 @dataclass(frozen=True)
 class Task:
     """A task as seen above the repository. [FR-01]

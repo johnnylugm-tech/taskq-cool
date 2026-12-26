@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from taskq_api import logging_setup
-from taskq_api.api import runs, tasks
+from taskq_api.api import health, runs, tasks
 from taskq_api.api.problems import register_handlers
 from taskq_api.config import Settings
 from taskq_api.repository.session import make_session_factory
@@ -36,5 +36,6 @@ def create_app(settings: Settings) -> FastAPI:
     app.state.executor = Executor(app.state.session_factory, settings.task_timeout)
     app.include_router(tasks.router)
     app.include_router(runs.router)
+    app.include_router(health.router)
     register_handlers(app)
     return app

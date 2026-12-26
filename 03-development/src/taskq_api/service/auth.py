@@ -1,0 +1,52 @@
+"""API key creation and verification. [FR-03]
+
+Citations: SPEC.md#L101-L107; 02-architecture/SAD.md#L117
+"""
+
+import hashlib
+import hmac
+import secrets
+import uuid
+from datetime import datetime, timezone
+
+from taskq_api.errors import UnauthenticatedError
+from taskq_api.models.domain import ApiKey, Scope
+from taskq_api.repository.session import UnitOfWork
+
+KEY_BYTES = 32
+
+
+def _digest(plaintext: str) -> str:
+    return hashlib.sha256(plaintext.encode()).hexdigest()
+
+
+def create_key(uow: UnitOfWork, scope: Scope) -> str:
+    """Store a new key's digest and return the plaintext, once. [FR-03]
+
+    Citations: SPEC.md#L104-L105
+    """
+    plaintext = secrets.token_urlsafe(KEY_BYTES)
+    uow.keys.add(
+        ApiKey(
+            id=str(uuid.uuid4()),
+            key_hash=_digest(plaintext),
+            scope=scope,
+            created_at=datetime.now(timezone.utc),
+        )
+    )
+    return plaintext
+
+
+def authenticate(uow: UnitOfWork, presented: str | None) -> None:
+    """Raise unless ``presented`` is a known, unrevoked key. [FR-03]
+
+    Citations: SPEC.md#L103-L106; 02-architecture/SAD.md#L252
+    """
+    if presented is None:
+        raise UnauthenticatedError
+    digest = _digest(presented)
+    key = uow.keys.find_by_hash(digest)
+    if key is None or not hmac.compare_digest(key.key_hash, digest):
+        raise UnauthenticatedError
+    if key.revoked_at is not None:
+        raise UnauthenticatedError

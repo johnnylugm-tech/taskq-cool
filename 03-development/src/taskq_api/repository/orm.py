@@ -75,3 +75,18 @@ class TaskTagRow(Base):
 
     task_id: Mapped[str] = mapped_column(ForeignKey("tasks.id"), primary_key=True)
     tag_id: Mapped[int] = mapped_column(ForeignKey("tags.id"), primary_key=True)
+
+
+class ApiKeyRow(Base):
+    """``api_keys`` table; the plaintext key is never stored. [FR-03]
+
+    Citations: SPEC.md#L104; SPEC.md#L106; 02-architecture/SAD.md#L242
+    """
+
+    __tablename__ = "api_keys"
+
+    id: Mapped[str] = mapped_column(primary_key=True)
+    key_hash: Mapped[str] = mapped_column(unique=True)
+    scope: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
