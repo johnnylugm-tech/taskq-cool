@@ -22,9 +22,10 @@ def consume_token(
     """
     tokens, updated_at = uow.rates.lock(key_id, burst, now)
     # A caller that waited for the lock may hold an older clock reading.
-    latest = max(now, updated_at)
-    elapsed = (latest - updated_at).total_seconds()
-    tokens = min(burst, tokens + elapsed * rate_per_sec)
-    admitted = tokens >= 1
-    uow.rates.save(key_id, tokens - int(admitted), latest, rejected=not admitted)
-    return 0 if admitted else (1 - tokens) / rate_per_sec
+    refilled_at = max(now, updated_at)
+    elapsed = (refilled_at - updated_at).total_seconds()
+    available = min(burst, tokens + elapsed * rate_per_sec)
+    admitted = available >= 1
+    remaining = available - 1 if admitted else available
+    uow.rates.save(key_id, remaining, refilled_at, rejected=not admitted)
+    return 0 if admitted else (1 - available) / rate_per_sec
