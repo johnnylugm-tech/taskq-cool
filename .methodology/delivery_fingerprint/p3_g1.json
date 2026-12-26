@@ -12,7 +12,7 @@
   },
   "coverage": {
     "omit": [],
-    "statements_measured": 610,
+    "statements_measured": 678,
     "statements_omitted": 0
   },
   "gate": 1,
