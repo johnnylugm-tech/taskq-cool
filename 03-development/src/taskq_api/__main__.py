@@ -10,29 +10,40 @@ from taskq_api.config import load_settings
 from taskq_api.errors import NotReadyError
 from taskq_api.models.domain import Scope
 from taskq_api.repository import schema_state
-from taskq_api.repository.session import make_session_factory, session_scope
+from taskq_api.repository.session import (
+    SessionFactory,
+    make_session_factory,
+    session_scope,
+)
 from taskq_api.service import auth, health
 
 
-def _migrate(args: argparse.Namespace) -> None:
+def _session_factory() -> SessionFactory:
+    """Open the configured database for one command."""
+    settings = load_settings()
+    return make_session_factory(settings.db_url, settings.db_pool_size)
+
+
+def _migrate(args: argparse.Namespace) -> int:
     """Upgrade the database to the newest revision. [FR-07]
 
     Citations: 02-architecture/SAD.md#L303
     """
     schema_state.upgrade_head()
+    return 0
 
 
-def _create_key(args: argparse.Namespace) -> None:
+def _create_key(args: argparse.Namespace) -> int:
     """Create a key; the plaintext is the only output. [FR-03]
 
     Citations: SPEC.md#L105
     """
-    settings = load_settings()
-    factory = make_session_factory(settings.db_url, settings.db_pool_size)
+    factory = _session_factory()
     with session_scope(factory) as uow:
         plaintext = auth.create_key(uow, Scope(args.scope))
     # Printed after the commit, so a shown key is always a stored one.
     sys.stdout.write(plaintext + "\n")
+    return 0
 
 
 def _healthcheck(args: argparse.Namespace) -> int:
@@ -40,8 +51,7 @@ def _healthcheck(args: argparse.Namespace) -> int:
 
     Citations: SPEC.md#L54; SPEC.md#L157; 02-architecture/SAD.md#L303
     """
-    settings = load_settings()
-    factory = make_session_factory(settings.db_url, settings.db_pool_size)
+    factory = _session_factory()
     try:
         health.readiness(factory)
     except NotReadyError as exc:
@@ -71,8 +81,7 @@ def main(argv: list[str] | None = None) -> int:
     Citations: SPEC.md#L105; 02-architecture/SAD.md#L303
     """
     args = _parse(argv)
-    # Only ``healthcheck`` returns a status; the others raise on failure.
-    return args.handler(args) or 0
+    return args.handler(args)
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ from taskq_api.repository.session import SessionFactory
 _SCRIPTS = Path(__file__).resolve().parents[2] / "migrations"
 
 
-def _config() -> Config:
+def _alembic_config() -> Config:
     config = Config()
     config.set_main_option("script_location", str(_SCRIPTS))
     return config
@@ -44,7 +44,7 @@ def head_revision() -> str | None:
 
     Citations: SPEC.md#L157; SPEC.md#L160
     """
-    return ScriptDirectory.from_config(_config()).get_current_head()
+    return ScriptDirectory.from_config(_alembic_config()).get_current_head()
 
 
 def upgrade_head() -> None:
@@ -52,4 +52,4 @@ def upgrade_head() -> None:
 
     Citations: SPEC.md#L140; 02-architecture/SAD.md#L303
     """
-    command.upgrade(_config(), "head")
+    command.upgrade(_alembic_config(), "head")
