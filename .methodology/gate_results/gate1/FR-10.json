@@ -27,7 +27,7 @@
     "test_coverage": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "Name                                             Stmts   Miss  Cover   Missing\n------------------------------------------------------------------------------\n03-development/src/taskq_api/api/middleware.py      23      0   100%\n03-development/src/taskq_api/api/problems.py        28      0   100%\n03-development/src/taskq_api/errors.py              59      0   100%\n------------------------------------------------------------------------------\nTOTAL                                              110  ",
+      "tool_evidence": "Name                                             Stmts   Miss  Cover   Missing\n------------------------------------------------------------------------------\napi/middleware.py      23      2    91%   35-36\napi/problems.py        28      0   100%\nerrors.py              59      0   100%\n------------------------------------------------------------------------------\nTOTAL                                              110      2    98%\n======================== 16 passed, 1 warning in 0.71s ===========",
       "tests_passed": 16,
       "tests_failed": 0,
       "tests_skipped": 0,
@@ -94,9 +94,9 @@
     "test_coverage": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "acafff5e378d4ea2f27b5eed1b4d137248a1344136fc869dc93e82d1d43a21fe",
-      "bytes": 498,
-      "head": "Name                                             Stmts   Miss  Cover   Missing\n------------------------------------------------------------------------------\n03-development/src/taskq_api/api/middleware.py      23      0   100%\n03-development/src/taskq_api/api/problems.py        28      0   100%\n03-development/src/taskq_api/errors.py              59      0   100%\n------------------------------------------------------------------------------\nTOTAL                                              110"
+      "sha256": "e40455e0f8efeb57f1d6d8a3b90a119471a4cecc5ab8eff80e6d1f9d3fccc67d",
+      "bytes": 500,
+      "head": "Name                                             Stmts   Miss  Cover   Missing\n------------------------------------------------------------------------------\napi/middleware.py      23      2    91%   35-36\napi/problems.py        28      0   100%\nerrors.py              59      0   100%\n------------------------------------------------------------------------------\nTOTAL                                              110      2    98%\n======================== 16 passed, 1 warning in 0.71s ==========="
     },
     "architecture_constraints": {
       "source": "tool_evidence (inline)",
