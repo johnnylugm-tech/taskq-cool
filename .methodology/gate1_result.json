@@ -1,7 +1,7 @@
 {
   "gate": 1,
   "phase": 3,
-  "fr_id": "FR-07",
+  "fr_id": "FR-08",
   "overall_score": 100.0,
   "quality_complete": true,
   "rounds_used": 1,
@@ -18,7 +18,7 @@
     "type_safety": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798300606872\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 38,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.18\n    }\n}\n\n",
+      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798301401055\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 38,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.19\n    }\n}\n\n",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/type_safety_harness.txt",
       "effective_threshold": 100.0,
@@ -27,15 +27,13 @@
     "test_coverage": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "  Miss  Cover\n--------------------------------------------------------------------------------\n03-development/src/migrations/versions/v1_initial.py            17      0   100%\n03-development/src/migrations/versions/v2_tags.py               14      0   100%\n03-development/src/migrations/versions/v3_split_results.py      27      0   100%\n--------------------------------------------------------------------------------\nTOTAL                                                           58      0   100%\n",
-      "tests_passed": 13,
+      "tests_passed": 36,
       "tests_failed": 0,
       "tests_skipped": 0,
-      "tool_outputs": ".sessi-work/coverage_FR-07.json",
-      "evidence_file": ".sessi-work/round_1/tools/test_coverage.txt",
-      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-07.txt",
+      "tool_evidence": "Name                                               Stmts   Miss  Cover\n----------------------------------------------------------------------\n03-development/src/taskq_api/app.py                   26      0   100%\n03-development/src/taskq_api/service/executor.py      77      0   100%\n03-development/src/taskq_api/service/runner.py        45      0   100%\n----------------------------------------------------------------------\nTOTAL                                                148      0   100%\n===",
+      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-08.txt",
       "coverage_scope": "per_fr",
-      "coverage_scope_fr": "FR-07",
+      "coverage_scope_fr": "FR-08",
       "score_source": "framework",
       "effective_threshold": 100.0,
       "passed": true
@@ -43,8 +41,7 @@
     "architecture_constraints": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 59 files, 125 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken.\n",
-      "evidence_file": ".sessi-work/round_1/tools/architecture_constraints.txt",
+      "tool_evidence": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 59 files, 126 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken.\n",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/architecture_constraints_harness.txt",
       "effective_threshold": 100.0,
@@ -89,23 +86,23 @@
     "type_safety": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "a3ba75fa4181fd0121d7155ef378bac94496fb889993563b7c5e036434f6f44d",
+      "sha256": "2e9c4b8c3545402900ab4bd09c04ed277bd01af6772597bb99256d1f515c39ec",
       "bytes": 249,
-      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798300606872\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 38,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.18\n    }\n}"
+      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798301401055\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 38,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.19\n    }\n}"
     },
     "test_coverage": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "7d070c8e894bdb4db11f4ce42807f0a4cd61a4196d71b8746dc83a68c1a7f522",
-      "bytes": 497,
-      "head": "Miss  Cover\n--------------------------------------------------------------------------------\n03-development/src/migrations/versions/v1_initial.py            17      0   100%\n03-development/src/migrations/versions/v2_tags.py               14      0   100%\n03-development/src/migrations/versions/v3_split_results.py      27      0   100%\n--------------------------------------------------------------------------------\nTOTAL                                                           58      0   100%"
+      "sha256": "c537d024c4b423f268b24f99cd19f14c8eb44acd3b6cee33224a76b8f3738a46",
+      "bytes": 500,
+      "head": "Name                                               Stmts   Miss  Cover\n----------------------------------------------------------------------\n03-development/src/taskq_api/app.py                   26      0   100%\n03-development/src/taskq_api/service/executor.py      77      0   100%\n03-development/src/taskq_api/service/runner.py        45      0   100%\n----------------------------------------------------------------------\nTOTAL                                                148      0   100%\n==="
     },
     "architecture_constraints": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "40b2342fa7685d5c402e9a141a4ce07c6ad43946d97e3502bb65ea219905695c",
+      "sha256": "a2be5db34bac4d17ad1027dd857fb443eafbfde133e8fd9de5ae906ae3ad5a61",
       "bytes": 282,
-      "head": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 59 files, 125 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken."
+      "head": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 59 files, 126 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken."
     }
   },
   "composite_score": 100.0,

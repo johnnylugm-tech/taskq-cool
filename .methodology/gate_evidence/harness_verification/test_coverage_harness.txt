@@ -2,8 +2,8 @@
 # returncode: 0
 # agent_score: 100.0 | threshold: 80.0
 
-........................................................................ [ 67%]
-...................................                                      [100%]
+........................................................................ [ 60%]
+...............................................                          [100%]
 =============================== warnings summary ===============================
 .venv/lib/python3.11/site-packages/fastapi/testclient.py:1
   /Users/johnny/projects/taskq-cool/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
@@ -31,7 +31,7 @@ Name                                                         Stmts   Miss  Cover
 03-development/src/taskq_api/api/schemas.py                     32      0   100%
 03-development/src/taskq_api/api/tasks.py                       25      0   100%
 03-development/src/taskq_api/app.py                             26      0   100%
-03-development/src/taskq_api/config.py                          11      0   100%
+03-development/src/taskq_api/config.py                          13      0   100%
 03-development/src/taskq_api/errors.py                          45      0   100%
 03-development/src/taskq_api/logging_setup.py                   19      0   100%
 03-development/src/taskq_api/models/__init__.py                  0      0   100%
@@ -48,11 +48,11 @@ Name                                                         Stmts   Miss  Cover
 03-development/src/taskq_api/repository/task_repo.py            51      0   100%
 03-development/src/taskq_api/service/__init__.py                 0      0   100%
 03-development/src/taskq_api/service/auth.py                    27      0   100%
-03-development/src/taskq_api/service/executor.py                59      0   100%
+03-development/src/taskq_api/service/executor.py                77      0   100%
 03-development/src/taskq_api/service/ratelimit.py               11      0   100%
-03-development/src/taskq_api/service/runner.py                  43      0   100%
-03-development/src/taskq_api/service/runs.py                    21      0   100%
+03-development/src/taskq_api/service/runner.py                  45      0   100%
+03-development/src/taskq_api/service/runs.py                    28      0   100%
 03-development/src/taskq_api/service/tasks.py                   35      0   100%
 ------------------------------------------------------------------------------------------
-TOTAL                                                          777      0   100%
-107 passed, 1 warning in 6.89s
+TOTAL                                                          806      0   100%
+119 passed, 1 warning in 10.56s
