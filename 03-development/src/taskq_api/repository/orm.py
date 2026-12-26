@@ -90,3 +90,17 @@ class ApiKeyRow(Base):
     scope: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class RateBucketRow(Base):
+    """``rate_buckets`` table, one token bucket per API key. [FR-05]
+
+    Citations: SPEC.md#L119; SPEC.md#L313; 02-architecture/SAD.md#L205
+    """
+
+    __tablename__ = "rate_buckets"
+
+    key_id: Mapped[str] = mapped_column(ForeignKey("api_keys.id"), primary_key=True)
+    tokens: Mapped[float]
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    rejected_count: Mapped[int] = mapped_column(default=0)

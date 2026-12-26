@@ -10,6 +10,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from taskq_api.repository.key_repo import KeyRepository
+from taskq_api.repository.rate_repo import RateRepository
 from taskq_api.repository.result_repo import ResultRepository
 from taskq_api.repository.task_repo import TaskRepository
 
@@ -17,7 +18,7 @@ SessionFactory = sessionmaker[Session]
 
 
 class UnitOfWork:
-    """Repositories sharing one transaction. [FR-01] [FR-02] [FR-03]
+    """Repositories sharing one transaction. [FR-01] [FR-02] [FR-03] [FR-05]
 
     Citations: SPEC.md#L98; 02-architecture/SAD.md#L154
     """
@@ -30,6 +31,7 @@ class UnitOfWork:
         self.tasks = TaskRepository(session)
         self.results = ResultRepository(session)
         self.keys = KeyRepository(session)
+        self.rates = RateRepository(session)
 
 
 def make_session_factory(db_url: str) -> sessionmaker[Session]:

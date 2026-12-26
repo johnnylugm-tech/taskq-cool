@@ -3,6 +3,8 @@
 Citations: 01-requirements/SRS.md#L114-L116; 02-architecture/SAD.md#L249-L258
 """
 
+import math
+
 
 class ProblemError(Exception):
     """Base class; ``detail`` is a fixed safe string per class. [FR-01]
@@ -14,6 +16,7 @@ class ProblemError(Exception):
     type = "/errors/internal"
     title = "Internal Server Error"
     detail = "An internal error occurred."
+    headers: dict[str, str] | None = None
 
 
 class ValidationError(ProblemError):
@@ -74,3 +77,35 @@ class ConflictError(ProblemError):
     type = "/errors/conflict"
     title = "Conflict"
     detail = "The request conflicts with an existing resource."
+
+
+class RateLimitedError(ProblemError):
+    """The key's token bucket is empty. [FR-05]
+
+    Citations: SPEC.md#L118; 02-architecture/SAD.md#L256
+    """
+
+    status = 429
+    type = "/errors/rate-limited"
+    title = "Too Many Requests"
+    detail = "The request rate limit was exceeded."
+
+    def __init__(self, retry_after: float) -> None:
+        """Advertise the wait in whole seconds, rounded up. [FR-05]
+
+        Citations: SPEC.md#L118
+        """
+        super().__init__()
+        self.headers = {"Retry-After": str(math.ceil(retry_after))}
+
+
+class NotReadyError(ProblemError):
+    """A required dependency is unavailable. [FR-05]
+
+    Citations: SPEC.md#L119; 02-architecture/SAD.md#L249-L258
+    """
+
+    status = 503
+    type = "/errors/not-ready"
+    title = "Service Unavailable"
+    detail = "The service is temporarily unavailable."

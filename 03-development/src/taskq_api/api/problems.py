@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from taskq_api.errors import ProblemError, ValidationError
 
 
-def _problem(request: Request, error: type[ProblemError]) -> JSONResponse:
+def _problem(request: Request, error: ProblemError | type[ProblemError]) -> JSONResponse:
     body = {
         "type": error.type,
         "title": error.title,
@@ -19,12 +19,15 @@ def _problem(request: Request, error: type[ProblemError]) -> JSONResponse:
         "instance": request.url.path,
     }
     return JSONResponse(
-        body, status_code=error.status, media_type="application/problem+json"
+        body,
+        status_code=error.status,
+        headers=error.headers,
+        media_type="application/problem+json",
     )
 
 
 async def _handle_problem(request: Request, exc: ProblemError) -> JSONResponse:
-    return _problem(request, type(exc))
+    return _problem(request, exc)
 
 
 async def _handle_validation(
