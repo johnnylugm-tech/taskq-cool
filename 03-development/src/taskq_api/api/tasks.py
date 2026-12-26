@@ -6,11 +6,11 @@ Citations: 01-requirements/SRS.md#L106-L118; 02-architecture/SAD.md#L164-L169
 import asyncio
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Security
+from fastapi import APIRouter, Depends, Query
 
-from taskq_api.api.deps import authorize, get_uow
+from taskq_api.api.deps import get_uow, requires
 from taskq_api.api.schemas import TaskCreate, TaskOut, TaskPage
-from taskq_api.models.domain import TaskStatus
+from taskq_api.models.domain import Scope, TaskStatus
 from taskq_api.repository.session import UnitOfWork
 from taskq_api.service import tasks as service
 
@@ -30,7 +30,7 @@ Uow = Annotated[UnitOfWork, Depends(get_uow, scope="function")]
     response_model=TaskOut,
     summary="Create a task",
     description="Store a new pending task. Requires the write scope.",
-    dependencies=[Security(authorize, scopes=["write"])],
+    dependencies=[requires(Scope.WRITE)],
 )
 async def create_task(body: TaskCreate, uow: Uow):
     """Create a task. [FR-01]
@@ -45,7 +45,7 @@ async def create_task(body: TaskCreate, uow: Uow):
     response_model=TaskOut,
     summary="Get a task",
     description="Return all fields of one task. Requires the read scope.",
-    dependencies=[Security(authorize, scopes=["read"])],
+    dependencies=[requires(Scope.READ)],
 )
 async def get_task(task_id: str, uow: Uow):
     """Get a task. [FR-01]
@@ -60,7 +60,7 @@ async def get_task(task_id: str, uow: Uow):
     response_model=TaskPage,
     summary="List tasks",
     description="Cursor-paginated task list. Requires the read scope.",
-    dependencies=[Security(authorize, scopes=["read"])],
+    dependencies=[requires(Scope.READ)],
 )
 async def list_tasks(
     uow: Uow,
@@ -80,7 +80,7 @@ async def list_tasks(
     status_code=204,
     summary="Delete a task",
     description="Delete a task and its results. Requires the admin scope.",
-    dependencies=[Security(authorize, scopes=["admin"])],
+    dependencies=[requires(Scope.ADMIN)],
 )
 async def delete_task(task_id: str, uow: Uow) -> None:
     """Delete a task. [FR-01]

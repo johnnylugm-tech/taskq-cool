@@ -1,4 +1,4 @@
-"""Authorization gate and unit-of-work provider. [FR-01]
+"""Authorization gate and unit-of-work provider. [FR-01] [FR-03] [FR-04]
 
 Citations: 02-architecture/SAD.md#L105; 02-architecture/SAD.md#L203
 """
@@ -6,7 +6,7 @@ Citations: 02-architecture/SAD.md#L105; 02-architecture/SAD.md#L203
 from collections.abc import Iterator
 from typing import Annotated
 
-from fastapi import Request, Security
+from fastapi import Request, Security, params
 from fastapi.security import APIKeyHeader, SecurityScopes
 
 from taskq_api.errors import ForbiddenError
@@ -37,6 +37,14 @@ def authorize(
         raise ForbiddenError
     for scope in security_scopes.scopes:
         auth.require_scope(key.scope, Scope(scope))
+
+
+def requires(scope: Scope) -> params.Security:
+    """Declare the scope a route needs, enforced by ``authorize``. [FR-04]
+
+    Citations: SPEC.md#L111-L113; 02-architecture/SAD.md#L203
+    """
+    return Security(authorize, scopes=[scope.value])
 
 
 def get_uow(request: Request) -> Iterator[UnitOfWork]:

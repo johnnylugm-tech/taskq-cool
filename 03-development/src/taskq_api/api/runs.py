@@ -5,10 +5,11 @@ Citations: SPEC.md#L95-L99; 02-architecture/SAD.md#L110
 
 import asyncio
 
-from fastapi import APIRouter, Request, Security
+from fastapi import APIRouter, Request
 
-from taskq_api.api.deps import authorize
+from taskq_api.api.deps import requires
 from taskq_api.api.schemas import RunAccepted, RunList
+from taskq_api.models.domain import Scope
 from taskq_api.service import runs as service
 
 router = APIRouter(prefix="/v1/tasks", tags=["runs"])
@@ -20,7 +21,7 @@ router = APIRouter(prefix="/v1/tasks", tags=["runs"])
     response_model=RunAccepted,
     summary="Run a task",
     description="Queue the task's command. Requires the write scope.",
-    dependencies=[Security(authorize, scopes=["write"])],
+    dependencies=[requires(Scope.WRITE)],
 )
 async def run_task(task_id: str, request: Request):
     """Accept a run. [FR-02]
@@ -37,7 +38,7 @@ async def run_task(task_id: str, request: Request):
     response_model=RunList,
     summary="List runs",
     description="Run history, newest first. Requires the read scope.",
-    dependencies=[Security(authorize, scopes=["read"])],
+    dependencies=[requires(Scope.READ)],
 )
 async def list_runs(task_id: str, request: Request):
     """List a task's runs. [FR-02]
