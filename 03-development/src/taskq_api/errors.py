@@ -109,3 +109,21 @@ class NotReadyError(ProblemError):
     type = "/errors/not-ready"
     title = "Service Unavailable"
     detail = "The service is temporarily unavailable."
+
+
+class DatabaseUnavailableError(NotReadyError):
+    """The readiness database check failed. [FR-09]
+
+    Citations: SPEC.md#L157; SPEC.md#L366
+    """
+
+    detail = "The database is unavailable."
+
+
+class MigrationPendingError(NotReadyError):
+    """The readiness migration check failed. [FR-09]
+
+    Citations: SPEC.md#L160; SPEC.md#L367
+    """
+
+    detail = "The database migration is not at head."

@@ -6,7 +6,7 @@ Citations: 01-requirements/SRS.md#L106-L118; 02-architecture/SAD.md#L241-L244
 from datetime import datetime
 from typing import Any, cast
 
-from sqlalchemy import CursorResult, delete, select, tuple_, update
+from sqlalchemy import CursorResult, delete, func, select, tuple_, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -147,3 +147,11 @@ class TaskRepository:
         result = self._session.execute(statement.values(**values))
         # An UPDATE yields a cursor result, which the signature does not say.
         return cast("CursorResult[Any]", result).rowcount == 1
+
+    def count_by_status(self) -> dict[str, int]:
+        """Count tasks per stored status; absent statuses are omitted. [FR-09]
+
+        Citations: SPEC.md#L158
+        """
+        statement = select(TaskRow.status, func.count()).group_by(TaskRow.status)
+        return {status: count for status, count in self._session.execute(statement)}

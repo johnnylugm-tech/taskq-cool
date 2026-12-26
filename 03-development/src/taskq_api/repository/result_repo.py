@@ -55,3 +55,13 @@ class ResultRepository:
             .order_by(TaskResultRow.finished_at.desc(), TaskResultRow.id)
         )
         return [_to_domain(row) for row in self._session.scalars(statement)]
+
+    def durations(self) -> list[int]:
+        """Return every run's duration in milliseconds, ascending. [FR-09]
+
+        Citations: SPEC.md#L158
+        """
+        statement = select(TaskResultRow.duration_ms).order_by(
+            TaskResultRow.duration_ms
+        )
+        return list(self._session.scalars(statement))

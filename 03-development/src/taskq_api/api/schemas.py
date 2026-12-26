@@ -83,3 +83,25 @@ class RunList(BaseModel):
     """
 
     items: list[RunOut]
+
+
+class LatencyOut(BaseModel):
+    """Run latency quantiles; null until a run has finished. [FR-09]
+
+    Citations: SPEC.md#L158; 02-architecture/SAD.md#L301
+    """
+
+    p50: int | None
+    p95: int | None
+    p99: int | None
+
+
+class MetricsOut(BaseModel):
+    """Body of ``GET /v1/metrics``. [FR-09]
+
+    Citations: SPEC.md#L158; 02-architecture/SAD.md#L108
+    """
+
+    task_counts: dict[TaskStatus, int]
+    latency_ms: LatencyOut
+    rate_limit_rejections: int

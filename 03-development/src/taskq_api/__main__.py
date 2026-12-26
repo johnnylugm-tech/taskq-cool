@@ -1,16 +1,17 @@
-"""Management CLI composition root. [FR-03] [FR-07]
+"""Management CLI composition root. [FR-03] [FR-07] [FR-09]
 
-Citations: SPEC.md#L105; 02-architecture/SAD.md#L101; 02-architecture/SAD.md#L303
+Citations: SPEC.md#L54; SPEC.md#L105; 02-architecture/SAD.md#L101; 02-architecture/SAD.md#L303
 """
 
 import argparse
 import sys
 
 from taskq_api.config import load_settings
+from taskq_api.errors import NotReadyError
 from taskq_api.models.domain import Scope
 from taskq_api.repository import schema_state
 from taskq_api.repository.session import make_session_factory, session_scope
-from taskq_api.service import auth
+from taskq_api.service import auth, health
 
 
 def _migrate(args: argparse.Namespace) -> None:
@@ -34,6 +35,21 @@ def _create_key(args: argparse.Namespace) -> None:
     sys.stdout.write(plaintext + "\n")
 
 
+def _healthcheck(args: argparse.Namespace) -> int:
+    """Run the readiness check; 1 and the reason when it fails. [FR-09]
+
+    Citations: SPEC.md#L54; SPEC.md#L157; 02-architecture/SAD.md#L303
+    """
+    settings = load_settings()
+    factory = make_session_factory(settings.db_url, settings.db_pool_size)
+    try:
+        health.readiness(factory)
+    except NotReadyError as exc:
+        sys.stderr.write(exc.detail + "\n")
+        return 1
+    return 0
+
+
 def _parse(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="taskq_api")
     commands = parser.add_subparsers(required=True)
@@ -44,17 +60,19 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     create = actions.add_parser("create", help="create a key and print it once")
     create.add_argument("--scope", required=True, choices=[s.value for s in Scope])
     create.set_defaults(handler=_create_key)
+    check = commands.add_parser("healthcheck", help="exit non-zero unless ready")
+    check.set_defaults(handler=_healthcheck)
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run ``migrate`` or ``key create``. [FR-03] [FR-07]
+    """Run ``migrate``, ``key create`` or ``healthcheck``. [FR-03] [FR-07] [FR-09]
 
     Citations: SPEC.md#L105; 02-architecture/SAD.md#L303
     """
     args = _parse(argv)
-    args.handler(args)
-    return 0
+    # Only ``healthcheck`` returns a status; the others raise on failure.
+    return args.handler(args) or 0
 
 
 if __name__ == "__main__":

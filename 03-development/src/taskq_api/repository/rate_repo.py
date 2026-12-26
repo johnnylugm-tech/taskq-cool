@@ -5,7 +5,7 @@ Citations: SPEC.md#L119; 02-architecture/SAD.md#L126; 02-architecture/SAD.md#L20
 
 from datetime import datetime, timezone
 
-from sqlalchemy import update
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.orm import Session
 
@@ -62,3 +62,11 @@ class RateRepository:
                 rejected_count=RateBucketRow.rejected_count + int(rejected),
             )
         )
+
+    def rejected_total(self) -> int:
+        """Sum the rejected requests of all keys. [FR-09]
+
+        Citations: SPEC.md#L158
+        """
+        total = func.coalesce(func.sum(RateBucketRow.rejected_count), 0)
+        return self._session.execute(select(total)).scalar_one()

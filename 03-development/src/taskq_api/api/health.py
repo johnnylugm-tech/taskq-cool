@@ -1,26 +1,31 @@
-"""Unauthenticated probe routes. [FR-03]
+"""Unauthenticated probe routes. [FR-03] [FR-09]
 
-Citations: SPEC.md#L107
+Citations: SPEC.md#L107; SPEC.md#L156-L160
 """
 
-from fastapi import APIRouter
+import asyncio
+
+from fastapi import APIRouter, Request
+
+from taskq_api.service import health as service
 
 router = APIRouter(tags=["health"])
 
 
 @router.get("/healthz", summary="Liveness", description="No API key needed.")
 async def healthz() -> dict[str, str]:
-    """Report that the process is serving. [FR-03]
+    """Report that the process is serving. [FR-03] [FR-09]
 
-    Citations: SPEC.md#L107
+    Citations: SPEC.md#L107; SPEC.md#L156
     """
     return {"status": "ok"}
 
 
 @router.get("/readyz", summary="Readiness", description="No API key needed.")
-async def readyz() -> dict[str, str]:
-    """Answer without a key; checks no dependency until FR-09. [FR-03]
+async def readyz(request: Request) -> dict[str, list[str]]:
+    """Answer 200 only with a reachable database at head, else 503. [FR-09]
 
-    Citations: SPEC.md#L107
+    Citations: SPEC.md#L107; SPEC.md#L157; SPEC.md#L160
     """
-    return {"status": "ok"}
+    await asyncio.to_thread(service.readiness, request.app.state.session_factory)
+    return {"failed_checks": []}
