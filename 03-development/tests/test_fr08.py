@@ -467,9 +467,12 @@ def test_fr08_delete_running_task_discards_result(env, spawns):
     # status-matches
     assert result_status_code == int(expected_status)
     assert spawns.processes[0].returncode == 0, "the job did not run to its end"
-    assert _count(app, TaskRow, TaskRow.id == task_id) == int(expected_rows)
-    result_rows = _count(app, TaskResultRow, TaskResultRow.task_id == task_id)
-    assert result_rows == int(expected_rows)
+    result_task_rows = _count(app, TaskRow, TaskRow.id == task_id)
+    # SAD33-delete-no-task
+    assert result_task_rows == int(expected_rows)
+    result_result_rows = _count(app, TaskResultRow, TaskResultRow.task_id == task_id)
+    # SAD33-delete-no-result
+    assert result_result_rows == int(expected_rows)
 
 
 def test_fr08_delete_queued_task_skips_claim(env, spawns):
@@ -494,7 +497,9 @@ def test_fr08_delete_queued_task_skips_claim(env, spawns):
     result_status_code = response.status_code
     # status-matches
     assert result_status_code == int(expected_status)
-    assert len(spawns.processes) == int(expected_spawns)
+    result_spawn_count = len(spawns.processes)
+    # SAD33-delete-skip-claim
+    assert result_spawn_count == int(expected_spawns)
     assert spawns.argvs[0] == ("sleep", "0.5")
     assert _status(app, blocker) == "done"
     assert _count(app, TaskRow, TaskRow.id == queued) == 0
