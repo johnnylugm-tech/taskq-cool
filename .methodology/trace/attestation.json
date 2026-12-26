@@ -1,7 +1,7 @@
 {
   "schema": "harness/traceability/attestation/v1",
-  "git_sha": "3580c04a3c3a07a51c32851f54f654b1ed5e9fe8",
-  "content_sha256": "c5305a9611f73d23334e1be7f06af3da3c217bb9484c8af5f9c3110f0c6b818e",
+  "git_sha": "87cecd33ee7fb5f36ac8b33e80707e86afd11cfc",
+  "content_sha256": "6e3ed38df7beb2bfd4fa9bd73ddb96022d1b7ae661de0f709bd00911b050e506",
   "tool": "scripts/build_trace_attestation.py",
   "overlay_used": null,
   "overlay_errors": [],
@@ -11,45 +11,21 @@
     "completeness": {
       "total_requirements": 10,
       "srs_coverage": "100.0%",
-      "code_coverage": "50.0%",
-      "test_coverage": "50.0%",
-      "verification_rate": "50.0%",
-      "total_links": 70,
+      "code_coverage": "100.0%",
+      "test_coverage": "100.0%",
+      "verification_rate": "80.0%",
+      "total_links": 112,
       "missing_mappings": {
         "fr_without_srs": [],
-        "fr_without_code": [
-          "FR-06",
-          "FR-07",
-          "FR-08",
-          "FR-09",
-          "FR-10"
-        ],
-        "fr_without_test": [
-          "FR-06",
-          "FR-07",
-          "FR-08",
-          "FR-09",
-          "FR-10"
-        ],
+        "fr_without_code": [],
+        "fr_without_test": [],
         "fr_without_design": []
       }
     },
     "missing": {
       "fr_without_srs": [],
-      "fr_without_code": [
-        "FR-06",
-        "FR-07",
-        "FR-08",
-        "FR-09",
-        "FR-10"
-      ],
-      "fr_without_test": [
-        "FR-06",
-        "FR-07",
-        "FR-08",
-        "FR-09",
-        "FR-10"
-      ],
+      "fr_without_code": [],
+      "fr_without_test": [],
       "fr_without_design": []
     },
     "requirements": {
@@ -113,7 +89,7 @@
       },
       "FR-03": {
         "fr_id": "FR-03",
-        "status": "verified",
+        "status": "in_progress",
         "srs_section": "SRS.md",
         "code_files": [
           "03-development/src/taskq_api/__main__.py",
@@ -150,7 +126,7 @@
       },
       "FR-05": {
         "fr_id": "FR-05",
-        "status": "verified",
+        "status": "in_progress",
         "srs_section": "SRS.md",
         "code_files": [
           "03-development/src/taskq_api/api/deps.py",
@@ -170,46 +146,98 @@
       },
       "FR-06": {
         "fr_id": "FR-06",
-        "status": "pending",
+        "status": "verified",
         "srs_section": "SRS.md",
-        "code_files": [],
-        "test_files": [],
+        "code_files": [
+          "03-development/src/taskq_api/config.py",
+          "03-development/src/taskq_api/repository/session.py",
+          "03-development/tests/test_fr06.py"
+        ],
+        "test_files": [
+          "03-development/tests/test_fr06.py"
+        ],
         "sad_module": "—",
         "priority": "HIGH"
       },
       "FR-07": {
         "fr_id": "FR-07",
-        "status": "pending",
+        "status": "verified",
         "srs_section": "SRS.md",
-        "code_files": [],
-        "test_files": [],
+        "code_files": [
+          "03-development/src/migrations/__init__.py",
+          "03-development/src/migrations/env.py",
+          "03-development/src/migrations/versions/__init__.py",
+          "03-development/src/migrations/versions/v1_initial.py",
+          "03-development/src/migrations/versions/v2_tags.py",
+          "03-development/src/migrations/versions/v3_split_results.py",
+          "03-development/src/taskq_api/__main__.py",
+          "03-development/src/taskq_api/repository/schema_state.py",
+          "03-development/tests/test_fr07.py"
+        ],
+        "test_files": [
+          "03-development/tests/test_fr07.py"
+        ],
         "sad_module": "—",
         "priority": "HIGH"
       },
       "FR-08": {
         "fr_id": "FR-08",
-        "status": "pending",
+        "status": "verified",
         "srs_section": "SRS.md",
-        "code_files": [],
-        "test_files": [],
+        "code_files": [
+          "03-development/src/taskq_api/app.py",
+          "03-development/src/taskq_api/config.py",
+          "03-development/src/taskq_api/service/executor.py",
+          "03-development/src/taskq_api/service/runner.py",
+          "03-development/src/taskq_api/service/runs.py",
+          "03-development/tests/test_fr08.py"
+        ],
+        "test_files": [
+          "03-development/tests/test_fr08.py"
+        ],
         "sad_module": "—",
         "priority": "HIGH"
       },
       "FR-09": {
         "fr_id": "FR-09",
-        "status": "pending",
+        "status": "verified",
         "srs_section": "SRS.md",
-        "code_files": [],
-        "test_files": [],
+        "code_files": [
+          "03-development/src/taskq_api/__main__.py",
+          "03-development/src/taskq_api/api/health.py",
+          "03-development/src/taskq_api/api/metrics.py",
+          "03-development/src/taskq_api/api/schemas.py",
+          "03-development/src/taskq_api/app.py",
+          "03-development/src/taskq_api/errors.py",
+          "03-development/src/taskq_api/repository/rate_repo.py",
+          "03-development/src/taskq_api/repository/result_repo.py",
+          "03-development/src/taskq_api/repository/schema_state.py",
+          "03-development/src/taskq_api/repository/task_repo.py",
+          "03-development/src/taskq_api/service/health.py",
+          "03-development/src/taskq_api/service/metrics.py",
+          "03-development/tests/test_fr09.py"
+        ],
+        "test_files": [
+          "03-development/tests/test_fr09.py"
+        ],
         "sad_module": "—",
         "priority": "HIGH"
       },
       "FR-10": {
         "fr_id": "FR-10",
-        "status": "pending",
+        "status": "verified",
         "srs_section": "SRS.md",
-        "code_files": [],
-        "test_files": [],
+        "code_files": [
+          "03-development/src/taskq_api/api/middleware.py",
+          "03-development/src/taskq_api/api/problems.py",
+          "03-development/src/taskq_api/app.py",
+          "03-development/src/taskq_api/errors.py",
+          "03-development/src/taskq_api/logging_setup.py",
+          "03-development/tests/test_fr10.py"
+        ],
+        "test_files": [
+          "03-development/tests/test_fr10.py"
+        ],
         "sad_module": "—",
         "priority": "HIGH"
       }
