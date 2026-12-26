@@ -13,30 +13,42 @@ down_revision = "v2"
 branch_labels = None
 depends_on = None
 
-_INSERT = (
-    "INSERT INTO task_results (id, task_id, exit_code, stdout_tail, "
-    "stderr_tail, duration_ms, finished_at) "
-)
+# Keys of one ``result_json`` object, each also a ``task_results`` column,
+# mapped to the PostgreSQL type that its JSON text is cast to (None: text).
+_FIELDS = {
+    "id": None,
+    "exit_code": "INTEGER",
+    "stdout_tail": None,
+    "stderr_tail": None,
+    "duration_ms": "INTEGER",
+    "finished_at": "TIMESTAMP WITH TIME ZONE",
+}
 
+
+def _pg_value(key: str, cast: str | None) -> str:
+    """Read ``key`` from the PostgreSQL array element. [FR-07]
+
+    Citations: 02-architecture/SAD.md#L244
+    """
+    text = f"e.r ->> '{key}'"
+    return f"CAST({text} AS {cast})" if cast else text
+
+
+_COLUMNS = ", ".join(_FIELDS)
+_SQLITE_VALUES = ", ".join(f"json_extract(e.value, '$.{key}')" for key in _FIELDS)
+_PG_VALUES = ", ".join(_pg_value(key, cast) for key, cast in _FIELDS.items())
+_PAIRS = ", ".join(f"'{key}', r.{key}" for key in _FIELDS)
+
+# One ``task_results`` row per element of every ``result_json`` array.
 _SPLIT = {
-    "sqlite": _INSERT
-    + """
-    SELECT json_extract(e.value, '$.id'), t.id,
-           json_extract(e.value, '$.exit_code'),
-           json_extract(e.value, '$.stdout_tail'),
-           json_extract(e.value, '$.stderr_tail'),
-           json_extract(e.value, '$.duration_ms'),
-           json_extract(e.value, '$.finished_at')
+    "sqlite": f"""
+    INSERT INTO task_results (task_id, {_COLUMNS})
+    SELECT t.id, {_SQLITE_VALUES}
     FROM tasks AS t, json_each(t.result_json) AS e
     """,
-    "postgresql": _INSERT
-    + """
-    SELECT e.r ->> 'id', t.id,
-           CAST(e.r ->> 'exit_code' AS INTEGER),
-           e.r ->> 'stdout_tail',
-           e.r ->> 'stderr_tail',
-           CAST(e.r ->> 'duration_ms' AS INTEGER),
-           CAST(e.r ->> 'finished_at' AS TIMESTAMP WITH TIME ZONE)
+    "postgresql": f"""
+    INSERT INTO task_results (task_id, {_COLUMNS})
+    SELECT t.id, {_PG_VALUES}
     FROM tasks AS t
     CROSS JOIN LATERAL json_array_elements(CAST(t.result_json AS json)) AS e(r)
     """,
@@ -51,14 +63,7 @@ _JSON = {
 # Tasks without results keep a NULL ``result_json``.
 _MERGE = """
 UPDATE tasks SET result_json = (
-    SELECT CAST({array}({object}(
-        'id', r.id,
-        'exit_code', r.exit_code,
-        'stdout_tail', r.stdout_tail,
-        'stderr_tail', r.stderr_tail,
-        'duration_ms', r.duration_ms,
-        'finished_at', r.finished_at
-    )) AS TEXT)
+    SELECT CAST({array}({object}({pairs})) AS TEXT)
     FROM task_results AS r WHERE r.task_id = tasks.id
 )
 WHERE id IN (SELECT task_id FROM task_results)
@@ -96,5 +101,5 @@ def downgrade() -> None:
     """
     op.add_column("tasks", sa.Column("result_json", sa.Text))
     array, obj = _JSON[op.get_context().dialect.name]
-    op.execute(_MERGE.format(array=array, object=obj))
+    op.execute(_MERGE.format(array=array, object=obj, pairs=_PAIRS))
     op.drop_table("task_results")
