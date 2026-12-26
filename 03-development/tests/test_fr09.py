@@ -36,6 +36,7 @@ from taskq_api.api import metrics as metrics_api
 from taskq_api.app import create_app
 from taskq_api.config import load_settings
 from taskq_api.models.domain import Run, Scope, Task, TaskStatus
+from taskq_api.repository import schema_state
 from taskq_api.repository.session import session_scope
 from taskq_api.service import auth
 from taskq_api.service import health as health_service
@@ -301,3 +302,25 @@ def test_fr09_cli_healthcheck_exits_nonzero_when_not_ready(env):
     ready = healthcheck()
     assert ready.returncode == 0, ready.stderr
     assert cli.main([argv]) == 0
+
+
+def test_fr09_metrics_latency_is_null_without_runs(env):
+    env.upgrade()
+    app = env.app()
+
+    with session_scope(app.state.session_factory) as uow:
+        collected = metrics_service.collect_metrics(uow)
+
+    assert collected["latency_ms"] == {"p50": None, "p95": None, "p99": None}
+    assert set(collected["task_counts"].values()) == {0}
+    assert collected["rate_limit_rejections"] == 0
+
+
+def test_fr09_upgrade_head_makes_database_ready(env):
+    app = env.app()
+
+    schema_state.upgrade_head()
+
+    current = schema_state.current_revision(app.state.session_factory)
+    assert current == schema_state.head_revision()
+    assert TestClient(app).get("/readyz").status_code == 200
