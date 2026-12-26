@@ -9,6 +9,7 @@ import shlex
 import signal
 import time
 from contextlib import suppress
+from typing import cast
 
 from taskq_api.models.domain import RunResult
 from taskq_api.models.redaction import REDACTED, redact
@@ -67,8 +68,8 @@ async def run_command(command: str, timeout: float) -> RunResult:
     )
     stdout, stderr = bytearray(), bytearray()
     completion = asyncio.gather(
-        _collect(process.stdout, stdout),
-        _collect(process.stderr, stderr),
+        _collect(cast(asyncio.StreamReader, process.stdout), stdout),
+        _collect(cast(asyncio.StreamReader, process.stderr), stderr),
         process.wait(),
     )
     timed_out = False

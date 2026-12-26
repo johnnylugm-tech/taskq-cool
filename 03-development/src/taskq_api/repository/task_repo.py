@@ -4,8 +4,9 @@ Citations: 01-requirements/SRS.md#L106-L118; 02-architecture/SAD.md#L241-L244
 """
 
 from datetime import datetime
+from typing import Any, cast
 
-from sqlalchemy import delete, select, tuple_, update
+from sqlalchemy import CursorResult, delete, select, tuple_, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -127,7 +128,7 @@ class TaskRepository:
             TaskRow.status == TaskStatus.PENDING.value,
             status=TaskStatus.RUNNING.value,
         )
-        return self._session.get(TaskRow, task_id).command if claimed else None
+        return self._session.get_one(TaskRow, task_id).command if claimed else None
 
     def finish(self, task_id: str, run_id: str, status: TaskStatus) -> bool:
         """Set the final status and release the reservation. [FR-02]
@@ -143,4 +144,6 @@ class TaskRepository:
 
     def _transition(self, task_id: str, *conditions, **values) -> bool:
         statement = update(TaskRow).where(TaskRow.id == task_id, *conditions)
-        return self._session.execute(statement.values(**values)).rowcount == 1
+        result = self._session.execute(statement.values(**values))
+        # An UPDATE yields a cursor result, which the signature does not say.
+        return cast("CursorResult[Any]", result).rowcount == 1
