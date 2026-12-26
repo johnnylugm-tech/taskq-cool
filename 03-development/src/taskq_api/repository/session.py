@@ -7,8 +7,11 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 from sqlalchemy import create_engine
+from sqlalchemy.exc import InterfaceError, OperationalError
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from sqlalchemy.orm import Session, sessionmaker
 
+from taskq_api.errors import NotReadyError
 from taskq_api.repository.key_repo import KeyRepository
 from taskq_api.repository.rate_repo import RateRepository
 from taskq_api.repository.result_repo import ResultRepository
@@ -44,9 +47,15 @@ def make_session_factory(db_url: str) -> sessionmaker[Session]:
 
 @contextmanager
 def session_scope(factory: sessionmaker[Session]) -> Iterator[UnitOfWork]:
-    """Commit on success, roll back on any exception. [FR-01]
+    """Commit on success, roll back on any exception. [FR-01] [FR-05]
 
-    Citations: 01-requirements/SRS.md#L110; 02-architecture/SAD.md#L199
+    Connection failures surface as ``NotReadyError``.
+
+    Citations: 01-requirements/SRS.md#L110; 02-architecture/SAD.md#L199;
+    02-architecture/SAD.md#L260
     """
-    with factory.begin() as session:
-        yield UnitOfWork(session)
+    try:
+        with factory.begin() as session:
+            yield UnitOfWork(session)
+    except (OperationalError, InterfaceError, PoolTimeoutError) as exc:
+        raise NotReadyError from exc

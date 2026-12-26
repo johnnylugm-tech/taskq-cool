@@ -9,9 +9,8 @@ from typing import Annotated
 
 from fastapi import Request, Security, params
 from fastapi.security import APIKeyHeader, SecurityScopes
-from sqlalchemy.exc import OperationalError
 
-from taskq_api.errors import ForbiddenError, NotReadyError, RateLimitedError
+from taskq_api.errors import ForbiddenError, RateLimitedError
 from taskq_api.models.domain import ApiKey, Scope
 from taskq_api.repository.session import UnitOfWork, session_scope
 from taskq_api.service import auth, ratelimit
@@ -28,18 +27,15 @@ def _admit(request: Request, api_key: str | None) -> ApiKey:
     Citations: SPEC.md#L117-L119; 02-architecture/SAD.md#L203
     """
     settings = request.app.state.settings
-    try:
-        with session_scope(request.app.state.session_factory) as uow:
-            key = auth.authenticate(uow, api_key)
-            retry_after = ratelimit.consume_token(
-                uow,
-                key.id,
-                burst=settings.rate_burst,
-                rate_per_sec=settings.rate_per_sec,
-                now=datetime.now(timezone.utc),
-            )
-    except OperationalError as exc:
-        raise NotReadyError from exc
+    with session_scope(request.app.state.session_factory) as uow:
+        key = auth.authenticate(uow, api_key)
+        retry_after = ratelimit.consume_token(
+            uow,
+            key.id,
+            burst=settings.rate_burst,
+            rate_per_sec=settings.rate_per_sec,
+            now=datetime.now(timezone.utc),
+        )
     # Raised after the commit, so the rejection stays counted.
     if retry_after:
         raise RateLimitedError(retry_after)
