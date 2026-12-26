@@ -14,6 +14,8 @@ from starlette.exceptions import HTTPException
 from taskq_api.api.middleware import CORRELATION_HEADER
 from taskq_api.errors import FrameworkError, ProblemError, ValidationError
 
+PROBLEM_MEDIA_TYPE = "application/problem+json"
+
 _logger = logging.getLogger(__name__)
 
 
@@ -38,7 +40,7 @@ def problem_response(
         body,
         status_code=error.status,
         headers={**(error.headers or {}), CORRELATION_HEADER: correlation_id},
-        media_type="application/problem+json",
+        media_type=PROBLEM_MEDIA_TYPE,
     )
 
 
@@ -57,7 +59,8 @@ async def _handle_http(request: Request, exc: HTTPException) -> JSONResponse:
 
 
 async def _handle_unexpected(request: Request, exc: Exception) -> JSONResponse:
-    # The exception text goes only to the redacting log.
+    # The exception text goes only to the redacting log. This handler runs
+    # outside CorrelationIdMiddleware, so the message must carry the id itself.
     _logger.error(
         "unhandled error correlation_id=%s",
         request.state.correlation_id,
