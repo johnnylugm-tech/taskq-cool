@@ -211,10 +211,32 @@ def test_fr07_v1_upgrade_and_downgrade_tasks_api_keys(db):
 def test_fr07_v2_adds_tags_and_unique_name_index_downgrade_keeps_v1_data(db):
     task_name = "keep-me"
     db.upgrade("v1")
-    _add_task(db, "task-1", task_name)
+    _add_task(
+        db, "task-1", task_name, result_json=json.dumps([_result("result-1")])
+    )
+    _add_task(db, "task-other", "other")
+    db.insert(
+        "api_keys", id="key-1", key_hash="a" * 64, scope="admin", created_at=STAMP
+    )
+    db.insert(
+        "rate_buckets",
+        key_id="key-1",
+        tokens=1.5,
+        updated_at=STAMP,
+        rejected_count=2,
+    )
+    v1_rows_before = {table: db.rows(table) for table in V1_TABLES}
 
     db.upgrade("v2")
     result_tables_after_upgrade = db.tables()
+    # Many-to-many: one task holds two tags and one tag holds two tasks.
+    db.insert("tags", id=1, name="nightly")
+    db.insert("tags", id=2, name="urgent")
+    links = [("task-1", 1), ("task-1", 2), ("task-other", 1)]
+    for task_id, tag_id in links:
+        db.insert("task_tags", task_id=task_id, tag_id=tag_id)
+    stored_links = db.query("SELECT task_id, tag_id FROM task_tags")
+    assert sorted(stored_links) == sorted(links)
     try:
         _add_task(db, "task-2", task_name)
         result_duplicate_insert_rejected = False
@@ -223,6 +245,8 @@ def test_fr07_v2_adds_tags_and_unique_name_index_downgrade_keeps_v1_data(db):
 
     db.downgrade("v1")
     result_names_after_downgrade = [row["name"] for row in db.rows("tasks")]
+    # Every column of every v1 row survives, not only the names.
+    assert {table: db.rows(table) for table in V1_TABLES} == v1_rows_before
 
     # AC-7.3-tables
     assert all(t in result_tables_after_upgrade for t in ["tags", "task_tags"])
@@ -231,7 +255,7 @@ def test_fr07_v2_adds_tags_and_unique_name_index_downgrade_keeps_v1_data(db):
     assert not db.tables() & set(V2_TABLES)
     # The unique index is gone too: the same name is accepted again.
     _add_task(db, "task-3", task_name)
-    assert len(db.rows("tasks")) == 2
+    assert len(db.rows("tasks")) == 3
 
 
 def test_fr07_v3_upgrade_moves_result_json_into_task_results(db):
@@ -350,20 +374,19 @@ def test_fr07_migrations_have_no_destructive_drop_table_shortcut():
     hits = []
     for source in sorted(scanned_dir.rglob("*.py")):
         tree = ast.parse(source.read_text(encoding="utf-8"))
+        docstrings = {
+            id(node.value)
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
+        }
+        # Any other string, so SQL bound to a name before ``execute`` counts.
         for node in ast.walk(tree):
-            if not (
-                isinstance(node, ast.Call)
-                and isinstance(node.func, ast.Attribute)
-                and node.func.attr in {"execute", "exec_driver_sql"}
+            if (
+                isinstance(node, ast.Constant)
+                and isinstance(node.value, str)
+                and id(node) not in docstrings
+                and "DROP TABLE" in " ".join(node.value.split()).upper()
             ):
-                continue
-            # Covers plain strings, f-string parts and ``sa.text(...)``.
-            literal = " ".join(
-                part.value
-                for part in ast.walk(node)
-                if isinstance(part, ast.Constant) and isinstance(part.value, str)
-            )
-            if "DROP TABLE" in " ".join(literal.split()).upper():
                 hits.append(f"{source.name}:{node.lineno}")
 
     result_hit_count = len(hits)
@@ -396,6 +419,23 @@ def test_fr07_migration_offline_sql_generation(db):
     )
     for table in ALL_TABLES:
         assert f"CREATE TABLE {table} " in result_sql
+    assert "CREATE UNIQUE INDEX ix_tasks_name ON tasks (name)" in result_sql
+    assert "INSERT INTO task_results" in result_sql
+    assert "ALTER TABLE tasks DROP COLUMN result_json" in result_sql
+
+    down_buffer = io.StringIO()
+    with contextlib.redirect_stdout(down_buffer):
+        command.downgrade(
+            Config(str(ALEMBIC_INI), output_buffer=down_buffer),
+            "head:base",
+            sql=True,
+        )
+    down_sql = down_buffer.getvalue()
+    assert "ALTER TABLE tasks ADD COLUMN result_json" in down_sql
+    assert "UPDATE tasks SET result_json" in down_sql
+    assert "DROP INDEX ix_tasks_name" in down_sql
+    for table in ALL_TABLES:
+        assert f"DROP TABLE {table};" in down_sql
     # Offline mode only emits SQL; it must not touch the database.
     assert not db.db_file.exists() or not db.tables()
 
