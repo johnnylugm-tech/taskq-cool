@@ -1,4 +1,4 @@
-"""Engine and transaction boundary. [FR-01]
+"""Engine and transaction boundary. [FR-01] [FR-06]
 
 Citations: 02-architecture/SAD.md#L121; 02-architecture/SAD.md#L154
 """
@@ -37,7 +37,7 @@ class UnitOfWork:
         self.rates = RateRepository(session)
 
 
-def make_session_factory(db_url: str, pool_size: int) -> sessionmaker[Session]:
+def make_session_factory(db_url: str, pool_size: int) -> SessionFactory:
     """Create the pooled engine and its session factory. [FR-01] [FR-06]
 
     Connections are pinged on checkout, so a dropped one is replaced.
@@ -49,7 +49,7 @@ def make_session_factory(db_url: str, pool_size: int) -> sessionmaker[Session]:
 
 
 @contextmanager
-def session_scope(factory: sessionmaker[Session]) -> Iterator[UnitOfWork]:
+def session_scope(factory: SessionFactory) -> Iterator[UnitOfWork]:
     """Commit on success, roll back on any exception. [FR-01] [FR-05]
 
     Connection failures surface as ``NotReadyError``.
