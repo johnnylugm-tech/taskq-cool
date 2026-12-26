@@ -39,7 +39,11 @@ from sqlalchemy.engine import Engine
 from taskq_api.api.deps import authorize
 from taskq_api.app import create_app
 from taskq_api.config import load_settings
+from taskq_api.errors import ConflictError
+from taskq_api.models.domain import Task, TaskStatus
 from taskq_api.repository.orm import Base
+from taskq_api.repository.session import session_scope
+from taskq_api.repository.task_repo import TaskRepository
 from taskq_api.service import runner
 
 TERMINAL_STATES = {"done", "failed", "timeout", "interrupted"}
@@ -534,3 +538,68 @@ def test_fr02_stderr_secret_line_redacted(harness):
     assert expected_line in result_stderr_tail  # N4-stderr-redacted
     assert secret_value not in result_stderr_tail  # N4-stderr-no-secret
     assert plain_fragment in result_stderr_tail  # N4-stderr-plain-kept
+
+
+def test_fr02_unspawnable_command_marks_task_failed(harness):
+    task_id = harness.seed("taskq-no-such-program")
+
+    harness.run_to_end(task_id)
+
+    assert harness.status(task_id) == "failed"
+    assert harness.results(task_id) == []
+    # the reservation was released, so the task can be run again
+    harness.run_to_end(task_id)
+
+
+def test_fr02_failed_status_write_is_logged_and_worker_survives(harness, monkeypatch):
+    emitted = _capture_app_logs(monkeypatch)
+    task_id = harness.seed("taskq-no-such-program")
+
+    def broken_finish(*args, **kwargs):
+        raise RuntimeError("status store unavailable")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(TaskRepository, "finish", broken_finish)
+        assert harness.start(task_id).status_code == 202
+        expected = f"status write failed task_id={task_id}"
+        deadline = time.monotonic() + WAIT_SECONDS
+        while not any(expected in line for line in emitted):
+            assert time.monotonic() < deadline, "failure was not logged"
+            time.sleep(0.02)
+
+    assert harness.status(task_id) == "running"
+    assert harness.execute("true")["exit_code"] == 0
+
+
+def test_fr02_stale_reservation_spawns_nothing(harness, spawns):
+    task_id = harness.seed("true")
+
+    asyncio.run(harness.app.state.executor._execute(task_id, "stale-run-id"))
+
+    assert spawns["exec"] == []
+    assert harness.status(task_id) == "pending"
+    assert harness.results(task_id) == []
+
+
+def test_fr02_task_repository_add_list_and_delete(harness):
+    factory = harness.app.state.session_factory
+    task = Task(
+        id=str(uuid.uuid4()),
+        name="repo-task",
+        command="true",
+        status=TaskStatus.PENDING,
+        created_at=datetime.now(timezone.utc),
+    )
+    with session_scope(factory) as uow:
+        uow.tasks.add(task)
+    with pytest.raises(ConflictError), session_scope(factory) as uow:
+        uow.tasks.add(task)
+
+    with session_scope(factory) as uow:
+        first = uow.tasks.list_after(TaskStatus.PENDING, None, 10)
+        assert [item.id for item in first] == [task.id]
+        key = (first[0].created_at, first[0].id)
+        assert uow.tasks.list_after(None, key, 10) == []
+        assert uow.tasks.delete(task.id) is True
+        assert uow.tasks.delete(task.id) is False
+        assert uow.tasks.get(task.id) is None
