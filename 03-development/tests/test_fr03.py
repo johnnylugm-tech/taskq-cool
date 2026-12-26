@@ -112,14 +112,6 @@ def harness(tmp_path, monkeypatch):
     engine.dispose()
 
 
-def _assert_problem(response, expected_status, expected_type):
-    result_status_code = response.status_code
-    assert result_status_code == int(expected_status)  # status-matches
-    assert response.headers["content-type"].startswith("application/problem+json")
-    result_type = response.json()["type"]
-    assert result_type == expected_type  # AC-3.1-type / AC-3.5-type
-
-
 def test_fr03_missing_api_key_returns_401_problem_json(harness):
     path, expected_status = "/v1/tasks", "401"
     expected_type = "/errors/unauthenticated"
@@ -127,7 +119,11 @@ def test_fr03_missing_api_key_returns_401_problem_json(harness):
 
     response = harness.get(path)
 
-    _assert_problem(response, expected_status, expected_type)
+    result_status_code = response.status_code
+    assert result_status_code == int(expected_status)  # status-matches
+    assert response.headers["content-type"].startswith("application/problem+json")
+    result_type = response.json()["type"]
+    assert result_type == expected_type  # AC-3.1-type
     assert harness.get(path, valid_key).status_code == 200
 
 
@@ -138,7 +134,11 @@ def test_fr03_invalid_api_key_returns_401_problem_json(harness):
 
     response = harness.get(path, api_key)
 
-    _assert_problem(response, expected_status, expected_type)
+    result_status_code = response.status_code
+    assert result_status_code == int(expected_status)  # status-matches
+    assert response.headers["content-type"].startswith("application/problem+json")
+    result_type = response.json()["type"]
+    assert result_type == expected_type  # AC-3.1-type
     assert harness.get(path, valid_key).status_code == 200
 
 
@@ -225,7 +225,11 @@ def test_fr03_revoked_key_returns_401(harness):
     harness.revoke(key, revoked_at)
     response = harness.get("/v1/tasks", key)
 
-    _assert_problem(response, expected_status, "/errors/unauthenticated")
+    result_status_code = response.status_code
+    assert result_status_code == int(expected_status)  # status-matches
+    assert response.headers["content-type"].startswith("application/problem+json")
+    result_type = response.json()["type"]
+    assert result_type == "/errors/unauthenticated"  # AC-3.5-type
 
 
 def test_fr03_health_endpoints_need_no_api_key(harness):
