@@ -49,3 +49,37 @@ class TaskPage(BaseModel):
 
     items: list[TaskOut]
     next_cursor: str | None
+
+
+class RunAccepted(BaseModel):
+    """Body of an accepted run. [FR-02]
+
+    Citations: SPEC.md#L95
+    """
+
+    run_id: str
+
+
+class RunOut(BaseModel):
+    """One finished run. [FR-02]
+
+    Citations: SPEC.md#L98
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    exit_code: int | None
+    stdout_tail: str
+    stderr_tail: str
+    duration_ms: int
+    finished_at: datetime
+
+
+class RunList(BaseModel):
+    """A task's run history. [FR-02]
+
+    Citations: SPEC.md#L99
+    """
+
+    items: list[RunOut]

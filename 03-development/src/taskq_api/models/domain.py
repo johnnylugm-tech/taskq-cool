@@ -45,3 +45,33 @@ class Page:
 
     items: list[Task]
     next_cursor: str | None
+
+
+@dataclass(frozen=True)
+class RunResult:
+    """What one command execution produced. [FR-02]
+
+    Citations: SPEC.md#L96-L98
+    """
+
+    exit_code: int | None
+    stdout_tail: str
+    stderr_tail: str
+    duration_ms: int
+    timed_out: bool
+
+
+@dataclass(frozen=True)
+class Run:
+    """A finished run as stored in ``task_results``. [FR-02]
+
+    Citations: SPEC.md#L98
+    """
+
+    id: str
+    task_id: str
+    exit_code: int | None
+    stdout_tail: str
+    stderr_tail: str
+    duration_ms: int
+    finished_at: datetime

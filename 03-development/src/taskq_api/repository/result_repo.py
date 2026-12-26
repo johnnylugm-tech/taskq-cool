@@ -1,0 +1,56 @@
+"""Run result persistence. [FR-02]
+
+Citations: SPEC.md#L98-L99; 02-architecture/SAD.md#L124
+"""
+
+from dataclasses import asdict
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from taskq_api.models.domain import Run
+from taskq_api.repository.orm import TaskResultRow
+
+
+class ResultRepository:
+    """``task_results`` access bound to one session. [FR-02]
+
+    Citations: 02-architecture/SAD.md#L124
+    """
+
+    def __init__(self, session: Session) -> None:
+        """Bind to the unit of work's session. [FR-02]
+
+        Citations: 02-architecture/SAD.md#L154
+        """
+        self._session = session
+
+    def add(self, run: Run) -> None:
+        """Insert one finished run. [FR-02]
+
+        Citations: SPEC.md#L98
+        """
+        self._session.add(TaskResultRow(**asdict(run)))
+
+    def history(self, task_id: str) -> list[Run]:
+        """Return the task's runs, newest first. [FR-02]
+
+        Citations: SPEC.md#L99
+        """
+        statement = (
+            select(TaskResultRow)
+            .where(TaskResultRow.task_id == task_id)
+            .order_by(TaskResultRow.finished_at.desc(), TaskResultRow.id)
+        )
+        return [
+            Run(
+                id=row.id,
+                task_id=row.task_id,
+                exit_code=row.exit_code,
+                stdout_tail=row.stdout_tail,
+                stderr_tail=row.stderr_tail,
+                duration_ms=row.duration_ms,
+                finished_at=row.finished_at,
+            )
+            for row in self._session.scalars(statement)
+        ]

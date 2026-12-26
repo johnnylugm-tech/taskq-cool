@@ -5,7 +5,7 @@ Citations: 01-requirements/SRS.md#L106-L118; 02-architecture/SAD.md#L241-L244
 
 from datetime import datetime
 
-from sqlalchemy import delete, select, tuple_
+from sqlalchemy import delete, select, tuple_, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -99,3 +99,48 @@ class TaskRepository:
             self._session.execute(delete(dependent).where(dependent.task_id == task_id))
         self._session.execute(delete(TaskRow).where(TaskRow.id == task_id))
         return True
+
+    def reserve(self, task_id: str, run_id: str) -> bool:
+        """Mark an idle task as queued for ``run_id``. [FR-02]
+
+        One conditional update, so concurrent requests cannot both win.
+
+        Citations: 02-architecture/SAD.md#L226
+        """
+        return self._transition(
+            task_id,
+            TaskRow.active_run_id.is_(None),
+            status=TaskStatus.PENDING.value,
+            active_run_id=run_id,
+        )
+
+    def claim(self, task_id: str, run_id: str) -> str | None:
+        """Move a reserved task to running and return its command. [FR-02]
+
+        Returns None when the reservation no longer holds.
+
+        Citations: SPEC.md#L97; 02-architecture/SAD.md#L227
+        """
+        claimed = self._transition(
+            task_id,
+            TaskRow.active_run_id == run_id,
+            TaskRow.status == TaskStatus.PENDING.value,
+            status=TaskStatus.RUNNING.value,
+        )
+        return self._session.get(TaskRow, task_id).command if claimed else None
+
+    def finish(self, task_id: str, run_id: str, status: TaskStatus) -> bool:
+        """Set the final status and release the reservation. [FR-02]
+
+        Citations: SPEC.md#L97; 02-architecture/SAD.md#L227
+        """
+        return self._transition(
+            task_id,
+            TaskRow.active_run_id == run_id,
+            status=status.value,
+            active_run_id=None,
+        )
+
+    def _transition(self, task_id: str, *conditions, **values) -> bool:
+        statement = update(TaskRow).where(TaskRow.id == task_id, *conditions)
+        return self._session.execute(statement.values(**values)).rowcount == 1

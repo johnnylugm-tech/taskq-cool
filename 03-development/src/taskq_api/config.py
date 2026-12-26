@@ -9,17 +9,21 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Settings:
-    """Values read from the environment. [FR-01]
+    """Values read from the environment. [FR-01] [FR-02]
 
-    Citations: 02-architecture/SAD.md#L102
+    Citations: SPEC.md#L96; 02-architecture/SAD.md#L102
     """
 
     db_url: str
+    task_timeout: float
 
 
 def load_settings() -> Settings:
-    """Build settings from ``TASKQ_*`` variables. [FR-01]
+    """Build settings from ``TASKQ_*`` variables. [FR-01] [FR-02]
 
-    Citations: 02-architecture/SAD.md#L102
+    Citations: SPEC.md#L96; 02-architecture/SAD.md#L102
     """
-    return Settings(db_url=os.environ.get("TASKQ_DB_URL", "sqlite:///./taskq.db"))
+    return Settings(
+        db_url=os.environ.get("TASKQ_DB_URL", "sqlite:///./taskq.db"),
+        task_timeout=float(os.environ.get("TASKQ_TASK_TIMEOUT", "10.0")),
+    )

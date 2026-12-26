@@ -9,13 +9,16 @@ from contextlib import contextmanager
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from taskq_api.repository.result_repo import ResultRepository
 from taskq_api.repository.task_repo import TaskRepository
+
+SessionFactory = sessionmaker[Session]
 
 
 class UnitOfWork:
-    """Repositories sharing one transaction. [FR-01]
+    """Repositories sharing one transaction. [FR-01] [FR-02]
 
-    Citations: 02-architecture/SAD.md#L154
+    Citations: SPEC.md#L98; 02-architecture/SAD.md#L154
     """
 
     def __init__(self, session: Session) -> None:
@@ -24,6 +27,7 @@ class UnitOfWork:
         Citations: 02-architecture/SAD.md#L154
         """
         self.tasks = TaskRepository(session)
+        self.results = ResultRepository(session)
 
 
 def make_session_factory(db_url: str) -> sessionmaker[Session]:

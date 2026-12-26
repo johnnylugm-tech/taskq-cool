@@ -32,6 +32,7 @@ class TaskRow(Base):
     name: Mapped[str] = mapped_column(unique=True)
     command: Mapped[str]
     status: Mapped[str]
+    active_run_id: Mapped[str | None]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 

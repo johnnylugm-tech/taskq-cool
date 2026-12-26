@@ -53,9 +53,9 @@ class NotFoundError(ProblemError):
 
 
 class ConflictError(ProblemError):
-    """Duplicate task name. [FR-01]
+    """Duplicate task name or a run already active. [FR-01] [FR-02]
 
-    Citations: 01-requirements/SRS.md#L115
+    Citations: 01-requirements/SRS.md#L115; 02-architecture/SAD.md#L226
     """
 
     status = 409

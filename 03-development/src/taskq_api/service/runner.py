@@ -1,0 +1,90 @@
+"""Run one command and keep bounded, redacted output tails. [FR-02]
+
+Citations: SPEC.md#L96; 02-architecture/SAD.md#L232-L233
+"""
+
+import asyncio
+import os
+import shlex
+import signal
+import time
+from contextlib import suppress
+
+from taskq_api.models.domain import RunResult
+from taskq_api.models.redaction import REDACTED, redact
+
+TAIL_LIMIT = 4096
+_CHUNK_SIZE = 65536
+
+
+async def _collect(stream: asyncio.StreamReader, buffer: bytearray) -> None:
+    """Drain ``stream``, keeping one byte more than the tail limit."""
+    while chunk := await stream.read(_CHUNK_SIZE):
+        buffer.extend(chunk)
+        del buffer[: -(TAIL_LIMIT + 1)]
+
+
+def _tail(buffer: bytearray) -> str:
+    """Decode and redact; a line cut by truncation is dropped first."""
+    data = bytes(buffer)
+    if len(data) > TAIL_LIMIT:
+        # The extra leading byte keeps a tail that starts on a line boundary.
+        data = data.partition(b"\n")[2]
+        if not data:
+            return REDACTED
+    return redact(data.decode(errors="replace"))
+
+
+def _child_env() -> dict[str, str]:
+    """The parent environment without any service setting."""
+    return {k: v for k, v in os.environ.items() if not k.startswith("TASKQ_")}
+
+
+def _kill(process: asyncio.subprocess.Process) -> None:
+    """Kill the child's process group, then the child itself."""
+    with suppress(ProcessLookupError):
+        os.killpg(process.pid, signal.SIGKILL)
+    with suppress(ProcessLookupError):
+        process.kill()
+
+
+async def run_command(command: str, timeout: float) -> RunResult:
+    """Execute ``command`` without a shell, bounded by ``timeout``. [FR-02]
+
+    On timeout or cancellation the process group is killed and reaped;
+    cancellation propagates.
+
+    Citations: SPEC.md#L96; 02-architecture/SAD.md#L232-L233
+    """
+    started = time.monotonic()
+    process = await asyncio.create_subprocess_exec(
+        *shlex.split(command),
+        stdin=asyncio.subprocess.DEVNULL,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+        env=_child_env(),
+        start_new_session=True,
+    )
+    stdout, stderr = bytearray(), bytearray()
+    completion = asyncio.gather(
+        _collect(process.stdout, stdout),
+        _collect(process.stderr, stderr),
+        process.wait(),
+    )
+    timed_out = False
+    try:
+        # Shielded so the readers keep draining the pipes after a timeout.
+        await asyncio.wait_for(asyncio.shield(completion), timeout)
+    except asyncio.TimeoutError:
+        timed_out = True
+    finally:
+        if not completion.done():
+            _kill(process)
+        await completion
+    return RunResult(
+        exit_code=process.returncode,
+        stdout_tail=_tail(stdout),
+        stderr_tail=_tail(stderr),
+        duration_ms=int((time.monotonic() - started) * 1000),
+        timed_out=timed_out,
+    )

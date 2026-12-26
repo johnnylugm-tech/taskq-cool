@@ -1,7 +1,38 @@
-"""Log formatting, redaction filter and correlation id. [NFR-04]
+"""Log handler with secret redaction. [FR-02] [NFR-04]
 
-Placeholder: no logging configuration is implemented yet. The module exists
-so the layer contracts in ``.importlinter`` can constrain it. [NFR-06]
-
-Citations: 02-architecture/SAD.md (section 2.4, ``.importlinter``)
+Citations: SPEC.md#L209-L211; 02-architecture/SAD.md#L104
 """
+
+import logging
+
+from taskq_api.models.redaction import redact
+
+_FORMAT = "%(asctime)s %(levelname)s %(name)s %(message)s"
+
+
+class _RedactingFilter(logging.Filter):
+    """Rewrite a record so no later handler sees a secret."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        message = record.getMessage()
+        if record.exc_info:
+            message += "\n" + logging.Formatter().formatException(record.exc_info)
+        record.msg = redact(message)
+        record.args = record.exc_info = record.exc_text = None
+        return True
+
+
+def configure() -> None:
+    """Install one redacting handler on the ``taskq_api`` logger. [FR-02]
+
+    Calling it again adds nothing.
+
+    Citations: SPEC.md#L209-L211; 02-architecture/SAD.md#L104
+    """
+    logger = logging.getLogger("taskq_api")
+    if logger.handlers:
+        return
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter(_FORMAT))
+    handler.addFilter(_RedactingFilter())
+    logger.addHandler(handler)
