@@ -1,7 +1,7 @@
 {
   "gate": 1,
   "phase": 3,
-  "fr_id": "FR-02",
+  "fr_id": "FR-03",
   "overall_score": 100.0,
   "quality_complete": true,
   "rounds_used": 1,
@@ -18,7 +18,7 @@
     "type_safety": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798297806966\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 26,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.043\n    }\n}\n\n",
+      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798298383642\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 29,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.093\n    }\n}\n\n",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/type_safety_harness.txt",
       "effective_threshold": 100.0,
@@ -27,15 +27,13 @@
     "test_coverage": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "======================== 51 passed, 1 warning in 4.69s =========================\nName                                                     Stmts   Miss  Cover\n----------------------------------------------------------------------------\n03-development/src/taskq_api/api/runs.py                    15      0   100%\n03-development/src/taskq_api/repository/result_repo.py      15      0   100%\n03-development/src/taskq_api/repository/task_repo.py        51      0   100%\n03-development/src/taskq_api/service/executor.py            59      0   100%\n03-development/src/taskq_api/service/runner.py              43      0   100%\n03-development/src/taskq_api/service/runs.py                21      0   100%\n----------------------------------------------------------------------------\nTOTAL                                                      204      0   100%\n",
-      "tests_passed": 51,
+      "tool_evidence": "api/__main__.py                 23      0   100%\n03-development/src/taskq_api/api/deps.py                 13      0   100%\n03-development/src/taskq_api/repository/key_repo.py      16      0   100%\n03-development/src/taskq_api/service/auth.py             22      0   100%\n-------------------------------------------------------------------------\nTOTAL                                                    74      0   100%\n======================== 11 passed, 1 warning in 0.69s =========================\n",
+      "tests_passed": 11,
       "tests_failed": 0,
       "tests_skipped": 0,
-      "tool_outputs": ".sessi-work/coverage_FR-02.json",
-      "evidence_file": ".sessi-work/round_1/tools/test_coverage.txt",
-      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-02.txt",
+      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-03.txt",
       "coverage_scope": "per_fr",
-      "coverage_scope_fr": "FR-02",
+      "coverage_scope_fr": "FR-03",
       "score_source": "framework",
       "effective_threshold": 100.0,
       "passed": true
@@ -43,13 +41,14 @@
     "architecture_constraints": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 45 files, 87 dependencies.\n-----------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken.\n",
+      "tool_evidence": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 53 files, 109 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken.\n",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/architecture_constraints_harness.txt",
       "effective_threshold": 100.0,
       "passed": true
     }
   },
+  "summary": "All tools pass. AC-3.1 gap: POST /v1/tasks with malformed JSON and no X-API-Key returns 422 problem+json, not 401.",
   "enforcer_sha": "9cd3cbbc42d3d240dc14a2470d5e6a076a945c24",
   "enforcer_surface": {
     "core/quality_gate": "813c990dd26191c323ede20b958982bd0a34781f",
@@ -88,23 +87,23 @@
     "type_safety": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "c8d14e9f076445a454fb6a8184bc063d87bdf00c05df3813ca299d9dbd40a7fa",
+      "sha256": "6c039c7bedf66af0cb04fbec785d1836046451f30e8a82c9fc66226da079c5b8",
       "bytes": 250,
-      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798297806966\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 26,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.043\n    }\n}"
+      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798298383642\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 29,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.093\n    }\n}"
     },
     "test_coverage": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "1b15a75f9839b14a690678e929b90c376ee48767a31535409f87ce8b01d72ef9",
-      "bytes": 850,
-      "head": "======================== 51 passed, 1 warning in 4.69s =========================\nName                                                     Stmts   Miss  Cover\n----------------------------------------------------------------------------\n03-development/src/taskq_api/api/runs.py                    15      0   100%\n03-development/src/taskq_api/repository/result_repo.py      15      0   100%\n03-development/src/taskq_api/repository/task_repo.py        51      0   100%\n03-development/src/taskq_api/service/executor.py            59      0   100%\n03-development/src/taskq_api/service/runner.py              43      0   100%\n03-development/src/taskq_api/service/runs.py                21      0   100%\n----------------------------------------------------------------------------\nTOTAL                                                      204      0   100%"
+      "sha256": "78822ce100cb7f88c8be8ee392b24513bac52874d11f4b01ec99264dd18a5fd3",
+      "bytes": 499,
+      "head": "api/__main__.py                 23      0   100%\n03-development/src/taskq_api/api/deps.py                 13      0   100%\n03-development/src/taskq_api/repository/key_repo.py      16      0   100%\n03-development/src/taskq_api/service/auth.py             22      0   100%\n-------------------------------------------------------------------------\nTOTAL                                                    74      0   100%\n======================== 11 passed, 1 warning in 0.69s ========================="
     },
     "architecture_constraints": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "a37c825a069023beed4d3f55c41ce75f6b8275b1f4674a8d5e507e8c8e01f436",
-      "bytes": 280,
-      "head": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 45 files, 87 dependencies.\n-----------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken."
+      "sha256": "b694d5ed0c84b3e63e8800ecf487727f808ea4df0788b08d7d46f737becd1b9b",
+      "bytes": 282,
+      "head": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 53 files, 109 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken."
     }
   },
   "composite_score": 100.0,
