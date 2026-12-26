@@ -12,6 +12,18 @@ from taskq_api.models.domain import Run
 from taskq_api.repository.orm import TaskResultRow
 
 
+def _to_domain(row: TaskResultRow) -> Run:
+    return Run(
+        id=row.id,
+        task_id=row.task_id,
+        exit_code=row.exit_code,
+        stdout_tail=row.stdout_tail,
+        stderr_tail=row.stderr_tail,
+        duration_ms=row.duration_ms,
+        finished_at=row.finished_at,
+    )
+
+
 class ResultRepository:
     """``task_results`` access bound to one session. [FR-02]
 
@@ -42,15 +54,4 @@ class ResultRepository:
             .where(TaskResultRow.task_id == task_id)
             .order_by(TaskResultRow.finished_at.desc(), TaskResultRow.id)
         )
-        return [
-            Run(
-                id=row.id,
-                task_id=row.task_id,
-                exit_code=row.exit_code,
-                stdout_tail=row.stdout_tail,
-                stderr_tail=row.stderr_tail,
-                duration_ms=row.duration_ms,
-                finished_at=row.finished_at,
-            )
-            for row in self._session.scalars(statement)
-        ]
+        return [_to_domain(row) for row in self._session.scalars(statement)]

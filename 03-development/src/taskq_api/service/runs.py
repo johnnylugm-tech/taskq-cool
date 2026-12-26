@@ -6,19 +6,18 @@ Citations: SPEC.md#L95-L99; 02-architecture/SAD.md#L114; 02-architecture/SAD.md#
 import asyncio
 import uuid
 
-from taskq_api.errors import ConflictError, NotFoundError
+from taskq_api.errors import ConflictError
 from taskq_api.models.domain import Run
 from taskq_api.repository.session import SessionFactory, session_scope
 from taskq_api.service.executor import Executor
+from taskq_api.service.tasks import get_task
 
 
 def _reserve(factory: SessionFactory, task_id: str, run_id: str) -> None:
     with session_scope(factory) as uow:
-        if uow.tasks.reserve(task_id, run_id):
-            return
-        if uow.tasks.get(task_id) is None:
-            raise NotFoundError
-        raise ConflictError
+        if not uow.tasks.reserve(task_id, run_id):
+            get_task(uow, task_id)  # an unknown id is not-found, not a conflict
+            raise ConflictError
 
 
 async def run_task(factory: SessionFactory, executor: Executor, task_id: str) -> str:
@@ -38,6 +37,5 @@ def list_runs(factory: SessionFactory, task_id: str) -> list[Run]:
     Citations: SPEC.md#L99
     """
     with session_scope(factory) as uow:
-        if uow.tasks.get(task_id) is None:
-            raise NotFoundError
+        get_task(uow, task_id)
         return uow.results.history(task_id)

@@ -16,6 +16,19 @@ DEFAULT_WORKERS = 8
 logger = logging.getLogger(__name__)
 
 
+def _to_run(task_id: str, run_id: str, result: RunResult) -> Run:
+    """Stamp a command result with its identity and finish time."""
+    return Run(
+        id=run_id,
+        task_id=task_id,
+        exit_code=result.exit_code,
+        stdout_tail=result.stdout_tail,
+        stderr_tail=result.stderr_tail,
+        duration_ms=result.duration_ms,
+        finished_at=datetime.now(timezone.utc),
+    )
+
+
 def _status_of(result: RunResult) -> TaskStatus:
     if result.timed_out:
         return TaskStatus.TIMEOUT
@@ -93,15 +106,7 @@ class Executor:
         if command is None:
             return
         result = await run_command(command, self._timeout)
-        run = Run(
-            id=run_id,
-            task_id=task_id,
-            exit_code=result.exit_code,
-            stdout_tail=result.stdout_tail,
-            stderr_tail=result.stderr_tail,
-            duration_ms=result.duration_ms,
-            finished_at=datetime.now(timezone.utc),
-        )
+        run = _to_run(task_id, run_id, result)
         await asyncio.to_thread(
             self._finish, task_id, run_id, _status_of(result), run
         )
