@@ -1,0 +1,76 @@
+{
+  "review_status": "APPROVE",
+  "reason": "Every FR-03 clause has a failing assertion: keyless 401 on all /v1 OpenAPI routes (test_fr03.py:300) with problem+json for missing and invalid keys (124-143); SHA-256 and no plaintext (156, 160); compare_digest (181, 183); CLI prints once (215); revoked key 401 (230); health needs no key (242). All 11 tests pass.",
+  "citations": [
+    "SPEC.md:103",
+    "SPEC.md:104",
+    "SPEC.md:105",
+    "SPEC.md:106",
+    "SPEC.md:107",
+    "03-development/tests/test_fr03.py:124-128",
+    "03-development/tests/test_fr03.py:139-143",
+    "03-development/tests/test_fr03.py:156-160",
+    "03-development/tests/test_fr03.py:181-185",
+    "03-development/tests/test_fr03.py:210-218",
+    "03-development/tests/test_fr03.py:230-233",
+    "03-development/tests/test_fr03.py:242-246",
+    "03-development/tests/test_fr03.py:298-302"
+  ],
+  "docs_embedded": [
+    "SPEC.md"
+  ],
+  "gaps": [
+    {
+      "severity": "low",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "SPEC.md:103",
+      "message": "The all-routes test (test_fr03.py:290-302) sends no key and checks only status. Invalid keys and the problem+json content type are asserted only on GET /v1/tasks. Routes are taken from OpenAPI, so a route hidden from the schema would be skipped; none was found in src.",
+      "fr_id": "FR-03"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "SPEC.md:106",
+      "message": "Revocation is tested only with a past revoked_at (test_fr03.py:222, 257). An implementation that accepted keys with a future non-null revoked_at would pass. The current code (service/auth.py) correctly rejects any non-null value.",
+      "fr_id": "FR-03"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "methodology_artifact",
+      "canonical_ref": "SPEC.md:104",
+      "message": "The compare_digest spy (test_fr03.py:181-185) proves the function is called with the presented digest, not that its result decides acceptance. The current code does use the result.",
+      "fr_id": "FR-03"
+    }
+  ],
+  "criteria_review": {
+    "requirement_path": "SPEC.md",
+    "requirement_digest": "1786af90a55f2619284c073d74ca2c25f7d039696814f37d2fc4d212b0f870f2",
+    "declared_tests": [
+      "test_fr03_api_key_stored_as_sha256_hex_only",
+      "test_fr03_every_v1_route_returns_401_without_key",
+      "test_fr03_health_endpoints_need_no_api_key",
+      "test_fr03_invalid_api_key_returns_401_problem_json",
+      "test_fr03_key_comparison_uses_hmac_compare_digest",
+      "test_fr03_key_create_cli_prints_plaintext_once",
+      "test_fr03_missing_api_key_returns_401_problem_json",
+      "test_fr03_revoked_key_returns_401",
+      "test_sec_t01_invalid_or_revoked_key_rejected",
+      "test_sec_t09_api_key_stored_only_as_hash"
+    ],
+    "assertion_digests": {
+      "test_fr03_api_key_stored_as_sha256_hex_only": "021b3612745aea65ec59a4f0191b88ee0aec821b7b05f6d0e78dba424a920943",
+      "test_fr03_every_v1_route_returns_401_without_key": "bce9dc19c8a7841703be96a25e9a084a38122059be4645a7b5a9ecfc3a753264",
+      "test_fr03_health_endpoints_need_no_api_key": "3304a52dcf1e181c179d1a0a8f29897c9c69c38dde0a858e1d565a3e0adfbe7f",
+      "test_fr03_invalid_api_key_returns_401_problem_json": "5f86f5220ce71079e9129ded11462fd2cfb16ac2ae279816647c5a7cf66590e3",
+      "test_fr03_key_comparison_uses_hmac_compare_digest": "3b18e93ffced372534b1476f3369d572f76181c39bdfb1bfeb30f18ff04c7b99",
+      "test_fr03_key_create_cli_prints_plaintext_once": "e8b42647607309873ed46ed10f00e82a0931351e2739e5ca1c8cbcc4eb3fcf81",
+      "test_fr03_missing_api_key_returns_401_problem_json": "81b169a67d472970220b80183c9ba2f7864c2e33bd5b45c3acf23aaba771c60f",
+      "test_fr03_revoked_key_returns_401": "1e8f23a612aa68b5f7165d51d3909903a294e7c9344db82ce28bb6a59ba3b644",
+      "test_sec_t01_invalid_or_revoked_key_rejected": "b3cf4f82192c7ca57a54e499c220b376b1bb654033964592acbcac36952b2763",
+      "test_sec_t09_api_key_stored_only_as_hash": "f955758b7b9501a9268811b6436a5c997981bcea75b9b893d5a06c995988da20"
+    },
+    "test_files": [
+      "03-development/tests/test_fr03.py"
+    ]
+  }
+}
