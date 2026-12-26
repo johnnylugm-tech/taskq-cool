@@ -12,6 +12,20 @@ from taskq_api.models.domain import ApiKey, Scope
 from taskq_api.repository.orm import ApiKeyRow
 
 
+def _to_api_key(row: ApiKeyRow) -> ApiKey:
+    """Convert a stored row to the domain type. [FR-03]
+
+    Citations: 02-architecture/SAD.md#L125
+    """
+    return ApiKey(
+        id=row.id,
+        key_hash=row.key_hash,
+        scope=Scope(row.scope),
+        created_at=row.created_at,
+        revoked_at=row.revoked_at,
+    )
+
+
 class KeyRepository:
     """``api_keys`` access bound to one session. [FR-03]
 
@@ -39,12 +53,4 @@ class KeyRepository:
         """
         statement = select(ApiKeyRow).where(ApiKeyRow.key_hash == key_hash)
         row = self._session.scalar(statement)
-        if row is None:
-            return None
-        return ApiKey(
-            id=row.id,
-            key_hash=row.key_hash,
-            scope=Scope(row.scope),
-            created_at=row.created_at,
-            revoked_at=row.revoked_at,
-        )
+        return None if row is None else _to_api_key(row)

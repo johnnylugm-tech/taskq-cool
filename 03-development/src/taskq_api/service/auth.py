@@ -16,7 +16,7 @@ from taskq_api.repository.session import UnitOfWork
 KEY_BYTES = 32
 
 
-def _digest(plaintext: str) -> str:
+def _sha256_hex(plaintext: str) -> str:
     return hashlib.sha256(plaintext.encode()).hexdigest()
 
 
@@ -29,7 +29,7 @@ def create_key(uow: UnitOfWork, scope: Scope) -> str:
     uow.keys.add(
         ApiKey(
             id=str(uuid.uuid4()),
-            key_hash=_digest(plaintext),
+            key_hash=_sha256_hex(plaintext),
             scope=scope,
             created_at=datetime.now(timezone.utc),
         )
@@ -44,9 +44,11 @@ def authenticate(uow: UnitOfWork, presented: str | None) -> None:
     """
     if presented is None:
         raise UnauthenticatedError
-    digest = _digest(presented)
+    digest = _sha256_hex(presented)
     key = uow.keys.find_by_hash(digest)
-    if key is None or not hmac.compare_digest(key.key_hash, digest):
-        raise UnauthenticatedError
-    if key.revoked_at is not None:
+    if (
+        key is None
+        or not hmac.compare_digest(key.key_hash, digest)
+        or key.revoked_at is not None
+    ):
         raise UnauthenticatedError
