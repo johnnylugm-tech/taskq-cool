@@ -1,6 +1,6 @@
-"""API key creation and verification. [FR-03]
+"""API key creation, verification and scope rules. [FR-03] [FR-04]
 
-Citations: SPEC.md#L101-L107; 02-architecture/SAD.md#L117
+Citations: SPEC.md#L101-L113; 02-architecture/SAD.md#L117
 """
 
 import hashlib
@@ -9,11 +9,12 @@ import secrets
 import uuid
 from datetime import datetime, timezone
 
-from taskq_api.errors import UnauthenticatedError
+from taskq_api.errors import ForbiddenError, UnauthenticatedError
 from taskq_api.models.domain import ApiKey, Scope
 from taskq_api.repository.session import UnitOfWork
 
 KEY_BYTES = 32
+_SCOPE_RANK = {Scope.READ: 1, Scope.WRITE: 2, Scope.ADMIN: 3}
 
 
 def _sha256_hex(plaintext: str) -> str:
@@ -37,8 +38,8 @@ def create_key(uow: UnitOfWork, scope: Scope) -> str:
     return plaintext
 
 
-def authenticate(uow: UnitOfWork, presented: str | None) -> None:
-    """Raise unless ``presented`` is a known, unrevoked key. [FR-03]
+def authenticate(uow: UnitOfWork, presented: str | None) -> ApiKey:
+    """Return the known, unrevoked key for ``presented``, else raise. [FR-03]
 
     Citations: SPEC.md#L103-L106; 02-architecture/SAD.md#L252
     """
@@ -52,3 +53,13 @@ def authenticate(uow: UnitOfWork, presented: str | None) -> None:
         or key.revoked_at is not None
     ):
         raise UnauthenticatedError
+    return key
+
+
+def require_scope(held: Scope, required: Scope) -> None:
+    """Raise unless ``held`` includes ``required``. [FR-04]
+
+    Citations: SPEC.md#L110-L111
+    """
+    if _SCOPE_RANK[held] < _SCOPE_RANK[required]:
+        raise ForbiddenError

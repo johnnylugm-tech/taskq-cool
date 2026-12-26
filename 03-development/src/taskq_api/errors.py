@@ -40,6 +40,18 @@ class UnauthenticatedError(ProblemError):
     detail = "Authentication is required."
 
 
+class ForbiddenError(ProblemError):
+    """The key's scope is insufficient; says nothing of the resource. [FR-04]
+
+    Citations: SPEC.md#L111-L112; 02-architecture/SAD.md#L249-L258
+    """
+
+    status = 403
+    type = "/errors/forbidden"
+    title = "Forbidden"
+    detail = "The API key does not permit this operation."
+
+
 class NotFoundError(ProblemError):
     """Unknown task. [FR-01]
 

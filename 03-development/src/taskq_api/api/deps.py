@@ -9,6 +9,8 @@ from typing import Annotated
 from fastapi import Request, Security
 from fastapi.security import APIKeyHeader, SecurityScopes
 
+from taskq_api.errors import ForbiddenError
+from taskq_api.models.domain import Scope
 from taskq_api.repository.session import UnitOfWork, session_scope
 from taskq_api.service import auth
 
@@ -21,15 +23,20 @@ def authorize(
     request: Request,
     api_key: Annotated[str | None, Security(_api_key_header)],
 ) -> None:
-    """Require a valid API key, in its own short transaction. [FR-03]
+    """Require a valid API key with the declared scopes. [FR-03] [FR-04]
 
-    Scope enforcement belongs to FR-04.
+    The single authorization gate. It runs in its own short transaction,
+    before any resource lookup, and denies a route that declares no scope.
 
-    Citations: SPEC.md#L103-L106; 02-architecture/SAD.md#L154;
+    Citations: SPEC.md#L103-L106; SPEC.md#L111-L113; 02-architecture/SAD.md#L154;
     02-architecture/SAD.md#L203
     """
     with session_scope(request.app.state.session_factory) as uow:
-        auth.authenticate(uow, api_key)
+        key = auth.authenticate(uow, api_key)
+    if not security_scopes.scopes:
+        raise ForbiddenError
+    for scope in security_scopes.scopes:
+        auth.require_scope(key.scope, Scope(scope))
 
 
 def get_uow(request: Request) -> Iterator[UnitOfWork]:
