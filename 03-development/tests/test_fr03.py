@@ -24,6 +24,7 @@ import hmac
 import io
 import os
 import re
+import runpy
 import sqlite3
 import subprocess
 import sys
@@ -302,3 +303,15 @@ def test_fr03_every_v1_route_returns_401_without_key(harness):
     # The 401s come from authentication, not from a gate that denies everyone.
     valid_key = harness.create_key("admin")
     assert harness.get("/v1/tasks", valid_key).status_code == 200
+
+
+def test_fr03_module_entry_point_exits_with_main_status(harness, monkeypatch, capsys):
+    # In process, so the `__main__` guard is measured (the subprocess test is not).
+    monkeypatch.setattr(sys, "argv", ["taskq_api", "key", "create", "--scope", "read"])
+
+    with pytest.raises(SystemExit) as exit_info:
+        runpy.run_path(str(SRC_ROOT / "taskq_api" / "__main__.py"), run_name="__main__")
+
+    assert exit_info.value.code == 0
+    plaintext = capsys.readouterr().out.strip()
+    assert harness.get("/v1/tasks", plaintext).status_code == 200
