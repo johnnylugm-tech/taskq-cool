@@ -118,9 +118,7 @@ def _api_routes(routes):
             yield from _api_routes(included.routes)
 
 
-def _assert_forbidden_problem(response, expected_status):
-    result_status_code = response.status_code
-    assert result_status_code == int(expected_status)  # status-matches
+def _assert_problem_content_type(response):
     assert response.headers["content-type"].startswith("application/problem+json")
 
 
@@ -205,7 +203,9 @@ def test_fr04_insufficient_scope_returns_403_problem_json(harness):
         method, route, key, json={"name": "denied", "command": "echo hi"}
     )
 
-    _assert_forbidden_problem(response, expected_status)
+    result_status_code = response.status_code
+    assert result_status_code == int(expected_status)  # status-matches
+    _assert_problem_content_type(response)
     result_type = response.json()["type"]
     assert result_type == expected_type  # AC-4.2-type
     assert response.json()["status"] == int(expected_status)
@@ -222,8 +222,10 @@ def test_fr04_forbidden_body_identical_for_existing_and_unknown_id(harness):
     existing = harness.request(method, f"/v1/tasks/{existing_id}", key)
     unknown = harness.request(method, f"/v1/tasks/{unknown_id}", key)
 
-    _assert_forbidden_problem(existing, expected_status)
-    _assert_forbidden_problem(unknown, expected_status)
+    for response in (existing, unknown):
+        result_status_code = response.status_code
+        assert result_status_code == int(expected_status)  # status-matches
+        _assert_problem_content_type(response)
     ignored = {"correlation_id", "instance"}
     result_body_existing_normalized = {
         k: v for k, v in existing.json().items() if k not in ignored
@@ -319,7 +321,9 @@ def test_sec_t03_forbidden_hides_existence(harness):
         event.remove(engine, "before_cursor_execute", record)
 
     for response in responses:
-        _assert_forbidden_problem(response, expected_status)
+        result_status_code = response.status_code
+        assert result_status_code == int(expected_status)  # status-matches
+        _assert_problem_content_type(response)
     assert result_task_query_count == 0  # T-03-no-lookup
     assert control_count > 0
 
