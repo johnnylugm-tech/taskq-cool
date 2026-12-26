@@ -62,4 +62,4 @@ TOTAL                                                          943      0   100%
 =========================== short test summary info ============================
 FAILED 03-development/tests/test_fr03.py::test_fr03_health_endpoints_need_no_api_key
 FAILED 03-development/tests/test_fr05.py::test_fr05_health_endpoints_not_rate_limited
-2 failed, 142 passed, 1 warning in 11.67s
+2 failed, 142 passed, 1 warning in 11.42s
