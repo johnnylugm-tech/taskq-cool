@@ -49,6 +49,18 @@ def _kill(process: asyncio.subprocess.Process) -> None:
         process.kill()
 
 
+async def _spawn(command: str) -> asyncio.subprocess.Process:
+    """Start ``command``, without a shell, as leader of its own process group."""
+    return await asyncio.create_subprocess_exec(
+        *shlex.split(command),
+        stdin=asyncio.subprocess.DEVNULL,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+        env=_child_env(),
+        start_new_session=True,
+    )
+
+
 async def run_command(command: str, timeout: float) -> RunResult:
     """Execute ``command`` without a shell, bounded by ``timeout``. [FR-02] [FR-08]
 
@@ -58,14 +70,7 @@ async def run_command(command: str, timeout: float) -> RunResult:
     Citations: SPEC.md#L96; SPEC.md#L149-L150; 02-architecture/SAD.md#L232-L233
     """
     started = time.monotonic()
-    process = await asyncio.create_subprocess_exec(
-        *shlex.split(command),
-        stdin=asyncio.subprocess.DEVNULL,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.PIPE,
-        env=_child_env(),
-        start_new_session=True,
-    )
+    process = await _spawn(command)
     stdout, stderr = bytearray(), bytearray()
     completion = asyncio.gather(
         _collect(cast(asyncio.StreamReader, process.stdout), stdout),

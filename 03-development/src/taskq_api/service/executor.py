@@ -86,7 +86,7 @@ class Executor:
         self._serving.cancel()
         await asyncio.wait([self._serving])
         for run_id, task_id in self._unfinished.items():
-            await self._release(task_id, run_id, TaskStatus.INTERRUPTED)
+            await self._finish_without_result(task_id, run_id, TaskStatus.INTERRUPTED)
 
     def submit(self, task_id: str, run_id: str) -> None:
         """Queue a reserved run; refused once draining. [FR-02] [FR-08]
@@ -117,10 +117,10 @@ class Executor:
             await self._execute(task_id, run_id)
         except Exception:
             logger.exception("run failed task_id=%s run_id=%s", task_id, run_id)
-            await self._release(task_id, run_id, TaskStatus.FAILED)
+            await self._finish_without_result(task_id, run_id, TaskStatus.FAILED)
 
-    async def _release(self, task_id: str, run_id: str, status: TaskStatus) -> None:
-        """Record a run that ends without a result; a write error is logged."""
+    async def _finish_without_result(self, task_id: str, run_id: str, status: TaskStatus) -> None:
+        """Set the final status of a resultless run; a write error is logged."""
         try:
             await asyncio.to_thread(self._finish, task_id, run_id, status)
         except Exception:
