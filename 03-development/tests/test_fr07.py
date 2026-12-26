@@ -145,7 +145,8 @@ def _run_module(env, *args):
     )
 
 
-def _check_downgrade(db, module, from_revision, to_revision):
+def _downgrade_from(db, module, from_revision, to_revision):
+    """Upgrade to ``from_revision``, downgrade, return the revision left."""
     assert module.revision == from_revision
     assert callable(module.downgrade)
     db.upgrade(from_revision)
@@ -153,20 +154,40 @@ def _check_downgrade(db, module, from_revision, to_revision):
 
     db.downgrade(to_revision)
 
-    result_current_revision = db.revision()
-    assert result_current_revision == to_revision  # AC-7.1-revision
+    return db.revision()
 
 
 def test_fr07_each_revision_downgrade_works(db):
-    _check_downgrade(db, v1_initial, "v1", "base")
+    from_revision = "v1"
+    to_revision = "base"
+
+    result_current_revision = _downgrade_from(
+        db, v1_initial, from_revision, to_revision
+    )
+
+    assert result_current_revision == to_revision  # AC-7.1-revision
 
 
 def test_fr07_each_revision_downgrade_works_v2(db):
-    _check_downgrade(db, v2_tags, "v2", "v1")
+    from_revision = "v2"
+    to_revision = "v1"
+
+    result_current_revision = _downgrade_from(
+        db, v2_tags, from_revision, to_revision
+    )
+
+    assert result_current_revision == to_revision  # AC-7.1-revision
 
 
 def test_fr07_each_revision_downgrade_works_v3(db):
-    _check_downgrade(db, v3_split_results, "v3", "v2")
+    from_revision = "v3"
+    to_revision = "v2"
+
+    result_current_revision = _downgrade_from(
+        db, v3_split_results, from_revision, to_revision
+    )
+
+    assert result_current_revision == to_revision  # AC-7.1-revision
 
 
 def test_fr07_v1_upgrade_and_downgrade_tasks_api_keys(db):
@@ -205,7 +226,7 @@ def test_fr07_v2_adds_tags_and_unique_name_index_downgrade_keeps_v1_data(db):
 
     # AC-7.3-tables
     assert all(t in result_tables_after_upgrade for t in ["tags", "task_tags"])
-    assert result_duplicate_insert_rejected is True  # AC-7.3-unique
+    assert result_duplicate_insert_rejected == True  # noqa: E712  # AC-7.3-unique
     assert task_name in result_names_after_downgrade  # AC-7.3-kept
     assert not db.tables() & set(V2_TABLES)
     # The unique index is gone too: the same name is accepted again.
@@ -434,7 +455,7 @@ def test_fr07_v3_data_move_failure_keeps_v2_revision_and_data(db):
         event.remove(Engine, "before_cursor_execute", _fail_data_move)
 
     assert fired, "the fault was never injected into the v3 data move"
-    assert result_upgrade_failed is True  # AC-7.4-fail-raised
+    assert result_upgrade_failed == True  # noqa: E712  # AC-7.4-fail-raised
     result_current_revision = db.revision()
     assert result_current_revision == start_revision  # AC-7.4-fail-revision
     result_json_after = db.query(result_json_query)
