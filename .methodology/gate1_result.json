@@ -1,8 +1,8 @@
 {
   "gate": 1,
   "phase": 7,
-  "fr_id": "FR-02",
-  "overall_score": 99.03,
+  "fr_id": "FR-03",
+  "overall_score": 98.16,
   "quality_complete": true,
   "rounds_used": 1,
   "breakdown": {
@@ -18,24 +18,9 @@
     "type_safety": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798382678619\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.287\n    }\n}\n\n",
+      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798382924975\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.248\n    }\n}\n\n",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/type_safety_harness.txt",
-      "effective_threshold": 100.0,
-      "passed": true
-    },
-    "test_coverage": {
-      "score": 100.0,
-      "threshold": 100,
-      "tests_passed": 67,
-      "tests_failed": 0,
-      "tests_skipped": 0,
-      "tool_evidence": "======================== 67 passed, 1 warning in 9.24s =========================\nWrote JSON report to .sessi-work/coverage_FR-02.json\nName                                                     Stmts   Miss  Cover\n----------------------------------------------------------------------------\n03-development/src/taskq_api/api/runs.py                    15      0   100%\n03-development/src/taskq_api/repository/result_repo.py      18      2    89%\n03-development/src/taskq_api/repository/task_repo.py      ",
-      "evidence_file": ".sessi-work/round_1/tools/test_coverage.txt",
-      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-02.txt",
-      "coverage_scope": "per_fr",
-      "coverage_scope_fr": "FR-02",
-      "score_source": "framework",
       "effective_threshold": 100.0,
       "passed": true
     },
@@ -43,9 +28,22 @@
       "score": 100.0,
       "threshold": 100,
       "tool_evidence": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 66 files, 160 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken.\n",
-      "evidence_file": ".sessi-work/round_1/tools/architecture_constraints.txt",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/architecture_constraints_harness.txt",
+      "effective_threshold": 100.0,
+      "passed": true
+    },
+    "test_coverage": {
+      "score": 100.0,
+      "threshold": 100,
+      "tests_passed": 37,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "tool_evidence": "FR-03 scoped coverage 113/122 = 92.62%; missing __main__.py lines 31-32, 53-59; 37 passed\n============================= test session starts ==============================\nplatform darwin -- Python 3.11.15, pytest-8.4.2, pluggy-1.6.0\nbenchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)\nrootdir: /Users/johnny/projects/taskq-cool\nconfigfile: setup.cfg\nplugins: benchmark-5.2.3,",
+      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-03.txt",
+      "coverage_scope": "per_fr",
+      "coverage_scope_fr": "FR-03",
+      "score_source": "framework",
       "effective_threshold": 100.0,
       "passed": true
     }
@@ -88,16 +86,16 @@
     "type_safety": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "87996bda15dbc972090ead3083224bb7a4f9672310b5709a979f77e66a7ac58b",
+      "sha256": "20aaf19ce5be325820015d4324829b6cb07852fa131d323508fdb6e2bb81bda5",
       "bytes": 250,
-      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798382678619\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.287\n    }\n}"
+      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798382924975\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.248\n    }\n}"
     },
     "test_coverage": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "93974b42a08e4b6afe694749acbf262a7bd1e3747c67875fd19ec60238a51d85",
-      "bytes": 494,
-      "head": "======================== 67 passed, 1 warning in 9.24s =========================\nWrote JSON report to .sessi-work/coverage_FR-02.json\nName                                                     Stmts   Miss  Cover\n----------------------------------------------------------------------------\n03-development/src/taskq_api/api/runs.py                    15      0   100%\n03-development/src/taskq_api/repository/result_repo.py      18      2    89%\n03-development/src/taskq_api/repository/task_repo.py"
+      "sha256": "bcce1787fdf3a239b3e532af4412b2e3afa9cd344d47ae9c388edf75d986f870",
+      "bytes": 500,
+      "head": "FR-03 scoped coverage 113/122 = 92.62%; missing __main__.py lines 31-32, 53-59; 37 passed\n============================= test session starts ==============================\nplatform darwin -- Python 3.11.15, pytest-8.4.2, pluggy-1.6.0\nbenchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)\nrootdir: /Users/johnny/projects/taskq-cool\nconfigfile: setup.cfg\nplugins: benchmark-5.2.3,"
     },
     "architecture_constraints": {
       "source": "tool_evidence (inline)",
@@ -107,7 +105,7 @@
       "head": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 66 files, 160 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken."
     }
   },
-  "composite_score": 99.03,
+  "composite_score": 98.16,
   "verdict": "PASS",
   "passed": true,
   "spec_undelivered": [],
