@@ -21,3 +21,14 @@
 - [ ] Final sign-off approved by a named person
 - [ ] Production environment provisioned
 - [ ] Rollback plan exercised
+
+## Human Context (P8 append)
+
+- **Deployment runbook URL**: none exists. The in-repository references are `08-config/CONFIG_RECORDS.md` (configuration and Rollback SOP) and the `verify-system` target in `Makefile`.
+- **Rollback owner and on-call**: Project owner (role). No individual and no on-call rotation are assigned; PENDING-HUMAN.
+- **Post-release monitoring dashboard**: none exists. Available signals are `GET /healthz`, `GET /readyz` and `GET /v1/metrics` (admin scope). No alert thresholds are configured.
+- **Customer comms template** (draft, not approved or sent):
+
+  > Subject: taskq-cool release notice
+  >
+  > We plan to release taskq-cool on [date and time]. What changes: first release of the task queue API. Expected impact: [impact]. Known limitations are listed in the release notes. Contact: [name and address].
