@@ -1,0 +1,20 @@
+{
+  "fr": "FINAL_SIGN_OFF.md",
+  "review_status": "APPROVE",
+  "reason": "The composite 98.3, quality_complete true and zero open critical or high match gate_results.gate4 in the manifest. It states the 2 open medium defects and 3 open low findings, says plainly it is not a human approval, and leaves Reviewer and Approver pending. Its references to the verification report, the baseline at 551b8de, the quality report and the release notes are consistent with those files.",
+  "citations": [
+    "FINAL_SIGN_OFF.md:6",
+    "FINAL_SIGN_OFF.md:12",
+    "FINAL_SIGN_OFF.md:28",
+    "05-verification/BASELINE.md:8"
+  ],
+  "docs_embedded": [
+    "QUALITY_REPORT.md",
+    "RELEASE_NOTES.md",
+    "FINAL_SIGN_OFF.md",
+    "VERIFICATION_REPORT.md"
+  ],
+  "confidence": 0.9,
+  "gaps": [],
+  "reviewed_sha256": "6fb382df123c9fb6ae6279bc752583651429586146e8ef7a6b60d27f11cc6d70"
+}
