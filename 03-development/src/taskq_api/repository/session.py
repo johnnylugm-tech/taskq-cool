@@ -6,7 +6,7 @@ Citations: 02-architecture/SAD.md#L121; 02-architecture/SAD.md#L154
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.exc import InterfaceError, OperationalError
 from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from sqlalchemy.orm import Session, sessionmaker
@@ -37,14 +37,26 @@ class UnitOfWork:
         self.rates = RateRepository(session)
 
 
+def _use_write_ahead_log(connection, record) -> None:
+    """One sync per commit instead of several, without giving up durability."""
+    cursor = connection.cursor()
+    cursor.execute("PRAGMA journal_mode=WAL")
+    cursor.execute("PRAGMA synchronous=FULL")
+    cursor.close()
+
+
 def make_session_factory(db_url: str, pool_size: int) -> SessionFactory:
     """Create the pooled engine and its session factory. [FR-01] [FR-06]
 
-    Connections are pinged on checkout, so a dropped one is replaced.
+    Connections are pinged on checkout, so a dropped one is replaced. SQLite
+    files are switched to write-ahead logging (NFR-01: every authenticated
+    request commits).
 
     Citations: SPEC.md#L128; 02-architecture/SAD.md#L121
     """
     engine = create_engine(db_url, pool_size=pool_size, pool_pre_ping=True)
+    if engine.dialect.name == "sqlite":
+        event.listen(engine, "connect", _use_write_ahead_log)
     return sessionmaker(engine)
 
 

@@ -425,3 +425,18 @@ def test_fr06_one_session_per_api_request(
 
     assert response.status_code == expected_status
     assert len({id(session) for session in begun}) == 1
+
+
+def test_fr06_sqlite_commits_to_a_write_ahead_log_and_stays_durable(env):
+    """Every authenticated request commits the rate bucket (FR-05). With the
+    rollback journal each commit syncs several times, and on a shared CI disk
+    that alone pushed GET p95 past NFR-01. WAL syncs once per commit; FULL
+    keeps a committed transaction through a power loss."""
+    engine = env.app().state.session_factory.kw["bind"]
+
+    with engine.connect() as connection:
+        journal = connection.exec_driver_sql("PRAGMA journal_mode").scalar()
+        synchronous = connection.exec_driver_sql("PRAGMA synchronous").scalar()
+
+    assert journal == "wal"
+    assert synchronous == 2  # FULL
