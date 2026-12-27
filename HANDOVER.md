@@ -2,7 +2,7 @@
 
 **Checkpoint**: `P4-pre-gate3-20261227`  
 **Phase**: P4 — Testing  
-**Generated**: 2026-12-27T12:07:59Z
+**Generated**: 2026-12-27T12:14:50Z
 
 > ⚠️  **開始下一個工作階段前，請先執行 `/compact` 壓縮上下文**，再從「接下來的工作」繼續。
 
@@ -421,11 +421,14 @@ All 10 FR(s) Gate 1 re-eval PASS [FR-01,FR-02,FR-03,FR-04,FR-05,…+5]. Gate 3 (
   - ? / changed-docs-4-1: **complete**
 
 **Recently Committed Files:**
+  - `.methodology/degradations.jsonl`
+  - `.methodology/gate_verify.jsonl`
+  - `.methodology/state.json`
+  - `HANDOVER.md`
   - `.methodology/crg_baseline_p4.json`
   - `.methodology/decision_logs/2026-12-27/GATE_4_1bdbea08.yaml`
   - `.methodology/decision_logs/2026-12-27/GATE_4_876d902f.yaml`
   - `.methodology/decision_logs/2026-12-27/GATE_4_a89b05a6.yaml`
-  - `.methodology/degradations.jsonl`
   - `.methodology/delivery_fingerprint/p4_g3.json`
   - `.methodology/effort_metrics.db`
   - `.methodology/gate3_result.json`
@@ -438,9 +441,6 @@ All 10 FR(s) Gate 1 re-eval PASS [FR-01,FR-02,FR-03,FR-04,FR-05,…+5]. Gate 3 (
   - `.methodology/gate_evidence/gate3/linting.txt`
   - `.methodology/gate_evidence/gate3/mutation_testing.txt`
   - `.methodology/gate_evidence/gate3/performance.txt`
-  - `.methodology/gate_evidence/gate3/readability.txt`
-  - `.methodology/gate_evidence/gate3/secrets_scanning.log`
-  - `.methodology/gate_evidence/gate3/secrets_scanning.txt`
 
 ## 接下來的工作
 
