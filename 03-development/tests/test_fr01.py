@@ -27,6 +27,8 @@ from datetime import datetime, timezone
 import pytest
 from fastapi.security import SecurityScopes
 from fastapi.testclient import TestClient
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 from sqlalchemy import create_engine, event, func, insert, select, update
 from sqlalchemy.engine import Engine
 
@@ -524,3 +526,47 @@ def test_fr01_command_with_blacklisted_injection_chars_rejected_backtick():
     command, expected_valid = "echo `id`", "False"
     result_is_valid = _is_valid_command(command)
     assert result_is_valid == (expected_valid == "True")  # AC-1.6-blacklist
+
+
+# Each example empties the table first, so sharing the fixture is safe.
+@settings(
+    max_examples=25,
+    deadline=None,
+    suppress_health_check=[HealthCheck.function_scoped_fixture],
+)
+# Few distinct seconds, so rows often tie on created_at.
+@given(
+    seconds=st.lists(st.integers(min_value=0, max_value=3), max_size=12),
+    limit=st.integers(min_value=1, max_value=13),
+)
+def test_fr01_pagination_pages_partition_property(harness, seconds, limit):
+    table = Base.metadata.tables["tasks"]
+    result_all_ids = [str(uuid.uuid4()) for _ in seconds]
+    with harness.engine.begin() as connection:
+        connection.execute(table.delete())
+        for task_id, second in zip(result_all_ids, seconds):
+            connection.execute(
+                insert(table).values(
+                    id=task_id,
+                    name=task_id,
+                    command="echo hi",
+                    status="pending",
+                    created_at=datetime(2026, 1, 1, 0, 0, second, tzinfo=timezone.utc),
+                )
+            )
+
+    result_paged_ids = []
+    params = {"limit": limit}
+    for _ in range(len(seconds) + 1):
+        response = harness.client.get("/v1/tasks", params=params)
+        assert response.status_code == 200, response.text
+        body = response.json()
+        assert len(body["items"]) <= limit
+        result_paged_ids.extend(item["id"] for item in body["items"])
+        if not body["next_cursor"]:
+            break
+        params = {"limit": limit, "cursor": body["next_cursor"]}
+    else:
+        pytest.fail("pagination did not terminate")
+
+    assert sorted(result_paged_ids) == sorted(result_all_ids)  # PROP-FR01-pages-partition

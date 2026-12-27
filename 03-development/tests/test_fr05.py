@@ -31,6 +31,8 @@ from datetime import datetime, timedelta, timezone
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 from sqlalchemy import create_engine, event, text
 
 from taskq_api.api import deps  # noqa: F401  (SAB-bound module)
@@ -355,3 +357,33 @@ def test_fr05_bucket_is_isolated_per_token(env):
     assert result_other_status_code == int(expected_other_status)  # AC-5.1-per-token
     result_bucket_row_count = _bucket_row_count(app)
     assert result_bucket_row_count == int(key_count)  # AC-5.1-row-per-key
+
+
+# Each example creates its own key, hence its own bucket.
+@settings(
+    max_examples=25,
+    deadline=None,
+    suppress_health_check=[HealthCheck.function_scoped_fixture],
+)
+@given(
+    burst=st.integers(min_value=1, max_value=5),
+    rate_per_sec=st.floats(min_value=0.001, max_value=1000),
+    # Negative steps are a caller holding an older clock reading.
+    steps=st.lists(
+        st.floats(min_value=-10, max_value=10_000), min_size=1, max_size=12
+    ),
+)
+def test_fr05_bucket_tokens_bounded_property(env, burst, rate_per_sec, steps):
+    app = env.app(str(burst), str(rate_per_sec))
+    key_id = _key_id(app, _create_key(app))
+    now = T0
+    for step in steps:
+        now += timedelta(seconds=step)
+        _consume(app, key_id, burst, rate_per_sec, now)
+        with app.state.session_factory() as session:
+            result_tokens = session.execute(
+                text("SELECT tokens FROM rate_buckets WHERE key_id = :key_id"),
+                {"key_id": key_id},
+            ).scalar_one()
+
+        assert 0 <= result_tokens <= burst  # PROP-FR05-bounds

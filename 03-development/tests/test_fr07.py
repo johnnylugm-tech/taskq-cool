@@ -30,6 +30,8 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from alembic.script import ScriptDirectory
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 
@@ -502,3 +504,45 @@ def test_fr07_v3_data_move_failure_keeps_v2_revision_and_data(db):
     assert result_json_after == result_json_before  # AC-7.4-fail-data
     result_tables = db.tables()
     assert "task_results" not in result_tables  # AC-7.4-fail-no-table
+
+
+_INTEGERS = st.integers(min_value=-(2**63), max_value=2**63 - 1)
+_RESULT_ROWS = st.fixed_dictionaries(
+    {
+        "task": st.integers(min_value=0, max_value=2),
+        "exit_code": st.none() | _INTEGERS,
+        "stdout_tail": st.text(max_size=40),
+        "stderr_tail": st.text(max_size=40),
+        "duration_ms": _INTEGERS,
+        "finished_at": st.datetimes().map(lambda at: at.isoformat(" ", "microseconds")),
+    }
+)
+
+
+# Each example empties both tables first, so sharing the database is safe.
+@settings(
+    max_examples=25,
+    deadline=None,
+    suppress_health_check=[HealthCheck.function_scoped_fixture],
+)
+@given(generated=st.lists(_RESULT_ROWS, max_size=6))
+def test_fr07_round_trip_property(db, generated):
+    db.upgrade("head")
+    with contextlib.closing(sqlite3.connect(db.db_file)) as conn:
+        with conn:
+            conn.execute("DELETE FROM task_results")
+            conn.execute("DELETE FROM tasks")
+    for n in range(3):
+        _add_task(db, f"task-{n}", f"sample-{n}")
+    for index, row in enumerate(generated):
+        values = {key: value for key, value in row.items() if key != "task"}
+        db.insert(
+            "task_results", id=f"result-{index}", task_id=f"task-{row['task']}", **values
+        )
+    result_rows_before = db.rows("task_results")
+
+    db.downgrade("v2")
+    db.upgrade("head")
+
+    result_rows_after = db.rows("task_results")
+    assert result_rows_after == result_rows_before  # PROP-FR07-round-trip

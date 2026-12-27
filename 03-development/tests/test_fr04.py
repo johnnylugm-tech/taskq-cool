@@ -22,6 +22,8 @@ import pytest
 from fastapi.routing import APIRoute
 from fastapi.security import SecurityScopes
 from fastapi.testclient import TestClient
+from hypothesis import given
+from hypothesis import strategies as st
 from sqlalchemy import create_engine, event
 from starlette.requests import Request
 
@@ -349,3 +351,16 @@ def test_fr04_route_without_declared_scope_is_denied(harness):
     result_allowed = call(declared_scopes.split())
 
     assert result_allowed == (expected_allowed == "True")  # T-02-no-scope-denied
+
+
+@given(held=st.sampled_from(Scope), required=st.sampled_from(Scope))
+def test_fr04_scope_monotonicity_property(held, required):
+    result_held_rank, result_required_rank = RANK[held.value], RANK[required.value]
+
+    try:
+        auth.require_scope(held, required)
+        result_allowed = True
+    except ForbiddenError:
+        result_allowed = False
+
+    assert result_allowed == (result_held_rank >= result_required_rank)  # PROP-FR04-monotonic
