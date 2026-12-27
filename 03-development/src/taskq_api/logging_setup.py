@@ -3,6 +3,7 @@
 Citations: SPEC.md#L209-L211; 02-architecture/SAD.md#L104
 """
 
+import json
 import logging
 from contextvars import ContextVar
 
@@ -27,17 +28,35 @@ class _RedactingFilter(logging.Filter):
         return True
 
 
-def configure() -> None:
-    """Install one redacting handler on the ``taskq_api`` logger. [FR-02]
+class _JsonFormatter(logging.Formatter):
+    """One JSON object per record; the message is already redacted."""
 
-    Calling it again adds nothing.
+    def format(self, record: logging.LogRecord) -> str:
+        return json.dumps(
+            {
+                "time": self.formatTime(record),
+                "level": record.levelname,
+                "logger": record.name,
+                "correlation_id": correlation_id_var.get(),
+                "message": record.getMessage(),
+            }
+        )
 
-    Citations: SPEC.md#L209-L211; 02-architecture/SAD.md#L104
+
+def configure(level: str = "INFO", log_format: str = "json") -> None:
+    """Keep one redacting handler on the ``taskq_api`` logger. [FR-02]
+
+    Calling it again adds nothing and applies the new level and format.
+
+    Citations: SPEC.md#L209-L211; SPEC.md#L299-L300; 02-architecture/SAD.md#L104
     """
     logger = logging.getLogger("taskq_api")
-    if logger.handlers:
-        return
-    handler = logging.StreamHandler()
-    handler.setFormatter(logging.Formatter(_FORMAT))
-    handler.addFilter(_RedactingFilter())
-    logger.addHandler(handler)
+    if not logger.handlers:
+        handler = logging.StreamHandler()
+        handler.addFilter(_RedactingFilter())
+        logger.addHandler(handler)
+    formatter = (
+        logging.Formatter(_FORMAT) if log_format == "text" else _JsonFormatter()
+    )
+    logger.handlers[0].setFormatter(formatter)
+    logger.setLevel(level)

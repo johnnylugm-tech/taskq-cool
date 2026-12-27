@@ -38,7 +38,7 @@ from sqlalchemy import create_engine, select, update
 from taskq_api.__main__ import main
 from taskq_api.app import create_app
 from taskq_api.config import load_settings
-from taskq_api.repository import key_repo  # noqa: F401  (SAB-declared module)
+from taskq_api.repository import key_repo, schema_state  # noqa: F401  (SAB-declared module)
 from taskq_api.repository.orm import Base
 from taskq_api.service import auth  # noqa: F401  (SAB-declared module)
 
@@ -106,7 +106,7 @@ def harness(tmp_path, monkeypatch):
     monkeypatch.setenv("TASKQ_DB_URL", db_url)
     monkeypatch.chdir(tmp_path)
     engine = create_engine(db_url)
-    Base.metadata.create_all(engine)
+    schema_state.upgrade_head()
     app = create_app(load_settings())
     with TestClient(app, raise_server_exceptions=False) as client:
         yield Harness(db_path, engine, client)

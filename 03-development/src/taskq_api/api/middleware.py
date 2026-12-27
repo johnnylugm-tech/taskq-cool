@@ -1,16 +1,34 @@
-"""Correlation id middleware. [FR-10]
+"""Correlation id and CORS middleware. [FR-10] [NFR-02]
 
 Citations: SPEC.md#L162-L168; 02-architecture/SAD.md#L106
 """
 
 import uuid
 
+from starlette.applications import Starlette
 from starlette.datastructures import MutableHeaders
+from starlette.middleware.cors import CORSMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from taskq_api import logging_setup
 
 CORRELATION_HEADER = "X-Correlation-Id"
+
+
+def add_cors(app: Starlette, origins: tuple[str, ...]) -> None:
+    """Allow cross-origin calls from ``origins`` only. [NFR-02]
+
+    With no origin nothing is installed, so no response grants access.
+
+    Citations: SPEC.md#L298; 02-architecture/SAD.md#L106
+    """
+    if origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=list(origins),
+            allow_methods=["*"],
+            allow_headers=["X-API-Key", "Content-Type"],
+        )
 
 
 class CorrelationIdMiddleware:

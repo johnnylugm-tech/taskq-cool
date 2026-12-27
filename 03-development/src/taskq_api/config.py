@@ -22,6 +22,16 @@ class Settings:
     db_pool_size: int
     max_concurrent: int
     drain_timeout: float
+    cors_origins: tuple[str, ...] = ()
+    log_level: str = "INFO"
+    log_format: str = "json"
+    host: str = "127.0.0.1"
+    port: int = 8000
+
+
+def _origins(raw: str) -> tuple[str, ...]:
+    """Split the comma-separated allow list; empty means no origin."""
+    return tuple(item.strip() for item in raw.split(",") if item.strip())
 
 
 def load_settings() -> Settings:
@@ -38,4 +48,9 @@ def load_settings() -> Settings:
         db_pool_size=int(os.environ.get("TASKQ_DB_POOL_SIZE", "5")),
         max_concurrent=int(os.environ.get("TASKQ_MAX_CONCURRENT", "8")),
         drain_timeout=float(os.environ.get("TASKQ_DRAIN_TIMEOUT", "30.0")),
+        cors_origins=_origins(os.environ.get("TASKQ_CORS_ORIGINS", "")),
+        log_level=os.environ.get("TASKQ_LOG_LEVEL", "INFO").upper(),
+        log_format=os.environ.get("TASKQ_LOG_FORMAT", "json").lower(),
+        host=os.environ.get("TASKQ_HOST", "127.0.0.1"),
+        port=int(os.environ.get("TASKQ_PORT", "8000")),
     )

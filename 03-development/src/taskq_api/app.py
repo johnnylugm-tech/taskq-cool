@@ -10,9 +10,9 @@ from fastapi import FastAPI
 
 from taskq_api import logging_setup
 from taskq_api.api import health, metrics, runs, tasks
-from taskq_api.api.middleware import CorrelationIdMiddleware
+from taskq_api.api.middleware import CorrelationIdMiddleware, add_cors
 from taskq_api.api.problems import register_handlers
-from taskq_api.config import Settings
+from taskq_api.config import Settings, load_settings
 from taskq_api.repository.session import make_session_factory
 from taskq_api.service.executor import Executor
 
@@ -32,7 +32,7 @@ def create_app(settings: Settings) -> FastAPI:
     Citations: SPEC.md#L147-L148; SPEC.md#L152-L168; 02-architecture/SAD.md#L100;
     02-architecture/SAD.md#L157
     """
-    logging_setup.configure()
+    logging_setup.configure(settings.log_level, settings.log_format)
     app = FastAPI(title="taskq-api", lifespan=_lifespan)
     app.state.settings = settings
     app.state.session_factory = make_session_factory(
@@ -49,5 +49,10 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(health.router)
     app.include_router(metrics.router)
     register_handlers(app)
+    add_cors(app, settings.cors_origins)
     app.add_middleware(CorrelationIdMiddleware)
     return app
+
+
+# The target of ``uvicorn taskq_api.app:app``; no connection is opened here.
+app = create_app(load_settings())

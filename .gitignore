@@ -21,3 +21,4 @@ htmlcov/
 .mutmut-cache/
 .code-review-graph/
 .claude/worktrees/
+.mutmut-cache

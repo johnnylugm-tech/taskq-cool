@@ -37,8 +37,7 @@ from taskq_api.api import deps  # noqa: F401  (SAB-bound module)
 from taskq_api.app import create_app
 from taskq_api.config import load_settings
 from taskq_api.models.domain import Scope
-from taskq_api.repository import rate_repo  # noqa: F401  (SAB-bound module)
-from taskq_api.repository.orm import Base
+from taskq_api.repository import rate_repo, schema_state  # noqa: F401  (SAB-bound module)
 from taskq_api.repository.session import session_scope
 from taskq_api.service import auth, ratelimit
 from taskq_api.service import tasks as task_service
@@ -58,7 +57,7 @@ class Env:
         monkeypatch.setenv("TASKQ_DB_URL", self.db_url)
         monkeypatch.chdir(tmp_path)
         engine = create_engine(self.db_url)
-        Base.metadata.create_all(engine)
+        schema_state.upgrade_head()
         engine.dispose()
 
     def app(self, burst, rate_per_sec):

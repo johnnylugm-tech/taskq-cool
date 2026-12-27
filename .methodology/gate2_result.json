@@ -1,0 +1,347 @@
+{
+  "quality_complete": true,
+  "breakdown": {
+    "linting": {
+      "score": 100.0,
+      "threshold": 90,
+      "tool_output": ".methodology/gate_evidence/gate2/linting.txt",
+      "tool_evidence": "All checks passed!",
+      "score_source": "framework",
+      "effective_threshold": 90.0,
+      "passed": true
+    },
+    "type_safety": {
+      "score": 100.0,
+      "threshold": 85,
+      "tool_output": ".methodology/gate_evidence/gate2/type_safety.txt",
+      "tool_evidence": "\"time\": \"1798339780776\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.309\n    }\n}\n\n",
+      "score_source": "framework",
+      "effective_threshold": 85.0,
+      "passed": true
+    },
+    "test_coverage": {
+      "score": 100.0,
+      "threshold": 80,
+      "tool_output": ".methodology/gate_evidence/gate2/test_coverage.txt",
+      "tool_evidence": "Name                                                         Stmts   Miss  Cover   Missing\nTOTAL                                                          952      0   100%\n206 passed, 2 warnings in 15.91s",
+      "score_source": "framework",
+      "effective_threshold": 100.0,
+      "passed": true
+    },
+    "security": {
+      "score": 100.0,
+      "threshold": 80,
+      "tool_output": ".methodology/gate_evidence/gate2/security.txt",
+      "tool_evidence": "\"_totals\": {\n      \"CONFIDENCE.HIGH\": 0,\n      \"CONFIDENCE.LOW\": 0,\n      \"CONFIDENCE.MEDIUM\": 0,\n      \"CONFIDENCE.UNDEFINED\": 0,\n      \"SEVERITY.HIGH\": 0,\n      \"SEVERITY.LOW\": 0,\n      \"SEVERITY.MEDIUM\": 0,\n      \"SEVERITY.UNDEFINED\": 0,\n      \"loc\": 1854,\n      \"nosec\": 0,\n      \"skipped_tests\": 0\n    }\n  },\n  \"results\": []\n}",
+      "score_source": "framework",
+      "effective_threshold": 80.0,
+      "passed": true
+    },
+    "secrets_scanning": {
+      "score": 100.0,
+      "threshold": 100,
+      "tool_output": ".methodology/gate_evidence/gate2/secrets_scanning.txt",
+      "tool_evidence": "\u001b[90m10:50AM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1m68 commits scanned.\u001b[0m\n\u001b[90m10:50AM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mscanned ~1072647 bytes (1.07 MB) in 151ms\u001b[0m\n\u001b[90m10:50AM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mno leaks found\u001b[0m\ngitleaks exit=0",
+      "score_source": "framework",
+      "effective_threshold": 100.0,
+      "passed": true
+    },
+    "license_compliance": {
+      "score": 100.0,
+      "threshold": 100,
+      "tool_output": ".methodology/gate_evidence/gate2/license_compliance.txt",
+      "tool_evidence": "{\n  \"headers\": [\n    {\n      \"tool_name\": \"scancode-toolkit\",\n      \"tool_version\": \"33.0.0\",\n      \"options\": {\n        \"input\": [\n          \"03-development/src\"\n        ],\n        \"--json-pp\": \"-\",\n        \"--license\": true,\n        \"--processes\": \"2\"\n      },\n      \"notice\": \"Generated with ScanCode and provided on an \\\"AS IS\\\" BASIS, WITHOUT WARRANTIES\\nOR CONDITIONS OF ANY KIND, either express or implied. No content created from\\nScanCode should be considered or used as legal advice. Consult an Attorney\\nfor any legal advice.\\nScanCode is a free software code scanning tool from nexB Inc. ",
+      "score_source": "artifact_verified",
+      "effective_threshold": 100.0,
+      "passed": true
+    },
+    "mutation_testing": {
+      "score": 85.8,
+      "threshold": 70,
+      "tool_output": ".methodology/gate_evidence/gate2/mutation_testing.txt",
+      "tool_evidence": "framework: compute_mutation_score → killed=175 survived=29 score=85.8 [scope: 03-development/src/taskq_api/repository, 03-development/src/taskq_api/service, 17 files, excluded: ['__init__.py', 'orm.py']]",
+      "framework_override": true,
+      "score_source": "artifact_verified",
+      "effective_threshold": 70.0,
+      "passed": true
+    },
+    "integration_coverage": {
+      "score": 90.0,
+      "threshold": 60,
+      "tool_output": ".methodology/gate_evidence/gate2/integration_coverage.txt",
+      "tool_evidence": "Name                                                         Stmts   Miss  Cover   Missing\nTOTAL                                                          952     97    90%\n29 passed, 1 warning in 3.64s",
+      "score_source": "framework",
+      "effective_threshold": 80.0,
+      "passed": true
+    },
+    "test_assertion_quality": {
+      "score": 100.0,
+      "threshold": 60,
+      "tool_output": ".methodology/gate_evidence/gate2/test_assertion_quality.txt",
+      "tool_evidence": "{\"total\": 205, \"asserted\": 205, \"zero_assert\": [], \"neutralised\": []}",
+      "score_source": "framework",
+      "effective_threshold": 70.0,
+      "passed": true
+    },
+    "execute_verification_target": {
+      "score": 100.0,
+      "threshold": 100,
+      "tool_output": ".methodology/gate_evidence/gate2/execute_verification_target.txt",
+      "tool_evidence": "framework: verify_target_findings → `make verify-system` reaches the delivered package on 1 step(s): .venv/bin/python -m uvicorn taskq_api.app:app --host 127.0.0.1 --port $port & server=$!; \\. no step swallows the product's verdict. Which steps a requirement asked the recipe to chain is not decided here and is not claimed.",
+      "score_source": "framework",
+      "effective_threshold": 100.0,
+      "passed": true
+    },
+    "traceability": {
+      "score": 100.0,
+      "threshold": 100.0,
+      "tool_evidence": "framework: compute_trace_dimension(gate=2) → 4a=100.0% 4b=100.0% 4c=None merged=100.0%",
+      "framework_override": true,
+      "effective_threshold": 100.0,
+      "passed": true
+    },
+    "architecture": {
+      "score": 90.0,
+      "threshold": 80,
+      "tool_output": ".methodology/gate_evidence/gate2/architecture.txt",
+      "tool_evidence": "[DEGRADED] crg:graph-scope: incremental graph covered 53 of 62 delivered source file(s) — rebuilding in full (9 file(s) missing from the graph)\n[DEGRADED] crg:graph-scope: after a full build the graph covers 53 file(s) and the project delivers 62 — the architecture score is measured over the graph's set (9 delivered file(s) still unparsed)\n[crg-arch-check] floor 80 from gate config (phase 3)\n[crg-arch-check] architecture_score=88.9 (threshold 80)\n[crg-arch-check] OK",
+      "effective_threshold": 80.0,
+      "passed": true,
+      "calibration": {
+        "cohesion_healthy": 0.3,
+        "community_oversized": 50,
+        "graph_files": 62,
+        "source_files": 62
+      }
+    }
+  },
+  "overall_score": null,
+  "rounds_used": 1,
+  "failing_dimensions": [],
+  "enforcer_sha": "9cd3cbbc42d3d240dc14a2470d5e6a076a945c24",
+  "enforcer_surface": {
+    "core/quality_gate": "813c990dd26191c323ede20b958982bd0a34781f",
+    "harness/harness_bridge.py": "3c55a91f0951cd634b054465a039183752dbafe2",
+    "harness/gate_configs": "d91e4c3c9409081ea44b75ae3060f3293fa59cab"
+  },
+  "evidence_digest": {
+    "secrets_scanning::.gitleaks.toml": {
+      "source": ".gitleaks.toml (score-altering exclusions)",
+      "kind": "file",
+      "sha256": "4ee792a8dd8ca8022e0d9f658a30140cb275f083395cff0c5e0d745432f04614",
+      "bytes": 2157,
+      "head": "# Delivered by `init-project` — templates/.gitleaks.toml is the single\n# source; a project's copy is written once and not re-synced (same shape as\n# harness_quality_gate.yml, see core/ci_template.py). SKIP, never overwrite:\n# unlike the CI workflow this file is one projects already hand-author\n# (three corpus projects shipped their own before this template existed),\n# so init-project never touches an existing copy, with or without\n# --overwrite.\n#\n# Round 92. secrets_scanning (tier-1, threshold 100) treats a clean gitleaks\n# run as proof of no secrets. The framework itself writes free-text agent\n# excerpts (test names, coverage summaries) into `.methodology/*.json` and\n# commits them (Round 90: the record has to reach git). generic-api-key's\n# entropy rule fires on names like `test_invalid_api_key_returns_401` —\n# measured on a real project's committed Gate 1 evidence, which blocked P5.\n# Scoped to that ONE rule so a real credential under .methodology/ is still\n# caught by private-key / aws-access-token / github-pat / etc. — verified:\n# a private key planted under .methodology/ is still flagged under this\n# config; a real secret outside .methodology/ is unaffected.\n#\n# The path is `(^|/)\\.methodology...`, not `^\\.methodology...`: two of the"
+    },
+    "mutation_testing::setup.cfg": {
+      "source": "setup.cfg (score-altering exclusions)",
+      "kind": "file",
+      "sha256": "f1be8ba06f25320500dd1e57e5cdd7d70cb36dd407aad7631b997185f57c230b",
+      "bytes": 515,
+      "head": "# [mutmut] paths_to_mutate — auto-generated from SAB scope_layers\n# by core.quality_gate.mutmut_scope during advance-phase P2→P3 handoff.\n# Human edits will be overwritten on the next P2→P3 advance.\n[mutmut]\npaths_to_mutate = 03-development/src/taskq_api/repository, 03-development/src/taskq_api/service\n\n\n[tool:pytest]\npythonpath = 03-development/src\n# Stop at the first failure. The mutation run needs it: a broken executor\n# otherwise makes dozens of tests each wait out their own time limit.\naddopts = -x"
+    },
+    "test_coverage::setup.cfg": {
+      "source": "setup.cfg (score-altering exclusions)",
+      "kind": "file",
+      "sha256": "f1be8ba06f25320500dd1e57e5cdd7d70cb36dd407aad7631b997185f57c230b",
+      "bytes": 515,
+      "head": "# [mutmut] paths_to_mutate — auto-generated from SAB scope_layers\n# by core.quality_gate.mutmut_scope during advance-phase P2→P3 handoff.\n# Human edits will be overwritten on the next P2→P3 advance.\n[mutmut]\npaths_to_mutate = 03-development/src/taskq_api/repository, 03-development/src/taskq_api/service\n\n\n[tool:pytest]\npythonpath = 03-development/src\n# Stop at the first failure. The mutation run needs it: a broken executor\n# otherwise makes dozens of tests each wait out their own time limit.\naddopts = -x"
+    },
+    "linting": {
+      "source": ".methodology/gate_evidence/gate2/linting.txt",
+      "kind": "file",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19,
+      "head": "All checks passed!"
+    },
+    "type_safety": {
+      "source": ".methodology/gate_evidence/gate2/type_safety.txt",
+      "kind": "file",
+      "sha256": "5bc5ad426d47b5cb8a4919a7de3be9a2c135e04a67bfe99ee630258a18ad41b8",
+      "bytes": 252,
+      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798339780776\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.309\n    }\n}\n"
+    },
+    "test_coverage": {
+      "source": ".methodology/gate_evidence/gate2/test_coverage.txt",
+      "kind": "file",
+      "sha256": "cbbfb231f522e8f8d99f37ca9c8725887bf56246a492d25f1c806fdeeaf42739",
+      "bytes": 5054,
+      "head": "........................................................................ [ 34%]\n........................................................................ [ 69%]\n..............................................................           [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.11/site-packages/fastapi/testclient.py:1\n  /Users/johnny/projects/taskq-cool/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n03-development/tests/integration/test_nfr_flows.py::test_app_entrypoint_wires_middleware_auth_executor_and_database\n  <frozen runpy>:128: RuntimeWarning: 'taskq_api.app' found in sys.modules after import of package 'taskq_api', but prior to execution of 'taskq_api.app'; this may result in unpredictable behaviour\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n================================ tests coverage ================================\n______________ coverage: platform darwin, python 3.11.15-final-0 _______________\n\nName                                                         Stmts   Miss  Cover   Missing\n------------------------------------------------------------------------------------------\n03-development/src/migrations/__init__.py                        0      0   100%\n03-development/src/migrations/env.py                            22      0   100%\n03-development/src/migrations/versions/__init__.py               0      0   100%"
+    },
+    "security": {
+      "source": ".methodology/gate_evidence/gate2/security.txt",
+      "kind": "file",
+      "sha256": "edffc90e8f4638720f597332b535f3b10ed37a1a51cff06db9e1287c72ff92f7",
+      "bytes": 15138,
+      "head": "{\n  \"errors\": [],\n  \"generated_at\": \"2026-12-27T02:50:01Z\",\n  \"metrics\": {\n    \"03-development/src/migrations/__init__.py\": {\n      \"CONFIDENCE.HIGH\": 0,\n      \"CONFIDENCE.LOW\": 0,\n      \"CONFIDENCE.MEDIUM\": 0,\n      \"CONFIDENCE.UNDEFINED\": 0,\n      \"SEVERITY.HIGH\": 0,\n      \"SEVERITY.LOW\": 0,\n      \"SEVERITY.MEDIUM\": 0,\n      \"SEVERITY.UNDEFINED\": 0,\n      \"loc\": 3,\n      \"nosec\": 0,\n      \"skipped_tests\": 0\n    },\n    \"03-development/src/migrations/env.py\": {\n      \"CONFIDENCE.HIGH\": 0,\n      \"CONFIDENCE.LOW\": 0,"
+    },
+    "secrets_scanning": {
+      "source": ".methodology/gate_evidence/gate2/secrets_scanning.txt",
+      "kind": "file",
+      "sha256": "fb252f6adf3d9c30dc56544007b4c89f35516bb2c2cbd8eb4e2eb9d6696ba5c9",
+      "bytes": 272,
+      "head": "\n    ○\n    │╲\n    │ ○\n    ○ ░\n    ░    gitleaks\n\n\u001b[90m10:50AM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1m68 commits scanned.\u001b[0m\n\u001b[90m10:50AM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mscanned ~1072647 bytes (1.07 MB) in 151ms\u001b[0m\n\u001b[90m10:50AM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mno leaks found\u001b[0m\ngitleaks exit=0"
+    },
+    "license_compliance": {
+      "source": ".methodology/gate_evidence/gate2/license_compliance.txt",
+      "kind": "file",
+      "sha256": "134c6a2940fe13680e0fe41e4b32b9a9d3c5d9d5c9f3d003f7ef429934cd5e15",
+      "bytes": 31875,
+      "head": "{\n  \"headers\": [\n    {\n      \"tool_name\": \"scancode-toolkit\",\n      \"tool_version\": \"33.0.0\",\n      \"options\": {\n        \"input\": [\n          \"03-development/src\"\n        ],\n        \"--json-pp\": \"-\",\n        \"--license\": true,\n        \"--processes\": \"2\"\n      },\n      \"notice\": \"Generated with ScanCode and provided on an \\\"AS IS\\\" BASIS, WITHOUT WARRANTIES\\nOR CONDITIONS OF ANY KIND, either express or implied. No content created from\\nScanCode should be considered or used as legal advice. Consult an Attorney\\nfor any legal advice.\\nScanCode is a free software code scanning tool from nexB Inc. and others.\\nVisit https://github.com/nexB/scancode-toolkit/ for support and download.\",\n      \"start_timestamp\": \"2026-12-27T025002.611119\",\n      \"end_timestamp\": \"2026-12-27T025008.150251\",\n      \"output_format_version\": \"4.1.0\",\n      \"duration\": 5.539138078689575,\n      \"message\": null,\n      \"errors\": [],"
+    },
+    "mutation_testing": {
+      "source": ".methodology/gate_evidence/gate2/mutation_testing.txt",
+      "kind": "file",
+      "sha256": "4558179ef02e0c3c39cf019da8bbdebdad418de71a98f4b38cfd5802f3f64913",
+      "bytes": 233,
+      "head": "{\"success\": true, \"score\": 85.8, \"message\": \"killed=175 survived=29 score=85.8 [scope: 03-development/src/taskq_api/repository, 03-development/src/taskq_api/service]\", \"cache_path\": \"/Users/johnny/projects/taskq-cool/.mutmut-cache\"}"
+    },
+    "integration_coverage": {
+      "source": ".methodology/gate_evidence/gate2/integration_coverage.txt",
+      "kind": "file",
+      "sha256": "8810de1fdc6b09d82de2a99aaaf1abc0a7606b4f79a24587660153be9f3b7afd",
+      "bytes": 4673,
+      "head": ".............................                                            [100%]\n=============================== warnings summary ===============================\n03-development/tests/integration/test_nfr_flows.py::test_app_entrypoint_wires_middleware_auth_executor_and_database\n  <frozen runpy>:128: RuntimeWarning: 'taskq_api.app' found in sys.modules after import of package 'taskq_api', but prior to execution of 'taskq_api.app'; this may result in unpredictable behaviour\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n================================ tests coverage ================================\n______________ coverage: platform darwin, python 3.11.15-final-0 _______________\n\nName                                                         Stmts   Miss  Cover   Missing\n------------------------------------------------------------------------------------------\n03-development/src/migrations/__init__.py                        0      0   100%\n03-development/src/migrations/env.py                            22      1    95%   54\n03-development/src/migrations/versions/__init__.py               0      0   100%\n03-development/src/migrations/versions/v1_initial.py            17      3    82%   57-59\n03-development/src/migrations/versions/v2_tags.py               14      3    79%   38-40\n03-development/src/migrations/versions/v3_split_results.py      17      0   100%\n03-development/src/taskq_api/__init__.py                         0      0   100%\n03-development/src/taskq_api/__main__.py                        46     46     0%   6-88\n03-development/src/taskq_api/api/__init__.py                     0      0   100%"
+    },
+    "test_assertion_quality": {
+      "source": ".methodology/gate_evidence/gate2/test_assertion_quality.txt",
+      "kind": "file",
+      "sha256": "9eb8ba7dba1c3eaaa5980a12bffa18e5f990019c1fe6e95b3de4a5e9fcca7449",
+      "bytes": 69,
+      "head": "{\"total\": 205, \"asserted\": 205, \"zero_assert\": [], \"neutralised\": []}"
+    },
+    "execute_verification_target": {
+      "source": ".methodology/gate_evidence/gate2/execute_verification_target.txt",
+      "kind": "file",
+      "sha256": "36a8f0f9487a61cfc2654484bddd337d65ffed9a0a6e68cc3a4a94d959a982c6",
+      "bytes": 2135,
+      "head": "........................................................................ [ 34%]\n........................................................................ [ 69%]\n..............................................................           [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.11/site-packages/fastapi/testclient.py:1\n  /Users/johnny/projects/taskq-cool/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n03-development/tests/integration/test_nfr_flows.py::test_app_entrypoint_wires_middleware_auth_executor_and_database\n  <frozen runpy>:128: RuntimeWarning: 'taskq_api.app' found in sys.modules after import of package 'taskq_api', but prior to execution of 'taskq_api.app'; this may result in unpredictable behaviour\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n206 passed, 2 warnings in 13.94s\nINFO:     Started server process [63136]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.\nINFO:     Uvicorn running on http://127.0.0.1:52949 (Press CTRL+C to quit)\nINFO:     127.0.0.1:52953 - \"GET /healthz HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:52954 - \"GET /readyz HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:52955 - \"POST /v1/tasks HTTP/1.1\" 201 Created"
+    },
+    "architecture": {
+      "source": ".methodology/gate_evidence/gate2/architecture.txt",
+      "kind": "file",
+      "sha256": "5721318bf968cc234dbcdbdcb9d29f1078cb2fdb320f4b09577114a66d26ddb4",
+      "bytes": 475,
+      "head": "[DEGRADED] crg:graph-scope: incremental graph covered 53 of 62 delivered source file(s) — rebuilding in full (9 file(s) missing from the graph)\n[DEGRADED] crg:graph-scope: after a full build the graph covers 53 file(s) and the project delivers 62 — the architecture score is measured over the graph's set (9 delivered file(s) still unparsed)\n[crg-arch-check] floor 80 from gate config (phase 3)\n[crg-arch-check] architecture_score=88.9 (threshold 80)\n[crg-arch-check] OK"
+    }
+  },
+  "crg_review_context": {
+    "status": "ok",
+    "summary": "Review context for 31 changed file(s):\n  - Risk: high\n  - 325 impacted nodes in 43 files",
+    "risk": "high",
+    "changed_file_count": 31,
+    "impacted_file_count": 43,
+    "key_entities": [
+      "/Users/johnny/projects/taskq-cool/03-development/src/migrations/versions/v3_split_results.py",
+      "downgrade",
+      "upgrade",
+      "/Users/johnny/projects/taskq-cool/03-development/src/taskq_api/api/middleware.py",
+      "CorrelationIdMiddleware"
+    ],
+    "test_gaps": 47,
+    "next_tool_suggestions": [
+      "detect_changes",
+      "get_affected_flows",
+      "get_impact_radius"
+    ],
+    "context_savings": {
+      "estimated": true,
+      "saved_tokens": 43673,
+      "saved_percent": 100
+    }
+  },
+  "crg_impact_radius": {
+    "status": "ok",
+    "summary": "Blast radius for 31 changed file(s):\n  - 202 nodes directly changed\n  - 325 nodes impacted (within 2 hops)\n  - 43 additional files affected",
+    "risk": "high",
+    "impacted_file_count": 43,
+    "key_entities": [
+      "/Users/johnny/projects/taskq-cool/03-development/src/migrations/env.py",
+      "_begin",
+      "_disable_driver_transactions",
+      "_run",
+      "_run_online"
+    ],
+    "truncated": false,
+    "context_savings": {
+      "estimated": true,
+      "saved_tokens": 43709,
+      "saved_percent": 100
+    }
+  },
+  "crg_affected_flows": {
+    "total": 7,
+    "flows": [
+      {
+        "name": "_create_key",
+        "criticality": 0.7161
+      },
+      {
+        "name": "create_app",
+        "criticality": 0.71
+      },
+      {
+        "name": "_healthcheck",
+        "criticality": 0.6133
+      },
+      {
+        "name": "filter",
+        "criticality": 0.435
+      },
+      {
+        "name": "configure",
+        "criticality": 0.36
+      },
+      {
+        "name": "main",
+        "criticality": 0.36
+      },
+      {
+        "name": "env",
+        "criticality": 0.2
+      }
+    ]
+  },
+  "composite_score": 97.78,
+  "verdict": "PASS",
+  "passed": true,
+  "phase": 3,
+  "spec_undelivered": [],
+  "spec_declared": 197,
+  "denominator_provenance": {
+    "test_spec_sha256": "a06798c58cdc8464074664dbdb72042b29680c9884d128add52172cb72aee02c",
+    "rows_declared": 197,
+    "rows_unread": 0,
+    "delivery_basis": "ran-and-passed"
+  },
+  "measurement_scope": {
+    "weight_covered": 1.0,
+    "weight_total": 1.0,
+    "weight_artifact_verified": 0.18,
+    "dimensions_scored": [
+      "architecture",
+      "execute_verification_target",
+      "integration_coverage",
+      "license_compliance",
+      "linting",
+      "mutation_testing",
+      "secrets_scanning",
+      "security",
+      "test_assertion_quality",
+      "test_coverage",
+      "traceability",
+      "type_safety"
+    ],
+    "dimensions_unscored": [],
+    "dimensions_artifact_verified": [
+      "license_compliance",
+      "mutation_testing"
+    ],
+    "dimensions_declared_absent": [
+      "architecture_constraints",
+      "documentation",
+      "error_handling",
+      "performance",
+      "readability"
+    ]
+  }
+}

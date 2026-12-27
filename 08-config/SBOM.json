@@ -1,0 +1,112 @@
+{
+  "dependencies": [
+    {
+      "name": "alembic",
+      "version": "1.20.1",
+      "license": "MIT",
+      "dependency": "direct"
+    },
+    {
+      "name": "annotated-doc",
+      "version": "0.0.7",
+      "license": "MIT",
+      "dependency": "transitive"
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "license": "MIT",
+      "dependency": "transitive"
+    },
+    {
+      "name": "anyio",
+      "version": "4.16.0",
+      "license": "MIT",
+      "dependency": "transitive"
+    },
+    {
+      "name": "click",
+      "version": "8.5.1",
+      "license": "BSD-3-Clause",
+      "dependency": "transitive"
+    },
+    {
+      "name": "fastapi",
+      "version": "0.168.4",
+      "license": "MIT",
+      "dependency": "direct"
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "license": "MIT",
+      "dependency": "transitive"
+    },
+    {
+      "name": "idna",
+      "version": "3.22",
+      "license": "BSD-3-Clause",
+      "dependency": "transitive"
+    },
+    {
+      "name": "mako",
+      "version": "1.4.3",
+      "license": "MIT",
+      "dependency": "transitive"
+    },
+    {
+      "name": "markupsafe",
+      "version": "3.0.4",
+      "license": "BSD-3-Clause",
+      "dependency": "transitive"
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.46.2",
+      "license": "Apache-2.0",
+      "dependency": "transitive"
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "license": "MIT",
+      "dependency": "direct"
+    },
+    {
+      "name": "pydantic-core",
+      "version": "2.50.5",
+      "license": "MIT",
+      "dependency": "transitive"
+    },
+    {
+      "name": "sqlalchemy",
+      "version": "2.1.10",
+      "license": "MIT",
+      "dependency": "direct"
+    },
+    {
+      "name": "starlette",
+      "version": "1.11.2",
+      "license": "BSD-3-Clause",
+      "dependency": "transitive"
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "license": "PSF-2.0",
+      "dependency": "transitive"
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "license": "MIT",
+      "dependency": "transitive"
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.58.0",
+      "license": "BSD-3-Clause",
+      "dependency": "direct"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+[DEGRADED] crg:graph-scope: incremental graph covered 53 of 62 delivered source file(s) — rebuilding in full (9 file(s) missing from the graph)
+[DEGRADED] crg:graph-scope: after a full build the graph covers 53 file(s) and the project delivers 62 — the architecture score is measured over the graph's set (9 delivered file(s) still unparsed)
+[crg-arch-check] floor 80 from gate config (phase 3)
+[crg-arch-check] architecture_score=88.9 (threshold 80)
+[crg-arch-check] OK

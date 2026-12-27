@@ -1,0 +1,6 @@
+{
+  "features": {
+    "mutation_testing": true,
+    "mutation_testing_scope_reason": "Scope is limited to the service/ and repository/ layers to keep the run inside the execution time budget (NFR-08)."
+  }
+}
