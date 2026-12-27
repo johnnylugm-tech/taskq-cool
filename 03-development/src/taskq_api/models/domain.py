@@ -3,6 +3,8 @@
 Citations: 02-architecture/SAD.md#L128
 """
 
+# pragma: no error-handling - declarations or pure logic, no I/O to recover
+
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum

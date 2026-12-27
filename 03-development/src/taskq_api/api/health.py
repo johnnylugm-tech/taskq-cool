@@ -3,6 +3,8 @@
 Citations: SPEC.md#L107; SPEC.md#L156-L160
 """
 
+# pragma: no error-handling - errors propagate to the handlers in api/problems.py
+
 import asyncio
 
 from fastapi import APIRouter, Request

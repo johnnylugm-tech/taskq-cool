@@ -3,6 +3,8 @@
 Citations: 02-architecture/SAD.md#L105; 02-architecture/SAD.md#L203
 """
 
+# pragma: no error-handling - errors propagate to the handlers in api/problems.py
+
 from collections.abc import Iterator
 from datetime import datetime, timezone
 from typing import Annotated

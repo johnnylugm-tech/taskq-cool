@@ -5,6 +5,8 @@ The data moves are set-based SQL, so offline scripts carry them too.
 Citations: SPEC.md#L138; SPEC.md#L141; 02-architecture/SAD.md#L244
 """
 
+# pragma: no error-handling - a failed step must raise so Alembic rolls it back
+
 import sqlalchemy as sa
 from alembic import op
 

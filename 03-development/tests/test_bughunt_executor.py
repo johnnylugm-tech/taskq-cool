@@ -154,3 +154,31 @@ def test_bughunt_executor_drain_does_not_clobber_finishing_run(ex_env, monkeypat
 
     assert ex_env.status(task_id) == TaskStatus.DONE.value
     assert ex_env.result_rows(task_id) == 1
+
+
+def test_bughunt_exhausted_result_retries_record_the_run_as_failed(ex_env):
+    """A lock outlasting every retry ends the run ``failed`` without a result."""
+    task_id, run_id = ex_env.seed_reserved("echo hi")
+    finish = ex_env.executor._finish
+    attempts = []
+
+    def locked_for_results(task_id, run_id, status, run=None):
+        if run is not None:
+            attempts.append(status)
+            raise NotReadyError
+        finish(task_id, run_id, status)
+
+    ex_env.executor._finish = locked_for_results
+
+    async def drive():
+        await ex_env.executor.start()
+        ex_env.executor.submit(task_id, run_id)
+        await _eventually(
+            lambda: ex_env.status(task_id) == TaskStatus.FAILED, "failed status"
+        )
+        await ex_env.executor.drain()
+
+    asyncio.run(drive())
+
+    assert attempts == [TaskStatus.DONE] * 5
+    assert ex_env.result_rows(task_id) == 0

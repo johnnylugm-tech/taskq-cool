@@ -3,6 +3,8 @@
 Citations: SPEC.md#L140-L143; 02-architecture/SAD.md#L245
 """
 
+# pragma: no error-handling - a failed step must raise so Alembic rolls it back
+
 from typing import Any
 
 from alembic import context

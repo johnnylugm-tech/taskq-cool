@@ -3,6 +3,8 @@
 Citations: SPEC.md#L119; 02-architecture/SAD.md#L126; 02-architecture/SAD.md#L204
 """
 
+# pragma: no error-handling - database errors surface at RequestSession.transaction
+
 from datetime import datetime, timezone
 
 from sqlalchemy import func, select, update

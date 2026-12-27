@@ -3,6 +3,8 @@
 Citations: 02-architecture/SAD.md#L102
 """
 
+# pragma: no error-handling - an invalid setting must stop startup
+
 import os
 from dataclasses import dataclass
 

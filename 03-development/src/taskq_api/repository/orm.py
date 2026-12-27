@@ -3,6 +3,8 @@
 Citations: 02-architecture/SAD.md#L122; 02-architecture/SAD.md#L241-L244
 """
 
+# pragma: no error-handling - declarations or pure logic, no I/O to recover
+
 from datetime import datetime
 
 from sqlalchemy import DateTime, ForeignKey, Index

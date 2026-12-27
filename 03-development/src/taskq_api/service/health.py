@@ -3,6 +3,8 @@
 Citations: SPEC.md#L157-L160; 02-architecture/SAD.md#L119
 """
 
+# pragma: no error-handling - schema_state raises the typed not-ready error
+
 from taskq_api.errors import MigrationPendingError
 from taskq_api.repository import schema_state
 from taskq_api.repository.session import SessionFactory

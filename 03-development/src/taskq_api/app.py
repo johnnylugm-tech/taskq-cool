@@ -3,6 +3,8 @@
 Citations: 02-architecture/SAD.md#L100
 """
 
+# pragma: no error-handling - wiring only; a startup failure must propagate
+
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 

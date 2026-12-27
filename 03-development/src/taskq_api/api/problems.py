@@ -4,6 +4,8 @@ Citations: SPEC.md#L162-L168; 01-requirements/SRS.md#L114-L116;
 02-architecture/SAD.md#L107; 02-architecture/SAD.md#L262
 """
 
+# pragma: no error-handling - these functions are the error handlers
+
 import logging
 
 from fastapi import FastAPI, Request

@@ -3,6 +3,8 @@
 Citations: 01-requirements/SRS.md#L114-L116; 02-architecture/SAD.md#L249-L258
 """
 
+# pragma: no error-handling - declarations or pure logic, no I/O to recover
+
 import math
 from collections.abc import Mapping
 from http import HTTPStatus

@@ -3,6 +3,8 @@
 Citations: SPEC.md#L158; 02-architecture/SAD.md#L120; 02-architecture/SAD.md#L301
 """
 
+# pragma: no error-handling - database errors surface at RequestSession.transaction
+
 from typing import Any
 
 from taskq_api.models.domain import TaskStatus

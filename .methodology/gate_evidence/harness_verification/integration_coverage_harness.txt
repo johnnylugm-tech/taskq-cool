@@ -14,20 +14,20 @@ ______________ coverage: platform darwin, python 3.11.15-final-0 _______________
 Name                                                         Stmts   Miss  Cover   Missing
 ------------------------------------------------------------------------------------------
 03-development/src/migrations/__init__.py                        0      0   100%
-03-development/src/migrations/env.py                            22      1    95%   54
+03-development/src/migrations/env.py                            22      1    95%   56
 03-development/src/migrations/versions/__init__.py               0      0   100%
-03-development/src/migrations/versions/v1_initial.py            17      3    82%   57-59
-03-development/src/migrations/versions/v2_tags.py               14      3    79%   38-40
+03-development/src/migrations/versions/v1_initial.py            17      3    82%   59-61
+03-development/src/migrations/versions/v2_tags.py               14      3    79%   40-42
 03-development/src/migrations/versions/v3_split_results.py      17      0   100%
 03-development/src/taskq_api/__init__.py                         0      0   100%
-03-development/src/taskq_api/__main__.py                        46     46     0%   6-88
+03-development/src/taskq_api/__main__.py                        45     45     0%   6-87
 03-development/src/taskq_api/api/__init__.py                     0      0   100%
-03-development/src/taskq_api/api/deps.py                        29      1    97%   60
-03-development/src/taskq_api/api/health.py                      11      1    91%   31
+03-development/src/taskq_api/api/deps.py                        33      1    97%   76
+03-development/src/taskq_api/api/health.py                      11      1    91%   33
 03-development/src/taskq_api/api/metrics.py                     12      0   100%
-03-development/src/taskq_api/api/middleware.py                  28      2    93%   53-54
+03-development/src/taskq_api/api/middleware.py                  28      2    93%   55-56
 03-development/src/taskq_api/api/problems.py                    28      0   100%
-03-development/src/taskq_api/api/runs.py                        16      0   100%
+03-development/src/taskq_api/api/runs.py                        15      0   100%
 03-development/src/taskq_api/api/schemas.py                     40      0   100%
 03-development/src/taskq_api/api/tasks.py                       25      0   100%
 03-development/src/taskq_api/app.py                             31      0   100%
@@ -37,24 +37,35 @@ Name                                                         Stmts   Miss  Cover
 03-development/src/taskq_api/models/__init__.py                  0      0   100%
 03-development/src/taskq_api/models/domain.py                   48      0   100%
 03-development/src/taskq_api/models/redaction.py                 5      0   100%
-03-development/src/taskq_api/models/validation.py               13      2    85%   18, 29
+03-development/src/taskq_api/models/validation.py               13      2    85%   20, 31
 03-development/src/taskq_api/repository/__init__.py              0      0   100%
 03-development/src/taskq_api/repository/key_repo.py             16      0   100%
 03-development/src/taskq_api/repository/orm.py                  43      0   100%
 03-development/src/taskq_api/repository/rate_repo.py            20      0   100%
 03-development/src/taskq_api/repository/result_repo.py          18      0   100%
 03-development/src/taskq_api/repository/schema_state.py         23      1    96%   47
-03-development/src/taskq_api/repository/session.py              28      0   100%
+03-development/src/taskq_api/repository/session.py              39      0   100%
 03-development/src/taskq_api/repository/task_repo.py            54      3    94%   82, 84, 97
 03-development/src/taskq_api/service/__init__.py                 0      0   100%
-03-development/src/taskq_api/service/auth.py                    27      1    96%   55
-03-development/src/taskq_api/service/executor.py                77     13    83%   81, 84-85, 89, 97, 118-120, 124-127, 132
-03-development/src/taskq_api/service/health.py                   6      1    83%   19
-03-development/src/taskq_api/service/metrics.py                 13      2    85%   19-20
+03-development/src/taskq_api/service/auth.py                    28      1    96%   58
+03-development/src/taskq_api/service/executor.py                89     17    81%   86, 89-90, 94, 102, 124-126, 130-133, 138, 160-163
+03-development/src/taskq_api/service/health.py                   6      1    83%   21
+03-development/src/taskq_api/service/metrics.py                 13      2    85%   21-22
 03-development/src/taskq_api/service/ratelimit.py               11      0   100%
-03-development/src/taskq_api/service/runner.py                  45      3    93%   33-35
-03-development/src/taskq_api/service/runs.py                    28      7    75%   19-20, 24-25, 40-42
+03-development/src/taskq_api/service/runner.py                  50      6    88%   37-39, 98-100
+03-development/src/taskq_api/service/runs.py                    31      7    77%   25-26, 30-31, 46-48
 03-development/src/taskq_api/service/tasks.py                   35      7    80%   22-27, 78
 ------------------------------------------------------------------------------------------
-TOTAL                                                          952     97    90%
-29 passed, 1 warning in 3.64s
+TOTAL                                                          986    103    90%
+
+------------------------------------------------------------------------------------------------ benchmark: 2 tests -----------------------------------------------------------------------------------------------
+Name (time in ms)                                         Min               Max              Mean            StdDev            Median               IQR            Outliers       OPS            Rounds  Iterations
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+test_nfr01_get_task_p95_under_30ms_with_10k_rows       2.1518 (1.0)      6.5642 (1.72)     2.3296 (1.0)      0.4375 (3.56)     2.2682 (1.0)      0.1127 (1.27)          1;5  429.2528 (1.0)         100           1
+test_nfr01_list_tasks_p95_under_80ms_with_10k_rows     2.6429 (1.23)     3.8150 (1.0)      2.7931 (1.20)     0.1229 (1.0)      2.7734 (1.22)     0.0887 (1.0)           8;2  358.0198 (0.83)        100           1
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Legend:
+  Outliers: 1 Standard Deviation from Mean; 1.5 IQR (InterQuartile Range) from 1st Quartile and 3rd Quartile.
+  OPS: Operations Per Second, computed as 1 / Mean
+29 passed, 1 warning in 3.62s

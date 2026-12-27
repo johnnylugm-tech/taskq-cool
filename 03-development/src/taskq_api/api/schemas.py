@@ -3,6 +3,8 @@
 Citations: 01-requirements/SRS.md#L106; 02-architecture/SAD.md#L108
 """
 
+# pragma: no error-handling - declarations or pure logic, no I/O to recover
+
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, field_validator

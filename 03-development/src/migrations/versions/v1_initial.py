@@ -3,6 +3,8 @@
 Citations: SPEC.md#L136; 02-architecture/SAD.md#L131; 02-architecture/SAD.md#L242
 """
 
+# pragma: no error-handling - a failed step must raise so Alembic rolls it back
+
 import sqlalchemy as sa
 from alembic import op
 

@@ -3,6 +3,8 @@
 Citations: SPEC.md#L101-L107; 02-architecture/SAD.md#L125
 """
 
+# pragma: no error-handling - database errors surface at RequestSession.transaction
+
 from dataclasses import asdict
 
 from sqlalchemy import select

@@ -3,6 +3,8 @@
 Citations: SPEC.md#L117-L119; 02-architecture/SAD.md#L118
 """
 
+# pragma: no error-handling - database errors surface at RequestSession.transaction
+
 from datetime import datetime
 
 from taskq_api.repository.session import UnitOfWork

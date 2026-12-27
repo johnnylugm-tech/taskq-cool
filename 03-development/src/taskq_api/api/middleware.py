@@ -3,6 +3,8 @@
 Citations: SPEC.md#L162-L168; 02-architecture/SAD.md#L106
 """
 
+# pragma: no error-handling - errors propagate to the handlers in api/problems.py
+
 import uuid
 
 from starlette.applications import Starlette

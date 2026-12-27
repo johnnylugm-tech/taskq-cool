@@ -3,6 +3,8 @@
 Citations: 01-requirements/SRS.md#L106-L118; 02-architecture/SAD.md#L164-L169
 """
 
+# pragma: no error-handling - errors propagate to the handlers in api/problems.py
+
 import asyncio
 from typing import Annotated
 

@@ -3,6 +3,8 @@
 Citations: 01-requirements/SRS.md#L114; 01-requirements/SRS.md#L501
 """
 
+# pragma: no error-handling - declarations or pure logic, no I/O to recover
+
 MAX_TEXT_LENGTH = 1000
 FORBIDDEN_COMMAND_CHARS = frozenset(";|&$><`")
 

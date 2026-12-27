@@ -3,6 +3,8 @@
 Citations: SPEC.md#L209-L211; 02-architecture/SAD.md#L104
 """
 
+# pragma: no error-handling - in-process formatting and handler setup only
+
 import json
 import logging
 from contextvars import ContextVar

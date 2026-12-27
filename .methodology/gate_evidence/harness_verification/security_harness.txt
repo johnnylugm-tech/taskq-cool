@@ -4,7 +4,7 @@
 
 {
   "errors": [],
-  "generated_at": "2026-12-27T02:52:46Z",
+  "generated_at": "2026-12-27T12:04:16Z",
   "metrics": {
     "/Users/johnny/projects/taskq-cool/03-development/src/migrations/__init__.py": {
       "CONFIDENCE.HIGH": 0,
@@ -106,7 +106,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 66,
+      "loc": 65,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -132,7 +132,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 58,
+      "loc": 66,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -197,7 +197,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 38,
+      "loc": 41,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -418,7 +418,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 46,
+      "loc": 69,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -457,7 +457,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 50,
+      "loc": 51,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -470,7 +470,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 118,
+      "loc": 137,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -522,7 +522,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 76,
+      "loc": 81,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -535,7 +535,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 39,
+      "loc": 42,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -561,7 +561,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 1854,
+      "loc": 1915,
       "nosec": 0,
       "skipped_tests": 0
     }

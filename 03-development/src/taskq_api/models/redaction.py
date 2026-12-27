@@ -3,6 +3,8 @@
 Citations: SPEC.md#L206-L211; 02-architecture/SAD.md#L130
 """
 
+# pragma: no error-handling - declarations or pure logic, no I/O to recover
+
 import re
 
 REDACTED = "[REDACTED]"

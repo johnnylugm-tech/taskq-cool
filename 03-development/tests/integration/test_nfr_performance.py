@@ -1,7 +1,6 @@
 """[NFR-01] Latency and query efficiency at 10,000 rows."""
 
 import asyncio
-import time
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -41,35 +40,43 @@ def seeded(tmp_path_factory):
         env.close()
 
 
-def _p95_ms(app, paths, headers):
+def _p95_ms(benchmark, app, paths, headers):
+    """p95 of one benchmarked request per path, over the ASGI transport."""
+
     async def measure():
-        samples = []
         async with serving(app) as client:
-            for path in paths:
-                started = time.perf_counter()
-                response = await client.get(path, headers=headers)
-                samples.append((time.perf_counter() - started) * 1000)
+            loop = asyncio.get_running_loop()
+            pending = iter(paths)
+
+            def get():
+                call = client.get(next(pending), headers=headers)
+                response = asyncio.run_coroutine_threadsafe(call, loop).result()
                 assert response.status_code == 200, response.text
-        return sorted(samples)[int(len(samples) * 0.95) - 1]
 
-    return asyncio.run(measure())
+            # The benchmark runs off the loop's thread so the loop can serve it.
+            await asyncio.to_thread(benchmark.pedantic, get, rounds=len(paths))
+
+    asyncio.run(measure())
+    samples = sorted(benchmark.stats.stats.data)
+    return samples[int(len(samples) * 0.95) - 1] * 1000
 
 
-def test_nfr01_get_task_p95_under_30ms_with_10k_rows(seeded):
+def test_nfr01_get_task_p95_under_30ms_with_10k_rows(seeded, benchmark):
     rounds, p95_budget_ms = "100", "30"
     _, app, headers, ids = seeded
     paths = [f"/v1/tasks/{task_id}" for task_id in ids[:: len(ids) // int(rounds)]]
 
-    result_p95_ms = _p95_ms(app, paths, headers)
+    result_p95_ms = _p95_ms(benchmark, app, paths, headers)
 
     assert result_p95_ms < float(p95_budget_ms)  # AC-N1.1-p95
 
 
-def test_nfr01_list_tasks_p95_under_80ms_with_10k_rows(seeded):
+def test_nfr01_list_tasks_p95_under_80ms_with_10k_rows(seeded, benchmark):
     rounds, limit, p95_budget_ms = "100", "50", "80"
     _, app, headers, _ = seeded
+    paths = [f"/v1/tasks?limit={limit}"] * int(rounds)
 
-    result_p95_ms = _p95_ms(app, [f"/v1/tasks?limit={limit}"] * int(rounds), headers)
+    result_p95_ms = _p95_ms(benchmark, app, paths, headers)
 
     assert result_p95_ms < float(p95_budget_ms)  # AC-N1.2-p95
 

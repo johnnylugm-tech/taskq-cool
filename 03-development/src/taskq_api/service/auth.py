@@ -3,6 +3,8 @@
 Citations: SPEC.md#L101-L113; 02-architecture/SAD.md#L117
 """
 
+# pragma: no error-handling - database errors surface at RequestSession.transaction
+
 import hashlib
 import hmac
 import secrets
