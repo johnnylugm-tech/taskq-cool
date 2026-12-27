@@ -4,7 +4,7 @@
 
 {
   "errors": [],
-  "generated_at": "2026-12-27T12:04:16Z",
+  "generated_at": "2026-12-27T13:22:34Z",
   "metrics": {
     "/Users/johnny/projects/taskq-cool/03-development/src/migrations/__init__.py": {
       "CONFIDENCE.HIGH": 0,

@@ -19,30 +19,30 @@
 ------------------------------------------------------------------------------------------------ benchmark: 2 tests -----------------------------------------------------------------------------------------------
 Name (time in ms)                                         Min               Max              Mean            StdDev            Median               IQR            Outliers       OPS            Rounds  Iterations
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-test_nfr01_get_task_p95_under_30ms_with_10k_rows       2.1931 (1.0)      7.0236 (1.88)     2.3840 (1.0)      0.4802 (4.12)     2.3106 (1.0)      0.0993 (1.08)         1;10  419.4643 (1.0)         100           1
-test_nfr01_list_tasks_p95_under_80ms_with_10k_rows     2.6903 (1.23)     3.7298 (1.0)      2.8269 (1.19)     0.1165 (1.0)      2.8083 (1.22)     0.0915 (1.0)           9;3  353.7498 (0.84)        100           1
+test_nfr01_get_task_p95_under_30ms_with_10k_rows       2.1527 (1.0)      6.9674 (1.90)     2.3866 (1.0)      0.4970 (4.37)     2.2867 (1.0)      0.1232 (1.68)         4;13  419.0026 (1.0)         100           1
+test_nfr01_list_tasks_p95_under_80ms_with_10k_rows     2.6431 (1.23)     3.6716 (1.0)      2.7643 (1.16)     0.1138 (1.0)      2.7424 (1.20)     0.0734 (1.0)          10;6  361.7533 (0.86)        100           1
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Legend:
   Outliers: 1 Standard Deviation from Mean; 1.5 IQR (InterQuartile Range) from 1st Quartile and 3rd Quartile.
   OPS: Operations Per Second, computed as 1 / Mean
-223 passed, 2 warnings in 19.19s
-INFO:     127.0.0.1:50055 - "GET /healthz HTTP/1.1" 200 OK
-INFO:     127.0.0.1:50056 - "GET /readyz HTTP/1.1" 200 OK
-INFO:     127.0.0.1:50057 - "POST /v1/tasks HTTP/1.1" 201 Created
-INFO:     127.0.0.1:50058 - "POST /v1/tasks/b6d1cf81-d0d5-44ca-81d2-83cea748401f/run HTTP/1.1" 202 Accepted
-INFO:     127.0.0.1:50059 - "GET /v1/tasks/b6d1cf81-d0d5-44ca-81d2-83cea748401f/runs HTTP/1.1" 200 OK
-INFO:     127.0.0.1:50060 - "GET /v1/tasks/b6d1cf81-d0d5-44ca-81d2-83cea748401f/runs HTTP/1.1" 200 OK
+223 passed, 2 warnings in 19.32s
+INFO:     127.0.0.1:51233 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51234 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51235 - "POST /v1/tasks HTTP/1.1" 201 Created
+INFO:     127.0.0.1:51236 - "POST /v1/tasks/5644eedd-54b3-4e5f-bb1d-766212d8968c/run HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:51237 - "GET /v1/tasks/5644eedd-54b3-4e5f-bb1d-766212d8968c/runs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51238 - "GET /v1/tasks/5644eedd-54b3-4e5f-bb1d-766212d8968c/runs HTTP/1.1" 200 OK
 smoke: /healthz ok
 smoke: /readyz ok
 smoke: task run ok
 verify-system: PASS
-INFO:     Started server process [14810]
+INFO:     Started server process [56910]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
-INFO:     Uvicorn running on http://127.0.0.1:50050 (Press CTRL+C to quit)
+INFO:     Uvicorn running on http://127.0.0.1:51228 (Press CTRL+C to quit)
 INFO:     Shutting down
 INFO:     Waiting for application shutdown.
 INFO:     Application shutdown complete.
-INFO:     Finished server process [14810]
-/bin/sh: line 1: 14810 Terminated: 15          .venv/bin/python -m uvicorn taskq_api.app:app --host 127.0.0.1 --port $port
+INFO:     Finished server process [56910]
+/bin/sh: line 1: 56910 Terminated: 15          .venv/bin/python -m uvicorn taskq_api.app:app --host 127.0.0.1 --port $port
