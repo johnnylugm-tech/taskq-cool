@@ -16,6 +16,10 @@ from taskq_api.models.redaction import REDACTED, redact
 
 TAIL_LIMIT = 4096
 _CHUNK_SIZE = 65536
+# How long to wait for the readers and child to finish after a kill before
+# abandoning them. A descendant that escaped the killed group can hold a pipe
+# open so EOF never arrives; waiting without a bound would hang the worker.
+_REAP_TIMEOUT = 5.0
 
 
 async def _collect(stream: asyncio.StreamReader, buffer: bytearray) -> None:
@@ -86,7 +90,14 @@ async def run_command(command: str, timeout: float) -> RunResult:
     finally:
         if not completion.done():
             _kill(process)
-        await completion
+        # Bound the reap: ``asyncio.wait`` (not ``wait_for``) so the task
+        # timeout stays the only ``wait_for``. If an escaped descendant keeps a
+        # pipe open past the bound, cancel the readers instead of hanging.
+        done, _ = await asyncio.wait({completion}, timeout=_REAP_TIMEOUT)
+        if not done:
+            completion.cancel()
+            with suppress(asyncio.CancelledError):
+                await completion
     return RunResult(
         exit_code=process.returncode,
         stdout_tail=_tail(stdout),
