@@ -14,6 +14,11 @@ from taskq_api.service.runner import run_command
 
 logger = logging.getLogger(__name__)
 
+# A transient database lock must not lose a finished run's result, so the
+# terminal write is retried a few times before it gives up.
+_FINISH_ATTEMPTS = 5
+_FINISH_RETRY_DELAY = 0.05
+
 
 def _to_run(task_id: str, run_id: str, result: RunResult) -> Run:
     """Stamp a command result with its identity and finish time."""
@@ -107,8 +112,9 @@ class Executor:
         while True:
             task_id, run_id = await self._queue.get()
             await self._run_job(task_id, run_id)
-            # Not reached on cancellation, so ``drain`` still sees the run.
-            del self._unfinished[run_id]
+            # Usually already dropped as the run finished; a run cancelled
+            # before it wrote a result is left for ``drain`` to interrupt.
+            self._unfinished.pop(run_id, None)
             self._queue.task_done()
 
     async def _run_job(self, task_id: str, run_id: str) -> None:
@@ -132,7 +138,29 @@ class Executor:
             return
         result = await run_command(command, self._timeout)
         run = _to_run(task_id, run_id, result)
-        await asyncio.to_thread(self._finish, task_id, run_id, _status_of(result), run)
+        # Drop the entry before the terminal write: a drain that cancels this
+        # worker mid-write must not also mark the run interrupted and clobber
+        # the result the detached write still commits.
+        self._unfinished.pop(run_id, None)
+        await self._finish_with_result(task_id, run_id, _status_of(result), run)
+
+    async def _finish_with_result(
+        self, task_id: str, run_id: str, status: TaskStatus, run: Run
+    ) -> None:
+        """Persist the final status with its result, retrying a transient lock.
+
+        A transient database lock must not turn a finished run into a resultless
+        ``failed``, so the write is retried instead of reaching the per-job
+        error boundary.
+        """
+        for attempt in range(_FINISH_ATTEMPTS):
+            try:
+                await asyncio.to_thread(self._finish, task_id, run_id, status, run)
+                return
+            except NotReadyError:
+                if attempt + 1 == _FINISH_ATTEMPTS:
+                    raise
+                await asyncio.sleep(_FINISH_RETRY_DELAY)
 
     def _claim(self, task_id: str, run_id: str) -> str | None:
         with session_scope(self._factory) as uow:
