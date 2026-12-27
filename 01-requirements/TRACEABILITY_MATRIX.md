@@ -12,54 +12,49 @@
 |--------|-------|--------|
 | Total Requirements | 10 | — |
 | SRS Coverage | 100.0% | 100% |
-| Code Coverage | 0.0% | 100% |
-| Test Coverage | 0.0% | 100% |
-| Verification Rate | 0.0% | 100% |
-| Total Links | 10 | — |
+| Code Coverage | 100.0% | 100% |
+| Test Coverage | 100.0% | 100% |
+| Verification Rate | 100.0% | 100% |
+| Total Links | 112 | — |
 
 ### ASPICE SWE.3 Compliance
 
 | Practice | Status | Coverage |
 |----------|--------|----------|
 | SWE.3 BP1: FR→SRS | PASS | 10/10 |
-| SWE.3 BP2: SRS→Code | FAIL | 0/10 |
-| SWE.3 BP3: Code→Test | FAIL | 0/10 |
+| SWE.3 BP2: SRS→Code | PASS | 10/10 |
+| SWE.3 BP3: Code→Test | PASS | 10/10 |
 
 ## Detailed Traceability Matrix
 
 | Requirement | Status | Code Files | Test Files | SAD Module |
 |-------------|--------|------------|------------|------------|
-| FR-01 | pending | — | — | — |
-| FR-02 | pending | — | — | — |
-| FR-03 | pending | — | — | — |
-| FR-04 | pending | — | — | — |
-| FR-05 | pending | — | — | — |
-| FR-06 | pending | — | — | — |
-| FR-07 | pending | — | — | — |
-| FR-08 | pending | — | — | — |
-| FR-09 | pending | — | — | — |
-| FR-10 | pending | — | — | — |
-
-## Gaps
-
-- **FR without Code**: FR-01, FR-02, FR-03, FR-04, FR-05, FR-06, FR-07, FR-08, FR-09, FR-10
-- **FR without Test**: FR-01, FR-02, FR-03, FR-04, FR-05, FR-06, FR-07, FR-08, FR-09, FR-10
+| FR-01 | verified | 03-development/src/taskq_api/__init__.py, 03-development/src/taskq_api/api/__init__.py, 03-development/src/taskq_api/api/deps.py (+16) | 03-development/tests/test_fr01.py | — |
+| FR-02 | verified | 03-development/src/taskq_api/api/runs.py, 03-development/src/taskq_api/api/schemas.py, 03-development/src/taskq_api/app.py (+12) | 03-development/tests/test_fr02.py | — |
+| FR-03 | verified | 03-development/src/taskq_api/__main__.py, 03-development/src/taskq_api/api/deps.py, 03-development/src/taskq_api/api/health.py (+6) | 03-development/tests/test_fr03.py | — |
+| FR-04 | verified | 03-development/src/taskq_api/api/deps.py, 03-development/src/taskq_api/errors.py, 03-development/src/taskq_api/service/auth.py (+1) | 03-development/tests/test_fr04.py | — |
+| FR-05 | verified | 03-development/src/taskq_api/api/deps.py, 03-development/src/taskq_api/config.py, 03-development/src/taskq_api/errors.py (+5) | 03-development/tests/test_fr05.py | — |
+| FR-06 | verified | 03-development/src/taskq_api/config.py, 03-development/src/taskq_api/repository/session.py, 03-development/tests/test_fr06.py | 03-development/tests/test_fr06.py | — |
+| FR-07 | verified | 03-development/src/migrations/__init__.py, 03-development/src/migrations/env.py, 03-development/src/migrations/versions/__init__.py (+6) | 03-development/tests/test_fr07.py | — |
+| FR-08 | verified | 03-development/src/taskq_api/app.py, 03-development/src/taskq_api/config.py, 03-development/src/taskq_api/service/executor.py (+3) | 03-development/tests/test_fr08.py | — |
+| FR-09 | verified | 03-development/src/taskq_api/__main__.py, 03-development/src/taskq_api/api/health.py, 03-development/src/taskq_api/api/metrics.py (+10) | 03-development/tests/test_fr09.py | — |
+| FR-10 | verified | 03-development/src/taskq_api/api/middleware.py, 03-development/src/taskq_api/api/problems.py, 03-development/src/taskq_api/app.py (+3) | 03-development/tests/test_fr10.py | — |
 
 ## Non-Functional Requirements
 
 | NFR ID | Test Coverage | Status |
 |--------|--------------|--------|
-| NFR-01 | — — absent: AC-N1.1 ← test_nfr01_get_task_p95_under_30ms_with_10k_rows (absent), AC-N1.2 ← test_nfr01_list_tasks_p95_under_80ms_with_10k_rows (absent), AC-N1.3 ← test_nfr01_list_sql_statement_count_constant (absent) | PARTIAL |
-| NFR-02 | — — absent: AC-N2.1 ← test_nfr02_no_shell_true_eval_exec_in_source (absent), AC-N2.2 ← test_nfr02_no_sql_string_concatenation (absent), AC-N2.3 ← test_nfr02_api_key_hashed_and_compared_in_constant_time (absent), AC-N2.4 ← test_nfr02_forbidden_response_does_not_leak_existence (absent), AC-N2.5 ← test_nfr02_internal_error_body_has_no_stack_sql_path (absent), AC-N2.6 ← test_nfr02_cors_allows_only_configured_origins (absent), AC-N2.6 ← test_nfr02_cors_denies_all_origins_by_default (absent), AC-N2.7 ← test_nfr02_bandit_reports_no_high_or_medium (absent) | PARTIAL |
-| NFR-03 | — — absent: AC-N3.1 ← test_nfr03_request_transaction_commit_and_rollback_boundary (absent), AC-N3.2 ← test_nfr03_no_bare_except_or_except_exception_pass (absent), AC-N3.3 ← test_nfr03_cancelled_error_is_reraised (absent), AC-N3.4 ← test_nfr03_db_failure_yields_readyz_503_without_endless_retry (absent), AC-N3.5 ← test_nfr03_timeout_leaves_no_orphan_process (absent), AC-N3.6 ← test_nfr03_failed_migration_rolls_back_to_previous_revision (absent) | PARTIAL |
-| NFR-04 | — — absent: AC-N4.1 ← test_fr02_stderr_secret_line_redacted (absent), AC-N4.1 ← test_nfr04_secret_lines_redacted_in_logs_and_error_bodies (absent), AC-N4.1 ← test_nfr04_secret_lines_redacted_in_output_tails (absent), AC-N4.2 ← test_nfr04_db_url_password_absent_from_logs_and_errors (absent), AC-N4.2 ← test_nfr04_db_url_password_absent_from_metrics_response (absent), AC-N4.3 ← test_nfr04_api_key_plaintext_never_persisted (absent) | PARTIAL |
-| NFR-05 | — — absent: AC-N5.1 ← test_nfr05_public_symbols_have_docstrings_with_requirement_refs (absent), AC-N5.2 ← test_nfr05_openapi_operations_have_summary_and_description (absent) | PARTIAL |
-| NFR-06 | — — absent: AC-N6.1 ← test_nfr06_importlinter_declares_layers_contract (absent), AC-N6.2 ← test_nfr06_config_and_errors_independence_contract (absent), AC-N6.3 ← test_nfr06_forbidden_contract_blocks_sqlalchemy_outside_repository (absent), AC-N6.4 ← test_nfr06_lint_imports_exits_zero (absent), AC-N6.5 ← test_nfr06_importlinter_has_no_wildcard_ignores_or_downgrade (absent) | PARTIAL |
-| NFR-07 | — — absent: AC-N7.1 ← test_nfr07_requirements_pinned_and_lock_complete (absent), AC-N7.2 ← test_nfr07_dependency_licenses_within_allowlist (absent), AC-N7.3 ← test_nfr07_license_scan_covers_full_dependency_tree (absent), AC-N7.4 ← test_nfr07_sbom_lists_name_version_license_and_direct_flag (absent) | PARTIAL |
-| NFR-08 | — — absent: AC-N8.1 ← test_nfr08_mutation_testing_enabled_in_harness_config (absent), AC-N8.3 ← test_nfr08_mutation_scope_service_repository_with_reason (absent) | PARTIAL |
-| NFR-09 | — — absent: AC-N9.4 ← test_nfr09_test_config_excludes_no_tests (absent), AC-N9.5 ← test_nfr09_migrations_tested_on_real_sqlite_file (absent) | PARTIAL |
-| NFR-10 | — — absent: AC-N10.2 ← test_nfr10_integration_tests_use_asgi_transport_not_handlers (absent), AC-N10.3 ← test_nfr10_crud_full_chain (absent), AC-N10.3 ← test_nfr10_each_error_code_401_403_404_409_422_429_503 (absent), AC-N10.3 ← test_nfr10_each_error_code_403 (absent), AC-N10.3 ← test_nfr10_each_error_code_404 (absent), AC-N10.3 ← test_nfr10_each_error_code_409 (absent), AC-N10.3 ← test_nfr10_each_error_code_422 (absent), AC-N10.3 ← test_nfr10_each_error_code_429 (absent), AC-N10.3 ← test_nfr10_each_error_code_503 (absent), AC-N10.3 ← test_nfr10_graceful_drain (absent), AC-N10.3 ← test_nfr10_migration_round_trip (absent), AC-N10.3 ← test_nfr10_rate_limit_trigger_and_recovery (absent) | PARTIAL |
-| NFR-11 | — — absent: AC-N11.1 ← test_nfr11_maintainability_index_lloc_weighted_at_least_80 (absent), AC-N11.2 ← test_nfr11_function_cyclomatic_complexity_at_most_10 (absent), AC-N11.3 ← test_nfr11_file_line_and_directory_file_limits (absent), AC-N11.4 ← test_nfr11_api_handlers_at_most_40_lines (absent) | PARTIAL |
-| NFR-12 | — — absent: AC-N12.1 ← test_nfr12_verify_system_runs_alembic_upgrade_head (absent), AC-N12.2 ← test_nfr12_verify_system_runs_full_test_suite (absent), AC-N12.3 ← test_nfr12_verify_system_smokes_healthz_and_readyz (absent), AC-N12.4 ← test_nfr12_verify_system_runs_downgrade_base_then_upgrade (absent), AC-N12.6 ← test_nfr12_env_example_declares_12_taskq_vars_with_comments (absent) | PARTIAL |
+| NFR-01 | test_nfr01_get_task_p95_under_30ms_with_10k_rows, test_nfr01_list_sql_statement_count_constant, test_nfr01_list_tasks_p95_under_80ms_with_10k_rows | VERIFIED |
+| NFR-02 | test_nfr02_api_key_hashed_and_compared_in_constant_time, test_nfr02_bandit_reports_no_high_or_medium, test_nfr02_cors_allows_only_configured_origins, test_nfr02_cors_denies_all_origins_by_default, test_nfr02_forbidden_response_does_not_leak_existence, test_nfr02_internal_error_body_has_no_stack_sql_path, test_nfr02_no_shell_true_eval_exec_in_source, test_nfr02_no_sql_string_concatenation | VERIFIED |
+| NFR-03 | test_nfr03_cancelled_error_is_reraised, test_nfr03_db_failure_yields_readyz_503_without_endless_retry, test_nfr03_failed_migration_rolls_back_to_previous_revision, test_nfr03_no_bare_except_or_except_exception_pass, test_nfr03_request_transaction_commit_and_rollback_boundary, test_nfr03_timeout_leaves_no_orphan_process | VERIFIED |
+| NFR-04 | test_fr02_stderr_secret_line_redacted, test_nfr04_api_key_plaintext_never_persisted, test_nfr04_db_url_password_absent_from_logs_and_errors, test_nfr04_db_url_password_absent_from_metrics_response, test_nfr04_secret_lines_redacted_in_logs_and_error_bodies, test_nfr04_secret_lines_redacted_in_output_tails | VERIFIED |
+| NFR-05 | test_nfr05_openapi_operations_have_summary_and_description, test_nfr05_public_symbols_have_docstrings_with_requirement_refs | VERIFIED |
+| NFR-06 | test_nfr06_config_and_errors_independence_contract, test_nfr06_forbidden_contract_blocks_sqlalchemy_outside_repository, test_nfr06_importlinter_declares_layers_contract, test_nfr06_importlinter_has_no_wildcard_ignores_or_downgrade, test_nfr06_lint_imports_exits_zero | VERIFIED |
+| NFR-07 | test_nfr07_dependency_licenses_within_allowlist, test_nfr07_license_scan_covers_full_dependency_tree, test_nfr07_requirements_pinned_and_lock_complete, test_nfr07_sbom_lists_name_version_license_and_direct_flag | VERIFIED |
+| NFR-08 | test_nfr08_mutation_scope_service_repository_with_reason, test_nfr08_mutation_testing_enabled_in_harness_config | VERIFIED |
+| NFR-09 | test_nfr09_migrations_tested_on_real_sqlite_file, test_nfr09_test_config_excludes_no_tests | VERIFIED |
+| NFR-10 | test_nfr10_crud_full_chain, test_nfr10_each_error_code_401_403_404_409_422_429_503, test_nfr10_each_error_code_403, test_nfr10_each_error_code_404, test_nfr10_each_error_code_409, test_nfr10_each_error_code_422, test_nfr10_each_error_code_429, test_nfr10_each_error_code_503, test_nfr10_graceful_drain, test_nfr10_integration_tests_use_asgi_transport_not_handlers, test_nfr10_migration_round_trip, test_nfr10_rate_limit_trigger_and_recovery | VERIFIED |
+| NFR-11 | test_nfr11_api_handlers_at_most_40_lines, test_nfr11_file_line_and_directory_file_limits, test_nfr11_function_cyclomatic_complexity_at_most_10, test_nfr11_maintainability_index_lloc_weighted_at_least_80 | VERIFIED |
+| NFR-12 | test_nfr12_env_example_declares_12_taskq_vars_with_comments, test_nfr12_verify_system_runs_alembic_upgrade_head, test_nfr12_verify_system_runs_downgrade_base_then_upgrade, test_nfr12_verify_system_runs_full_test_suite, test_nfr12_verify_system_smokes_healthz_and_readyz | VERIFIED |
 | NFR-99 | — | PENDING |
 <!-- AUTO-GEN:END -->
