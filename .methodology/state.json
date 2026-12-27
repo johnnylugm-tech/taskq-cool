@@ -29,6 +29,18 @@
       },
       "delivered_tree_sha256": "4c2f9e4ead6a7c45efb607726e0ed7d05fa026a0b1292b9c7be3c1bb835fcb4a",
       "digest_scope": "8336b254e8702cb3"
+    },
+    "3": {
+      "sha": "1769b1e65d7268199a660817ddb0ea9f3d46e93c",
+      "timestamp": "2026-12-27T03:54:47.682065+00:00",
+      "enforcer_sha": "c5ea13a59cbc0071c427ed0c29e84dfdbb3181a8",
+      "enforcer_surface": {
+        "core/quality_gate": "813c990dd26191c323ede20b958982bd0a34781f",
+        "harness/harness_bridge.py": "3c55a91f0951cd634b054465a039183752dbafe2",
+        "harness/gate_configs": "d91e4c3c9409081ea44b75ae3060f3293fa59cab"
+      },
+      "delivered_tree_sha256": "e8b27c9a325b6ced5aee93e898e0a24081b2a53288bc82f945cdee7e1f1891ef",
+      "digest_scope": "8336b254e8702cb3"
     }
   },
   "test_inventory_checksum": "162768eae7a8f662ab131358abef297d50a1ebefdcf735b750deaa3e3a4d1d8c",
