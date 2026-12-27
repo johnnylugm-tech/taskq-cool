@@ -1,8 +1,8 @@
 {
   "gate": 1,
   "phase": 5,
-  "fr_id": "FR-02",
-  "overall_score": 99.03,
+  "fr_id": "FR-03",
+  "overall_score": 98.16,
   "quality_complete": true,
   "rounds_used": 1,
   "breakdown": {
@@ -18,7 +18,7 @@
     "type_safety": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798374515449\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.258\n    }\n}\n\n",
+      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798374763689\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.245\n    }\n}\n\n",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/type_safety_harness.txt",
       "effective_threshold": 100.0,
@@ -27,13 +27,13 @@
     "test_coverage": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "======================== 66 passed, 1 warning in 9.04s =========================\nName                                                     Stmts   Miss  Cover\n----------------------------------------------------------------------------\napi/runs.py                    15      0   100%\nrepository/result_repo.py      18      2    89%\nrepository/task_repo.py        54      2    96%\nservice/executor.py            89      3    97%\nservice/runner.py              50      3    94%\nservice/runs.py          ",
-      "tests_passed": 66,
+      "tool_evidence": "======================== 37 passed, 1 warning in 1.93s =========================\nTOTAL                                                   122      9    93%\nName                                                  Stmts   Miss  Cover\n-------------------------------------------------------------------------\n03-development/src/taskq_api/__main__.py                 45      9    80%\n03-development/src/taskq_api/api/deps.py                 33      0   100%\n03-development/src/taskq_api/repository/key_repo.",
+      "tests_passed": 37,
       "tests_failed": 0,
       "tests_skipped": 0,
-      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-02.txt",
+      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-03.txt",
       "coverage_scope": "per_fr",
-      "coverage_scope_fr": "FR-02",
+      "coverage_scope_fr": "FR-03",
       "score_source": "framework",
       "effective_threshold": 100.0,
       "passed": true
@@ -41,7 +41,7 @@
     "architecture_constraints": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 66 files, 160 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken.\n",
+      "tool_evidence": "[PYTHONPATH=03-development/src; PYTHONPATH=src from root failed: package not found]\n=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 66 files, 160 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken.\n",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/architecture_constraints_harness.txt",
       "effective_threshold": 100.0,
@@ -86,26 +86,26 @@
     "type_safety": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "a95ecda9e54001cd6160935623ce26ed9298a569ec4fa91dfa5cadedb2e67f2b",
+      "sha256": "30dfffa5a5c9839b97feff26aeece292652848b44e69a894b2e5ed9d21d2cbce",
       "bytes": 250,
-      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798374515449\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.258\n    }\n}"
+      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798374763689\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.245\n    }\n}"
     },
     "test_coverage": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "6c1397188c889ae0a4a6e6ec9f33719512176bb6563206fc501fea61c86aa49d",
-      "bytes": 490,
-      "head": "======================== 66 passed, 1 warning in 9.04s =========================\nName                                                     Stmts   Miss  Cover\n----------------------------------------------------------------------------\napi/runs.py                    15      0   100%\nrepository/result_repo.py      18      2    89%\nrepository/task_repo.py        54      2    96%\nservice/executor.py            89      3    97%\nservice/runner.py              50      3    94%\nservice/runs.py"
+      "sha256": "5e869cd97ad5b7fe1cc83b332f8f18543ea7e4ac0345792d692f234899053c81",
+      "bytes": 500,
+      "head": "======================== 37 passed, 1 warning in 1.93s =========================\nTOTAL                                                   122      9    93%\nName                                                  Stmts   Miss  Cover\n-------------------------------------------------------------------------\n03-development/src/taskq_api/__main__.py                 45      9    80%\n03-development/src/taskq_api/api/deps.py                 33      0   100%\n03-development/src/taskq_api/repository/key_repo."
     },
     "architecture_constraints": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "12f5672021acabc508c56b9909d11731e614bea5091d059352796f97c7c0c0f9",
-      "bytes": 282,
-      "head": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 66 files, 160 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken."
+      "sha256": "2dad0d7ba04c6a0c0040618765eddad0550b44828a390d7ab1726550fd877412",
+      "bytes": 366,
+      "head": "[PYTHONPATH=03-development/src; PYTHONPATH=src from root failed: package not found]\n=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 66 files, 160 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken."
     }
   },
-  "composite_score": 99.03,
+  "composite_score": 98.16,
   "verdict": "PASS",
   "passed": true,
   "spec_undelivered": [],
