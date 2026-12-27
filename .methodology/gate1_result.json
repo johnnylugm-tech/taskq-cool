@@ -1,7 +1,7 @@
 {
   "gate": 1,
   "phase": 4,
-  "fr_id": "FR-07",
+  "fr_id": "FR-08",
   "overall_score": 100.0,
   "quality_complete": true,
   "rounds_used": 1,
@@ -9,7 +9,7 @@
     "linting": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "All checks passed!\nexit=0\n",
+      "tool_evidence": "All checks passed!\n",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/linting_harness.txt",
       "effective_threshold": 100.0,
@@ -18,7 +18,7 @@
     "type_safety": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798345896669\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.275\n    }\n}\n\nexit=0\n",
+      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798346145795\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.247\n    }\n}\n\n",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/type_safety_harness.txt",
       "effective_threshold": 100.0,
@@ -27,15 +27,13 @@
     "test_coverage": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "TOTAL                                                           48      0   100%\n============================== 14 passed in 1.22s ==============================\nWrote JSON report to .sessi-work/coverage_FR-07.json",
-      "tests_passed": 14,
+      "tool_evidence": "Name                                               Stmts   Miss  Cover\n----------------------------------------------------------------------\n03-development/src/taskq_api/app.py                   31      0   100%\n03-development/src/taskq_api/service/executor.py      77      0   100%\n03-development/src/taskq_api/service/runner.py        45      0   100%\n----------------------------------------------------------------------\nTOTAL                                                153      0   100%\ncol",
+      "tests_passed": 38,
       "tests_failed": 0,
       "tests_skipped": 0,
-      "tool_outputs": ".sessi-work/coverage_FR-07.json",
-      "evidence_file": ".sessi-work/round_1/tools/test_coverage.txt",
-      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-07.txt",
+      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-08.txt",
       "coverage_scope": "per_fr",
-      "coverage_scope_fr": "FR-07",
+      "coverage_scope_fr": "FR-08",
       "score_source": "framework",
       "effective_threshold": 100.0,
       "passed": true
@@ -44,7 +42,6 @@
       "score": 100.0,
       "threshold": 100,
       "tool_evidence": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 66 files, 160 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken.\n",
-      "evidence_file": ".sessi-work/round_1/tools/architecture_constraints.txt",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/architecture_constraints_harness.txt",
       "effective_threshold": 100.0,
@@ -82,23 +79,23 @@
     "linting": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "5bd2128fba241124d219e25721b9ad8dc2285408cad08e116052849c1a692f0e",
-      "bytes": 25,
-      "head": "All checks passed!\nexit=0"
+      "sha256": "f0d0b1081d9d3ebb26c4c93543053ecdc0a58998f22c071dc4ddb26021b57645",
+      "bytes": 18,
+      "head": "All checks passed!"
     },
     "type_safety": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "cc7c57618ecd07916dd1a057b69bf6c9909be4e327f812ddd2021058d68408e4",
-      "bytes": 258,
-      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798345896669\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.275\n    }\n}\n\nexit=0"
+      "sha256": "10f223eab32e48a536f741fbadf2b7fb5e9fa6f76ef982351250aff1511884ed",
+      "bytes": 250,
+      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798346145795\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.247\n    }\n}"
     },
     "test_coverage": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "d7159956196d18979c6cb887bc312a81ec1fd00298f51060cc4386669824cdee",
-      "bytes": 214,
-      "head": "TOTAL                                                           48      0   100%\n============================== 14 passed in 1.22s ==============================\nWrote JSON report to .sessi-work/coverage_FR-07.json"
+      "sha256": "e68ef0f0a03b4f548622ad1afc3ebd845942fbc126b9b865ef21cc00198c694e",
+      "bytes": 500,
+      "head": "Name                                               Stmts   Miss  Cover\n----------------------------------------------------------------------\n03-development/src/taskq_api/app.py                   31      0   100%\n03-development/src/taskq_api/service/executor.py      77      0   100%\n03-development/src/taskq_api/service/runner.py        45      0   100%\n----------------------------------------------------------------------\nTOTAL                                                153      0   100%\ncol"
     },
     "architecture_constraints": {
       "source": "tool_evidence (inline)",
