@@ -1,8 +1,8 @@
 {
   "gate": 1,
   "phase": 4,
-  "fr_id": "FR-05",
-  "overall_score": 99.219,
+  "fr_id": "FR-06",
+  "overall_score": 99.69,
   "quality_complete": true,
   "rounds_used": 1,
   "breakdown": {
@@ -18,7 +18,7 @@
     "type_safety": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798345521499\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.237\n    }\n}\n\n",
+      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798345648768\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.245\n    }\n}\n\n",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/type_safety_harness.txt",
       "effective_threshold": 100.0,
@@ -27,13 +27,14 @@
     "test_coverage": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "============================= test session starts ==============================\nplatform darwin -- Python 3.11.15, pytest-8.4.2, pluggy-1.6.0\nbenchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_tim\n...\n37 passed, 1 warning. coverage total 96.875%; rate_repo.py missing lines 71-72",
-      "tests_passed": 37,
+      "tool_evidence": "Name                                                 Stmts   Miss  Cover\n------------------------------------------------------------------------\n03-development/src/taskq_api/repository/orm.py          43      0   100%\n03-development/src/taskq_api/repository/session.py      39      0   100%\n------------------------------------------------------------------------\nTOTAL                                                   82      0   100%\n============================= test session starts ============",
+      "tests_passed": 15,
       "tests_failed": 0,
       "tests_skipped": 0,
-      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-05.txt",
+      "tool_outputs": ".sessi-work/coverage_FR-06.json",
+      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-06.txt",
       "coverage_scope": "per_fr",
-      "coverage_scope_fr": "FR-05",
+      "coverage_scope_fr": "FR-06",
       "score_source": "framework",
       "effective_threshold": 100.0,
       "passed": true
@@ -86,16 +87,16 @@
     "type_safety": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "111f605c94f46e45c3fa4cda193e794b732ea1a988119aa1d07c2a88325bf24b",
+      "sha256": "79e4bdb6a65d20faeb6610d86f560f449b45ce3ee7c1a4dec8c2b3389a75a102",
       "bytes": 250,
-      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798345521499\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.237\n    }\n}"
+      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798345648768\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.245\n    }\n}"
     },
     "test_coverage": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "8ea8b26da01746de03f35899dbc1565cae6df3bf77cd73b10a3ee085512803de",
-      "bytes": 333,
-      "head": "============================= test session starts ==============================\nplatform darwin -- Python 3.11.15, pytest-8.4.2, pluggy-1.6.0\nbenchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_tim\n...\n37 passed, 1 warning. coverage total 96.875%; rate_repo.py missing lines 71-72"
+      "sha256": "4235c94a04e3ea39b98f195f592b50c64063567a32cc0db03e1d593189d8a863",
+      "bytes": 500,
+      "head": "Name                                                 Stmts   Miss  Cover\n------------------------------------------------------------------------\n03-development/src/taskq_api/repository/orm.py          43      0   100%\n03-development/src/taskq_api/repository/session.py      39      0   100%\n------------------------------------------------------------------------\nTOTAL                                                   82      0   100%\n============================= test session starts ============"
     },
     "architecture_constraints": {
       "source": "tool_evidence (inline)",
@@ -105,7 +106,7 @@
       "head": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 66 files, 160 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken."
     }
   },
-  "composite_score": 99.219,
+  "composite_score": 99.69,
   "verdict": "PASS",
   "passed": true,
   "spec_undelivered": [],
