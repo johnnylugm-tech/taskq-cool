@@ -1,8 +1,8 @@
 {
   "gate": 1,
   "phase": 8,
-  "fr_id": "FR-08",
-  "overall_score": 99.12,
+  "fr_id": "FR-09",
+  "overall_score": 100.0,
   "quality_complete": true,
   "rounds_used": 1,
   "breakdown": {
@@ -18,7 +18,7 @@
     "type_safety": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798392726757\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.253\n    }\n}\n\n",
+      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798392973863\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.246\n    }\n}\n\n",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/type_safety_harness.txt",
       "effective_threshold": 100.0,
@@ -27,14 +27,14 @@
     "test_coverage": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "______________ coverage: platform darwin, python 3.11.15-final-0 _______________\n\nName                                               Stmts   Miss  Cover   Missing\n--------------------------------------------------------------------------------\n03-development/src/taskq_api/app.py                   31      0   100%\n03-development/src/taskq_api/service/executor.py      89      3    97%   161-163\n03-development/src/taskq_api/service/runner.py        50      3    94%   102-104\n-----------------------",
-      "tests_passed": 39,
+      "tool_evidence": "==== test session starts ====\ncollected 9 items\n03-development/tests/test_fr09.py ......... [100%]\n______________ coverage: platform darwin, python 3.11.15-final-0 _______________\nName Stmts Miss Cover\napi/health.py 11 0 100%\napi/metrics.py 12 0 100%\nrepository/schema_state.py 23 0 100%\nservice/health.py 6 0 100%\nservice/metrics.py 13 0 100%\nTOTAL 993 197 80%\n==== 9 passed, 1 warning in 1.03s ====",
+      "tests_passed": 9,
       "tests_failed": 0,
       "tests_skipped": 0,
-      "tool_outputs": ".sessi-work/coverage_FR-08.json",
-      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-08.txt",
+      "evidence_file": ".sessi-work/round_1/tools/test_coverage.txt",
+      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-09.txt",
       "coverage_scope": "per_fr",
-      "coverage_scope_fr": "FR-08",
+      "coverage_scope_fr": "FR-09",
       "score_source": "framework",
       "effective_threshold": 100.0,
       "passed": true
@@ -42,7 +42,7 @@
     "architecture_constraints": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "[ran with PYTHONPATH=03-development/src; src/ does not exist]\n=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 66 files, 160 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken.\n",
+      "tool_evidence": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 66 files, 160 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken.\n",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/architecture_constraints_harness.txt",
       "effective_threshold": 100.0,
@@ -87,26 +87,26 @@
     "type_safety": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "e6c78bd4469c26a1b3fcb0e1fb8bf7a0be1edb3d55e16d265d64926cc8c0c8c4",
+      "sha256": "a1ac587d5e5f47c4152f7c89e5dac4375b801268bbc6936bde02803e1c43eaee",
       "bytes": 250,
-      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798392726757\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.253\n    }\n}"
+      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798392973863\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.246\n    }\n}"
     },
     "test_coverage": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "9624a251856db5d3156baf018f96c84b46bc20fa010836013f48ecf5304401a7",
-      "bytes": 500,
-      "head": "______________ coverage: platform darwin, python 3.11.15-final-0 _______________\n\nName                                               Stmts   Miss  Cover   Missing\n--------------------------------------------------------------------------------\n03-development/src/taskq_api/app.py                   31      0   100%\n03-development/src/taskq_api/service/executor.py      89      3    97%   161-163\n03-development/src/taskq_api/service/runner.py        50      3    94%   102-104\n-----------------------"
+      "sha256": "8abf35142c4a5978737225768f73d31d094a73078821160e0311e64ab81fe9a8",
+      "bytes": 400,
+      "head": "==== test session starts ====\ncollected 9 items\n03-development/tests/test_fr09.py ......... [100%]\n______________ coverage: platform darwin, python 3.11.15-final-0 _______________\nName Stmts Miss Cover\napi/health.py 11 0 100%\napi/metrics.py 12 0 100%\nrepository/schema_state.py 23 0 100%\nservice/health.py 6 0 100%\nservice/metrics.py 13 0 100%\nTOTAL 993 197 80%\n==== 9 passed, 1 warning in 1.03s ===="
     },
     "architecture_constraints": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "936391602258448213bb109e9bb2618e995e010f95e49b2cce59260f3ed74689",
-      "bytes": 344,
-      "head": "[ran with PYTHONPATH=03-development/src; src/ does not exist]\n=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 66 files, 160 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken."
+      "sha256": "12f5672021acabc508c56b9909d11731e614bea5091d059352796f97c7c0c0f9",
+      "bytes": 282,
+      "head": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 66 files, 160 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken."
     }
   },
-  "composite_score": 99.12,
+  "composite_score": 100.0,
   "verdict": "PASS",
   "passed": true,
   "spec_undelivered": [],

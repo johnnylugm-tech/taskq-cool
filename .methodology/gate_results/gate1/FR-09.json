@@ -1,6 +1,6 @@
 {
   "gate": 1,
-  "phase": 7,
+  "phase": 8,
   "fr_id": "FR-09",
   "overall_score": 100.0,
   "quality_complete": true,
@@ -18,7 +18,7 @@
     "type_safety": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798384406528\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.261\n    }\n}\n\n",
+      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798392973863\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.246\n    }\n}\n\n",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/type_safety_harness.txt",
       "effective_threshold": 100.0,
@@ -27,7 +27,7 @@
     "test_coverage": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "TOTAL                                                        65      0   100%\n========================= 9 passed, 1 warning in 0.95s =========================\nName                                                      Stmts   Miss  Cover\n03-development/src/taskq_api/api/health.py                   11      0   100%\n03-development/src/taskq_api/api/metrics.py                  12      0   100%\n03-development/src/taskq_api/repository/schema_state.py      23      0   100%\n03-development/src/taskq_api/",
+      "tool_evidence": "==== test session starts ====\ncollected 9 items\n03-development/tests/test_fr09.py ......... [100%]\n______________ coverage: platform darwin, python 3.11.15-final-0 _______________\nName Stmts Miss Cover\napi/health.py 11 0 100%\napi/metrics.py 12 0 100%\nrepository/schema_state.py 23 0 100%\nservice/health.py 6 0 100%\nservice/metrics.py 13 0 100%\nTOTAL 993 197 80%\n==== 9 passed, 1 warning in 1.03s ====",
       "tests_passed": 9,
       "tests_failed": 0,
       "tests_skipped": 0,
@@ -87,16 +87,16 @@
     "type_safety": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "51ee3adda2f24d78c0941321badb974f696280c296108d43e4a3af7000ae8ca9",
+      "sha256": "a1ac587d5e5f47c4152f7c89e5dac4375b801268bbc6936bde02803e1c43eaee",
       "bytes": 250,
-      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798384406528\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.261\n    }\n}"
+      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798392973863\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.246\n    }\n}"
     },
     "test_coverage": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "0dcaf944bbc98a144d35d9d75460a432cb14fdf13141e53a25b2442ca6d29ec6",
-      "bytes": 500,
-      "head": "TOTAL                                                        65      0   100%\n========================= 9 passed, 1 warning in 0.95s =========================\nName                                                      Stmts   Miss  Cover\n03-development/src/taskq_api/api/health.py                   11      0   100%\n03-development/src/taskq_api/api/metrics.py                  12      0   100%\n03-development/src/taskq_api/repository/schema_state.py      23      0   100%\n03-development/src/taskq_api/"
+      "sha256": "8abf35142c4a5978737225768f73d31d094a73078821160e0311e64ab81fe9a8",
+      "bytes": 400,
+      "head": "==== test session starts ====\ncollected 9 items\n03-development/tests/test_fr09.py ......... [100%]\n______________ coverage: platform darwin, python 3.11.15-final-0 _______________\nName Stmts Miss Cover\napi/health.py 11 0 100%\napi/metrics.py 12 0 100%\nrepository/schema_state.py 23 0 100%\nservice/health.py 6 0 100%\nservice/metrics.py 13 0 100%\nTOTAL 993 197 80%\n==== 9 passed, 1 warning in 1.03s ===="
     },
     "architecture_constraints": {
       "source": "tool_evidence (inline)",
