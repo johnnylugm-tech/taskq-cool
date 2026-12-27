@@ -1,8 +1,8 @@
 {
   "gate": 1,
   "phase": 8,
-  "fr_id": "FR-03",
-  "overall_score": 98.16,
+  "fr_id": "FR-04",
+  "overall_score": 100.0,
   "quality_complete": true,
   "rounds_used": 1,
   "breakdown": {
@@ -18,7 +18,7 @@
     "type_safety": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798391485163\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.261\n    }\n}\n\n",
+      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798391734892\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.254\n    }\n}\n\n",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/type_safety_harness.txt",
       "effective_threshold": 100.0,
@@ -27,14 +27,13 @@
     "test_coverage": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "======================== 37 passed, 1 warning in 1.75s =========================\nName                                                  Stmts   Miss  Cover\n-------------------------------------------------------------------------\n__main__.py                 45      9    80%\napi/deps.py                 33      0   100%\nrepository/key_repo.py      16      0   100%\nservice/auth.py             28      0   100%\n-------------------------------------------------------------------------\nTOTAL            ",
+      "tool_evidence": "Name                                           Stmts   Miss  Cover\n------------------------------------------------------------------\n03-development/src/taskq_api/api/deps.py          33      0   100%\n03-development/src/taskq_api/service/auth.py      28      0   100%\n------------------------------------------------------------------\nTOTAL                                             61      0   100%\n======================== 37 passed, 1 warning in 1.78s =========================",
       "tests_passed": 37,
       "tests_failed": 0,
       "tests_skipped": 0,
-      "evidence_file": ".sessi-work/round_1/tools/test_coverage.txt",
-      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-03.txt",
+      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-04.txt",
       "coverage_scope": "per_fr",
-      "coverage_scope_fr": "FR-03",
+      "coverage_scope_fr": "FR-04",
       "score_source": "framework",
       "effective_threshold": 100.0,
       "passed": true
@@ -43,7 +42,6 @@
       "score": 100.0,
       "threshold": 100,
       "tool_evidence": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 66 files, 160 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken.\n",
-      "evidence_file": ".sessi-work/round_1/tools/architecture_constraints.txt",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/architecture_constraints_harness.txt",
       "effective_threshold": 100.0,
@@ -88,16 +86,16 @@
     "type_safety": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "d47867ccdb53dbeaa5bf3eac28e814c6b611e9296edca72ed6f7fcb63eb489a4",
+      "sha256": "12ea00dbc85b9d8cd7c47120456d646a1c592dcd7e11604c04ca00aa205d8af3",
       "bytes": 250,
-      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798391485163\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.261\n    }\n}"
+      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798391734892\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.254\n    }\n}"
     },
     "test_coverage": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "476470d47ebfccfb46cc297dacc3db96d0fbfe48558730fab960e449405d923a",
-      "bytes": 488,
-      "head": "======================== 37 passed, 1 warning in 1.75s =========================\nName                                                  Stmts   Miss  Cover\n-------------------------------------------------------------------------\n__main__.py                 45      9    80%\napi/deps.py                 33      0   100%\nrepository/key_repo.py      16      0   100%\nservice/auth.py             28      0   100%\n-------------------------------------------------------------------------\nTOTAL"
+      "sha256": "3f3c36393e3f87a1be3be1cf9ff60dad1beb12590e06168f8189a7c738f4a7fb",
+      "bytes": 482,
+      "head": "Name                                           Stmts   Miss  Cover\n------------------------------------------------------------------\n03-development/src/taskq_api/api/deps.py          33      0   100%\n03-development/src/taskq_api/service/auth.py      28      0   100%\n------------------------------------------------------------------\nTOTAL                                             61      0   100%\n======================== 37 passed, 1 warning in 1.78s ========================="
     },
     "architecture_constraints": {
       "source": "tool_evidence (inline)",
@@ -107,7 +105,7 @@
       "head": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 66 files, 160 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken."
     }
   },
-  "composite_score": 98.16,
+  "composite_score": 100.0,
   "verdict": "PASS",
   "passed": true,
   "spec_undelivered": [],
