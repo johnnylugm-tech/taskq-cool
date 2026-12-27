@@ -507,12 +507,14 @@ def test_fr07_v3_data_move_failure_keeps_v2_revision_and_data(db):
 
 
 _INTEGERS = st.integers(min_value=-(2**63), max_value=2**63 - 1)
+# Output tails never hold a NUL: ``service.runner`` replaces it on capture.
+_TAILS = st.text(st.characters(codec="utf-8", exclude_characters="\0"), max_size=40)
 _RESULT_ROWS = st.fixed_dictionaries(
     {
         "task": st.integers(min_value=0, max_value=2),
         "exit_code": st.none() | _INTEGERS,
-        "stdout_tail": st.text(max_size=40),
-        "stderr_tail": st.text(max_size=40),
+        "stdout_tail": _TAILS,
+        "stderr_tail": _TAILS,
         "duration_ms": _INTEGERS,
         "finished_at": st.datetimes().map(lambda at: at.isoformat(" ", "microseconds")),
     }

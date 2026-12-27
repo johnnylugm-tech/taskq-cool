@@ -30,14 +30,18 @@ async def _collect(stream: asyncio.StreamReader, buffer: bytearray) -> None:
 
 
 def _tail(buffer: bytearray) -> str:
-    """Decode and redact; a line cut by truncation is dropped first."""
+    """Decode and redact; a line cut by truncation is dropped first.
+
+    NUL becomes U+FFFD, like an undecodable byte: the text columns the tail is
+    stored in do not carry it (PostgreSQL rejects it).
+    """
     data = bytes(buffer)
     if len(data) > TAIL_LIMIT:
         # The extra leading byte keeps a tail that starts on a line boundary.
         data = data.partition(b"\n")[2]
         if not data:
             return REDACTED
-    return redact(data.decode(errors="replace"))
+    return redact(data.decode(errors="replace").replace("\0", "\ufffd"))
 
 
 def _child_env() -> dict[str, str]:

@@ -25,6 +25,8 @@ Contract GREEN must satisfy (beyond SAD sections 2.2 and 3.3):
 
 import asyncio
 import logging
+import shlex
+import sys
 import threading
 import time
 import uuid
@@ -603,3 +605,16 @@ def test_fr02_task_repository_add_list_and_delete(harness):
         assert uow.tasks.delete(task.id) is True
         assert uow.tasks.delete(task.id) is False
         assert uow.tasks.get(task.id) is None
+
+
+def test_fr02_nul_bytes_in_output_are_replaced():
+    """A NUL cannot be stored: PostgreSQL text rejects it and SQLite's JSON
+    functions (seen on 3.40.1) cut the value there, losing data on downgrade."""
+    script = "import os; os.write(1, b'ab\\x00cd'); os.write(2, b'\\x00')"
+
+    result = asyncio.run(
+        runner.run_command(shlex.join([sys.executable, "-c", script]), 30.0)
+    )
+
+    assert result.stdout_tail == "ab\ufffdcd"
+    assert result.stderr_tail == "\ufffd"
