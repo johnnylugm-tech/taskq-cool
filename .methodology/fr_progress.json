@@ -1,6 +1,6 @@
 {
   "phase": 8,
-  "updated_at": "2026-12-27T17:21:59Z",
+  "updated_at": "2026-12-27T17:25:10Z",
   "frs": {
     "FR-01": {
       "status": "gate1_pass",
@@ -34,9 +34,9 @@
     },
     "FR-06": {
       "status": "gate1_pass",
-      "score": 99.69,
-      "phase": 7,
-      "timestamp": "2026-12-27T15:02:22Z"
+      "score": 99.72,
+      "phase": 8,
+      "timestamp": "2026-12-27T17:25:10Z"
     },
     "FR-07": {
       "status": "gate1_pass",
