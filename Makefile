@@ -16,7 +16,7 @@ verify-system:
 	port=$$($(PYTHON) -c "import socket; s = socket.socket(); s.bind(('127.0.0.1', 0)); print(s.getsockname()[1])"); \
 	export TASKQ_DB_URL="$$db" PYTHONPATH="$(SRC)$${PYTHONPATH:+:$$PYTHONPATH}"; \
 	$(PYTHON) -m uvicorn taskq_api.app:app --host 127.0.0.1 --port $$port & server=$$!; \
-	$(PYTHON) 05-verification/smoke.py "http://127.0.0.1:$$port" /healthz /readyz; \
+	$(PYTHON) scripts/smoke.py "http://127.0.0.1:$$port" /healthz /readyz; \
 	kill $$server; wait $$server || test $$? -eq 143; server=; \
 	$(PYTHON) -m alembic downgrade base; \
 	$(PYTHON) -m alembic upgrade head; \

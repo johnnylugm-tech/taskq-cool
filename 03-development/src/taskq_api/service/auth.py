@@ -14,6 +14,7 @@ from taskq_api.models.domain import ApiKey, Scope
 from taskq_api.repository.session import UnitOfWork
 
 KEY_BYTES = 32
+SCOPE_NAMES = tuple(scope.value for scope in Scope)
 _SCOPE_RANK = {Scope.READ: 1, Scope.WRITE: 2, Scope.ADMIN: 3}
 
 
@@ -21,7 +22,7 @@ def _sha256_hex(plaintext: str) -> str:
     return hashlib.sha256(plaintext.encode()).hexdigest()
 
 
-def create_key(uow: UnitOfWork, scope: Scope) -> str:
+def create_key(uow: UnitOfWork, scope: Scope | str) -> str:
     """Store a new key's digest and return the plaintext, once. [FR-03]
 
     Citations: SPEC.md#L104-L105
@@ -31,7 +32,7 @@ def create_key(uow: UnitOfWork, scope: Scope) -> str:
         ApiKey(
             id=str(uuid.uuid4()),
             key_hash=_sha256_hex(plaintext),
-            scope=scope,
+            scope=Scope(scope),
             created_at=datetime.now(timezone.utc),
         )
     )

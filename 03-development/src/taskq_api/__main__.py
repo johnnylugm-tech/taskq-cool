@@ -8,7 +8,6 @@ import sys
 
 from taskq_api.config import load_settings
 from taskq_api.errors import NotReadyError
-from taskq_api.models.domain import Scope
 from taskq_api.repository import schema_state
 from taskq_api.repository.session import (
     SessionFactory,
@@ -40,7 +39,7 @@ def _create_key(args: argparse.Namespace) -> int:
     """
     factory = _session_factory()
     with session_scope(factory) as uow:
-        plaintext = auth.create_key(uow, Scope(args.scope))
+        plaintext = auth.create_key(uow, args.scope)
     # Printed after the commit, so a shown key is always a stored one.
     sys.stdout.write(plaintext + "\n")
     return 0
@@ -68,7 +67,7 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     key = commands.add_parser("key", help="manage API keys")
     actions = key.add_subparsers(required=True)
     create = actions.add_parser("create", help="create a key and print it once")
-    create.add_argument("--scope", required=True, choices=[s.value for s in Scope])
+    create.add_argument("--scope", required=True, choices=auth.SCOPE_NAMES)
     create.set_defaults(handler=_create_key)
     check = commands.add_parser("healthcheck", help="exit non-zero unless ready")
     check.set_defaults(handler=_healthcheck)
