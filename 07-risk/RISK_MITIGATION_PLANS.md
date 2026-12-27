@@ -1,0 +1,164 @@
+# Risk Mitigation Plans: taskq-cool
+
+Date: 2026-12-27. Commit: 89624da.
+
+Owner is the role "Project owner"; no individual has been assigned in the repository. Target dates for open risks are proposals and are not yet approved.
+
+## Formal plans (HIGH: inherent L x I >= 9)
+
+### R1: v3 data migration loses data
+
+- Score: 3 x 4 = 12 (HIGH); residual 2 x 4 = 8; status Open
+- Strategy: Mitigate: column-by-column round-trip test; add a PostgreSQL run
+- Action: Run the upgrade/downgrade round trip against PostgreSQL; back up the database before any v3 upgrade or downgrade
+- Verification: Column-by-column comparison passes on PostgreSQL
+- Contingency: Restore the backup
+- Owner: Project owner
+- Deadline: 2027-01-15 (proposed)
+- Citations: SPEC.md#L391; 03-development/src/migrations/versions/v3_split_results.py#L75-L106; 03-development/tests/test_fr07.py#L331. The tests use a SQLite file (test_fr07.py#L101), so the PostgreSQL statements (v3_split_results.py#L32-L43, #L60-L71) are not exercised
+
+### R3: API key disclosure
+
+- Score: 3 x 4 = 12 (HIGH); residual 1 x 4 = 4; status Closed
+- Strategy: Mitigate: SHA-256 storage, constant-time compare, plaintext printed once
+- Action: Keep hash-only storage; rotate any key suspected of disclosure
+- Verification: test_fr03.py and gitleaks pass each release
+- Contingency: Revoke the key and issue a new one
+- Owner: Project owner
+- Deadline: Implemented 2026-12-27; re-verify at each release
+- Citations: SPEC.md#L393; 03-development/src/taskq_api/service/auth.py#L55; 03-development/tests/test_fr03.py#L163, #L188, #L269
+
+### R4: 403 reveals whether a resource exists
+
+- Score: 3 x 3 = 9 (HIGH); residual 1 x 3 = 3; status Closed
+- Strategy: Avoid: authorize before any resource lookup
+- Action: Keep the single authorization gate; every new /v1 route declares a scope
+- Verification: test_fr04.py#L218 passes
+- Contingency: Patch the route and review access logs
+- Owner: Project owner
+- Deadline: Implemented 2026-12-27; re-verify at each release
+- Citations: SPEC.md#L394; 03-development/src/taskq_api/api/deps.py#L60-L78; 03-development/tests/test_fr04.py#L218
+
+### R5: N+1 queries collapse on large tables
+
+- Score: 4 x 4 = 16 (HIGH); residual 2 x 4 = 8; status Closed
+- Strategy: Mitigate: SQL statement-count assertions. The list query reads no relationship, so no selectinload/joinedload is present (SPEC.md#L127)
+- Action: Keep statement-count tests; add selectinload/joinedload with any new relationship read
+- Verification: test_fr06.py#L310 and test_nfr_performance.py#L84 pass
+- Contingency: Revert the change that added per-row queries
+- Owner: Project owner
+- Deadline: Implemented 2026-12-27; re-verify at each release
+- Citations: SPEC.md#L395; 03-development/src/taskq_api/repository/task_repo.py#L70-L87; 03-development/tests/test_fr06.py#L310; 03-development/tests/integration/test_nfr_performance.py#L84
+
+### R6: Error body leaks internals
+
+- Score: 4 x 3 = 12 (HIGH); residual 1 x 3 = 3; status Closed
+- Strategy: Avoid: fixed RFC 7807 fields; exception text goes only to the redacting log
+- Action: Keep fixed problem fields; review any new detail string
+- Verification: FR-10 tests pass
+- Contingency: Replace the detail with a fixed text
+- Owner: Project owner
+- Deadline: Implemented 2026-12-27; re-verify at each release
+- Citations: SPEC.md#L396; 03-development/src/taskq_api/api/problems.py#L32-L39, #L63-L71
+
+### R7: Swallowed CancelledError hangs shutdown
+
+- Score: 3 x 3 = 9 (HIGH); residual 1 x 3 = 3; status Closed
+- Strategy: Mitigate: re-raise, with test assertions. Code-reading note, not reproduced: runner.py#L99-L100 suppresses CancelledError after completion.cancel() and could absorb an outer cancel arriving at that await
+- Action: Keep re-raise tests; write a test for an outer cancel during the reap at runner.py#L99-L100
+- Verification: New test shows CancelledError propagates
+- Contingency: Change the reap to re-raise a pending cancel
+- Owner: Project owner
+- Deadline: Implemented 2026-12-27; re-verify at each release
+- Citations: SPEC.md#L397; 03-development/src/taskq_api/service/runner.py#L96-L100; 03-development/tests/test_fr08.py#L291; 03-development/tests/test_nfr.py#L209
+
+### R8: Task timeout leaves an orphan process
+
+- Score: 3 x 3 = 9 (HIGH); residual 1 x 3 = 3; status Closed
+- Strategy: Mitigate: kill the process group and reap with a bound. The reader-error path is tracked as R14
+- Action: Keep process-group kill and timeout tests
+- Verification: test_fr08.py#L277 and #L315 pass
+- Contingency: Restart the service and remove orphans by hand
+- Owner: Project owner
+- Deadline: Implemented 2026-12-27; re-verify at each release
+- Citations: SPEC.md#L398; 03-development/src/taskq_api/service/runner.py#L48-L53, #L90-L100; 03-development/tests/test_fr08.py#L277, #L315
+
+### R9: Migration forgotten after deployment
+
+- Score: 3 x 4 = 12 (HIGH); residual 2 x 3 = 6; status Closed
+- Strategy: Detect: /readyz fails closed when the revision is not head
+- Action: Run migrate before traffic; gate the deployment on /readyz
+- Verification: test_fr09.py#L174 passes
+- Contingency: Run the migration; the instance stays out of rotation until ready
+- Owner: Project owner
+- Deadline: Implemented 2026-12-27; re-verify at each release
+- Citations: SPEC.md#L399; 03-development/src/taskq_api/service/health.py#L20; 03-development/tests/test_fr09.py#L174
+
+### R10: Connection pool exhaustion
+
+- Score: 3 x 3 = 9 (HIGH); residual 2 x 3 = 6; status Closed
+- Strategy: Mitigate: pool_pre_ping and a fixed worker count. Behaviour under load is tracked as R21
+- Action: Measure pool use at the configured concurrency (with R21)
+- Verification: No pool timeout in the load run
+- Contingency: Raise TASKQ_DB_POOL_SIZE or lower TASKQ_MAX_CONCURRENT
+- Owner: Project owner
+- Deadline: Implemented 2026-12-27; re-verify at each release
+- Citations: SPEC.md#L400; 03-development/src/taskq_api/repository/session.py#L47; 03-development/tests/test_fr06.py#L325; 03-development/tests/test_fr08.py#L241
+
+### R11: Incompatible licence from a transitive dependency
+
+- Score: 3 x 3 = 9 (HIGH); residual 1 x 3 = 3; status Closed
+- Strategy: Detect: lock file and full-tree licence test
+- Action: Re-run the licence test whenever requirements.lock changes
+- Verification: test_nfr.py#L354 and #L375 pass
+- Contingency: Pin back or replace the dependency
+- Owner: Project owner
+- Deadline: Implemented 2026-12-27; re-verify at each release
+- Citations: SPEC.md#L401; 03-development/tests/test_nfr.py#L354, #L375
+
+### R18: Task stays reserved (409) after a process kill or failed terminal writes; queued work is lost on restart
+
+- Score: 3 x 3 = 9 (HIGH); residual 3 x 3 = 9; status Open
+- Strategy: Decide on OI-10, then mitigate or formally accept
+- Action: Decide OI-10: design a stale-reservation recovery or accept it and document the delete procedure
+- Verification: Decision recorded in ADR; if implemented, a kill-and-restart test passes
+- Contingency: Delete the stuck task and create it again
+- Owner: Project owner
+- Deadline: 2027-01-15 (proposed)
+- Citations: 02-architecture/SAD.md#L229, #L304; 02-architecture/adr/ADR.md#L154; RELEASE_NOTES.md#L49, #L53
+
+### R21: No concurrency or PostgreSQL performance measurement
+
+- Score: 3 x 3 = 9 (HIGH); residual 3 x 3 = 9; status Open
+- Strategy: Mitigate: load and integration run on PostgreSQL
+- Action: Measure p95 with concurrent requests on PostgreSQL
+- Verification: Results recorded against the NFR-01 limits
+- Contingency: Limit deployment to the measured SQLite sequential profile
+- Owner: Project owner
+- Deadline: 2027-01-15 (proposed)
+- Citations: RELEASE_NOTES.md#L56
+
+### R22: Verification gaps: two test cases without functions, 8 deferred criteria, pragma exemptions, migrations outside import contracts, no branch coverage
+
+- Score: 3 x 3 = 9 (HIGH); residual 3 x 3 = 9; status Open
+- Strategy: Mitigate: add the tests and record results for the deferred criteria
+- Action: Write test functions for TC-FR03-12 and TC-FR10-17; run and record the 8 deferred criteria; review pragma exemptions; add migrations to an import contract; measure branch coverage
+- Verification: Each item has a recorded result
+- Contingency: Carry the remaining items as accepted gaps in the release notes
+- Owner: Project owner
+- Deadline: 2027-01-15 (proposed)
+- Citations: RELEASE_NOTES.md#L33, #L60-L62; .methodology/degradations.jsonl (gate:ac-deferred)
+
+## Response plans (MEDIUM and LOW)
+
+| ID | Level | Action | Verification | Owner | Deadline |
+|---|---|---|---|---|---|
+| R2 | MEDIUM | Keep the SQL concatenation scan and injection test in each release | Scan has 0 hits | Project owner | Ongoing |
+| R12 | MEDIUM | Keep the concurrency tests; repeat on PostgreSQL with R21 | test_fr05.py#L260 passes | Project owner | Ongoing |
+| R13 | MEDIUM | Raise at startup when TASKQ_RATE_PER_SEC <= 0 | Test: load_settings rejects 0 and negative values | Project owner | 2027-01-15 (proposed) |
+| R14 | MEDIUM | In the finally block, kill when process.returncode is None | Test: a raising reader leaves no live child | Project owner | 2027-01-15 (proposed) |
+| R15 | MEDIUM | Set correlation_id_var in _handle_unexpected | Test: the 500 log record field equals the response id | Project owner | 2027-02-15 (proposed) |
+| R16 | LOW | Redact and clear record.stack_info | Test: stack_info=True output holds no secret | Project owner | 2027-02-15 (proposed) |
+| R17 | MEDIUM | Query percentiles by rank with ORDER BY, OFFSET and LIMIT | FR-09 percentile tests pass with bounded rows loaded | Project owner | 2027-02-15 (proposed) |
+| R19 | MEDIUM | Raise at startup when TASKQ_MAX_CONCURRENT < 1 | Test: load_settings rejects 0 | Project owner | 2027-01-15 (proposed) |
+| R20 | MEDIUM | Decide on pagination for runs, then implement it | Test: response size is bounded | Project owner | 2027-02-15 (proposed) |

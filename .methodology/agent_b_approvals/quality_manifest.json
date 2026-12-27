@@ -1,0 +1,20 @@
+{
+  "fr": "quality_manifest",
+  "review_status": "APPROVE",
+  "reason": "The Gate 4 entry records score 98.3, quality_complete true and no open critical or high findings. The score agrees with the weighted sum of the Gate 4 dimension scores (98.302, weights totalling 1.00). All 10 Gate 1 entries are complete and match the quality report, consistent with the verification report's 10 of 10 pass summary and the baseline's per-FR table.",
+  "citations": [
+    ".methodology/quality_manifest.json:330",
+    ".methodology/quality_manifest.json:331",
+    ".methodology/quality_manifest.json:334",
+    "05-verification/VERIFICATION_REPORT.md:13",
+    "05-verification/BASELINE.md:28"
+  ],
+  "docs_embedded": [
+    "QUALITY_REPORT.md",
+    "RELEASE_NOTES.md",
+    "FINAL_SIGN_OFF.md",
+    "VERIFICATION_REPORT.md"
+  ],
+  "confidence": 0.9,
+  "gaps": []
+}
