@@ -504,3 +504,46 @@ def test_fr08_delete_queued_task_skips_claim(env, spawns):
     assert _status(app, blocker) == "done"
     assert _count(app, TaskRow, TaskRow.id == queued) == 0
     assert _count(app, TaskResultRow, TaskResultRow.task_id == queued) == 0
+
+
+def test_fr08_workers_run_inside_a_task_group(env, spawns, monkeypatch):
+    # SPEC.md#L147: background execution is managed by asyncio.TaskGroup.
+    max_concurrent = 2
+    grouped = []
+
+    class RecordingGroup(asyncio.TaskGroup):
+        def create_task(self, coro, **kwargs):
+            grouped.append(super().create_task(coro, **kwargs))
+            return grouped[-1]
+
+    monkeypatch.setattr(asyncio, "TaskGroup", RecordingGroup)
+    app = env.app(max_concurrent=str(max_concurrent))
+
+    async def scenario():
+        async with _serving(app) as client:
+            task_id = _seed(app, "true")
+            await _run(client, task_id)
+            await _eventually(lambda: _status(app, task_id) == "done", "the run")
+
+    asyncio.run(scenario())
+
+    assert len(grouped) == max_concurrent
+    assert all(worker.done() for worker in grouped)
+
+
+def test_fr08_task_timeout_is_enforced_by_wait_for(spawns, monkeypatch):
+    # SPEC.md#L149: the task timeout is implemented with asyncio.wait_for.
+    task_timeout = 0.2
+    limits = []
+    real_wait_for = asyncio.wait_for
+
+    async def recording_wait_for(awaitable, timeout):
+        limits.append(timeout)
+        return await real_wait_for(awaitable, timeout)
+
+    monkeypatch.setattr(asyncio, "wait_for", recording_wait_for)
+
+    result = asyncio.run(run_command("sleep 30", task_timeout))
+
+    assert result.timed_out
+    assert limits == [task_timeout]
