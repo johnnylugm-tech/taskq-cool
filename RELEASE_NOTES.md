@@ -1,91 +1,62 @@
-# Release Notes
+# Release Notes: taskq-cool
 
-> **Generated**: 2026-12-27 13:23:04 UTC
-> **Version**: development
+- **Version**: no semantic version is declared; this release is identified by the tag `gate4-20261227-score98`
+- **Date**: 2026-12-27
+- **Release commit**: `6b51f10` (`release(P6): Gate4 PASS score=98.3 — pipeline complete`)
+- **Gate 4 composite score**: 98.3 / 100 (`.methodology/quality_manifest.json`, `gate_results.gate4.score`)
+- **Prior release**: none tagged; these notes describe the first release
+- **Quality detail**: `06-quality/QUALITY_REPORT.md`
 
----
+## Functional requirements
 
-## Quality Score
-- **Gate 4**: 98.3/100
+| FR | Feature | Gate 1 score |
+|----|---------|--------------|
+| FR-01 | Task CRUD, validation, cursor pagination | 99.7 |
+| FR-02 | Task execution and run history | 99.03 |
+| FR-03 | API key authentication | 98.16 |
+| FR-04 | Scope authorization | 100.0 |
+| FR-05 | Per-key rate limiting | 99.22 |
+| FR-06 | Repository layer and transactions | 99.69 |
+| FR-07 | Three-revision database migrations | 100.0 |
+| FR-08 | Background executor, graceful drain, timeout | 99.12 |
+| FR-09 | Health, readiness, metrics | 100.0 |
+| FR-10 | Problem+json errors and correlation id | 99.35 |
 
----
+## Fixes made before release
 
-## Features
+- `b793555` fix(executor): keep a finished run's result through drain and a transient lock
+- `ab118d2` fix(runner): bound terminal reap so an escaped descendant cannot hang a worker
+- `74a741c` fix(FR-01,FR-06): duplicate name is 409; one Session per API request
 
-- feat(FR-10): Gate1 PASS — score=99.3 [phase=5]
-- feat(FR-09): Gate1 PASS — score=100.0 [phase=5]
-- feat(FR-08): Gate1 PASS — score=99.1 [phase=5]
-- feat(FR-07): Gate1 PASS — score=100.0 [phase=5]
-- feat(FR-06): Gate1 PASS — score=99.7 [phase=5]
-- feat(FR-05): Gate1 PASS — score=99.2 [phase=5]
-- feat(FR-04): Gate1 PASS — score=100.0 [phase=5]
-- feat(FR-03): Gate1 PASS — score=98.2 [phase=5]
-- feat(FR-02): Gate1 PASS — score=99.0 [phase=5]
-- feat(FR-01): Gate1 PASS — score=99.7 [phase=5]
-- feat(FR-01): Gate1 PASS — score=99.7 [phase=5]
-- feat(P4-pre-gate3): all 10 FR(s) Gate1 re-eval PASS; ready for Gate 3
-- feat(P4-pre-gate3): all 10 FR(s) Gate1 re-eval PASS; ready for Gate 3
-- feat(FR-10): Gate1 PASS — score=99.3 [phase=4]
-- feat(FR-09): Gate1 PASS — score=100.0 [phase=4]
-- feat(FR-08): Gate1 PASS — score=100.0 [phase=4]
-- feat(FR-07): Gate1 PASS — score=100.0 [phase=4]
-- feat(FR-06): Gate1 PASS — score=99.7 [phase=4]
-- feat(FR-05): Gate1 PASS — score=99.2 [phase=4]
-- feat(FR-04): Gate1 PASS — score=100.0 [phase=4]
+## Quality evidence
 
-## Bug Fixes
+- Line coverage: 100% of 986 statements, 223 tests passed (`.methodology/gate4_result.json`, `test_coverage`). Branch coverage was not measured.
+- Integration-suite line coverage: 90%, 29 passed (`gate4_result.json`, `integration_coverage`).
+- Mutation score: 98.2 (216 killed, 4 survived) over 17 files in `repository/` and `service/`, excluding `__init__.py` and `orm.py` (`.methodology/mutation_score.json`).
 
-- fix(executor): keep a finished run's result through drain and a transient lock
-- fix(runner): bound terminal reap so an escaped descendant cannot hang a worker
-- fix(FR-01,FR-06): duplicate name is 409; one Session per API request
-- fix(FR-05): address Gate1 failing dims
-- fix(FR-02): address Gate1 failing dims
-- fix(FR-01): address Gate1 failing dims
+## Known limitations
 
-## Enhancements
+### Open bug-hunt findings (`.methodology/bug_hunt_report.json`)
 
-- refactor(P3): keep the CLI within SAD layering; move smoke driver to scripts/
-- refactor(FR-10): IMPROVE
-- refactor(FR-09): IMPROVE
-- refactor(FR-08): IMPROVE
-- refactor(FR-07): IMPROVE
-- refactor(FR-06): IMPROVE
-- refactor(FR-05): IMPROVE
-- refactor(FR-04): IMPROVE
-- refactor(FR-03): IMPROVE
-- refactor(FR-02): IMPROVE
-- refactor(FR-01): IMPROVE
+- Medium (FR-05): `TASKQ_RATE_PER_SEC=0` causes a division by zero in `service/ratelimit.py`; an over-limit request returns 500 instead of 429.
+- Medium (FR-08): a stream reader error in `service/runner.py` can skip the process kill and leave a subprocess.
+- Low: 500-error logs carry `correlation_id` `-`.
+- Low: the log redaction filter leaves `record.stack_info`.
+- Low: latency percentiles load the whole results table into memory.
 
-## Other
+### Design limitations
 
-- chore(state): record phase 5 completion
-- handover: advance to Phase 6
-- docs(P5): BASELINE.md — review baseline checkpoint
-- chore(p5): baseline + verification-report artifacts
-- chore: phase 4 clean-up
-- chore(state): record phase 4 completion
-- handover: advance to Phase 5
-- test(P4): Gate3 PASS score=98.6 — full test suite
-- chore(p4): test-plan + coverage + bug-hunt artifacts
-- chore(state): record phase 3 completion
-- handover: advance to Phase 4
-- chore: update harness to c5ea13a (criteria reviewer turn budget)
-- test(FR-05): assert Retry-After is expressed in seconds
-- test(FR-08): assert the TaskGroup and wait_for mechanisms SPEC names
-- build(P3): pin the six dev dependencies in requirements-dev.txt
-- test(RED): failing test for FR-10
-- test(FR-09): add coverage tests and pragma exclusions
-- test(RED): failing test for FR-09
-- test(FR-08): mirror TEST_SPEC SAD33 delete sub-assertions
-- test(RED): failing test for FR-08
+- The run queue is in memory and per process. Queued work is not resumed after a restart, and a killed process can leave a task reserved (ADR, OI-10).
 
----
+### Raised by the Gate 4 challenge review (from code reading, not reproduced)
 
-## Known Issues
+- A task can also stay reserved if both terminal result writes fail.
+- `TASKQ_MAX_CONCURRENT=0` is accepted and starts no workers.
+- `GET /v1/tasks/{id}/runs` is not paginated.
+- Performance was measured with sequential requests on SQLite only; there is no concurrency or PostgreSQL measurement.
 
-> See `06-quality/QUALITY_REPORT.md` for detailed defect tracking.
-> See `07-risk/RISK_REGISTER.md` for risk-mitigation status.
+### Test and verification gaps
 
----
-
-_Report auto-generated by harness-methodology/scripts/generate_release_notes.py_
+- TC-FR03-12 (P0) and TC-FR10-17 (P1) have no test function.
+- The Error Handling score judged 8 files; 27 carry `pragma: no error-handling` and are not scored.
+- `migrations/` is outside every import-linter contract.
