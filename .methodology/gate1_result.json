@@ -1,8 +1,8 @@
 {
   "gate": 1,
   "phase": 5,
-  "fr_id": "FR-01",
-  "overall_score": 99.7,
+  "fr_id": "FR-02",
+  "overall_score": 99.03,
   "quality_complete": true,
   "rounds_used": 1,
   "breakdown": {
@@ -18,7 +18,7 @@
     "type_safety": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798374265853\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.255\n    }\n}\n\n",
+      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798374515449\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.258\n    }\n}\n\n",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/type_safety_harness.txt",
       "effective_threshold": 100.0,
@@ -27,13 +27,13 @@
     "test_coverage": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "============================= test session starts ==============================\nplatform darwin -- Python 3.11.15, pytest-8.4.2, pluggy-1.6.0\n======================== 52 passed, 1 warning in 5.15s =========================\nName                                                   Stmts   Miss  Cover   Missing\n------------------------------------------------------------------------------------\n03-development/src/taskq_api/api/schemas.py               40      0   100%\n03-development/src/taskq_api/api/tasks.py                 25      0   100%\n03-development/src/taskq_api/models/validation.py         13      0   100%\n03-development/src/taskq_api/repository/task_repo.py      54      2    96%   156-157\n03-development/src/taskq_api/service/tasks.py             35      0   100%\n------------------------------------------------------------------------------------\nTOTAL                                                    167      2    99%\n",
-      "tests_passed": 52,
+      "tool_evidence": "======================== 66 passed, 1 warning in 9.04s =========================\nName                                                     Stmts   Miss  Cover\n----------------------------------------------------------------------------\napi/runs.py                    15      0   100%\nrepository/result_repo.py      18      2    89%\nrepository/task_repo.py        54      2    96%\nservice/executor.py            89      3    97%\nservice/runner.py              50      3    94%\nservice/runs.py          ",
+      "tests_passed": 66,
       "tests_failed": 0,
       "tests_skipped": 0,
-      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-01.txt",
+      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-02.txt",
       "coverage_scope": "per_fr",
-      "coverage_scope_fr": "FR-01",
+      "coverage_scope_fr": "FR-02",
       "score_source": "framework",
       "effective_threshold": 100.0,
       "passed": true
@@ -86,16 +86,16 @@
     "type_safety": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "169d865c46df796df10c84e43d666fb4be11bf84602942192d6796cb92b616bb",
+      "sha256": "a95ecda9e54001cd6160935623ce26ed9298a569ec4fa91dfa5cadedb2e67f2b",
       "bytes": 250,
-      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798374265853\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.255\n    }\n}"
+      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798374515449\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.258\n    }\n}"
     },
     "test_coverage": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "42c622a5112c4c32a05fde103ab88a1249f6f6e1d2f458a85d19163a70191b1d",
-      "bytes": 938,
-      "head": "============================= test session starts ==============================\nplatform darwin -- Python 3.11.15, pytest-8.4.2, pluggy-1.6.0\n======================== 52 passed, 1 warning in 5.15s =========================\nName                                                   Stmts   Miss  Cover   Missing\n------------------------------------------------------------------------------------\n03-development/src/taskq_api/api/schemas.py               40      0   100%\n03-development/src/taskq_api/api/tasks.py                 25      0   100%\n03-development/src/taskq_api/models/validation.py         13      0   100%\n03-development/src/taskq_api/repository/task_repo.py      54      2    96%   156-157\n03-development/src/taskq_api/service/tasks.py             35      0   100%\n------------------------------------------------------------------------------------\nTOTAL                                                    167      2    99%"
+      "sha256": "6c1397188c889ae0a4a6e6ec9f33719512176bb6563206fc501fea61c86aa49d",
+      "bytes": 490,
+      "head": "======================== 66 passed, 1 warning in 9.04s =========================\nName                                                     Stmts   Miss  Cover\n----------------------------------------------------------------------------\napi/runs.py                    15      0   100%\nrepository/result_repo.py      18      2    89%\nrepository/task_repo.py        54      2    96%\nservice/executor.py            89      3    97%\nservice/runner.py              50      3    94%\nservice/runs.py"
     },
     "architecture_constraints": {
       "source": "tool_evidence (inline)",
@@ -105,7 +105,7 @@
       "head": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 66 files, 160 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken."
     }
   },
-  "composite_score": 99.7,
+  "composite_score": 99.03,
   "verdict": "PASS",
   "passed": true,
   "spec_undelivered": [],
