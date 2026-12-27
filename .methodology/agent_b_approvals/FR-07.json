@@ -1,51 +1,30 @@
 {
-  "review_status": "REJECT",
-  "reason": "SPEC.md:137 has two clauses not properly enforced. No assertion fails if task_tags is not many-to-many (test_fr07.py:322 gives each task only one tag). The v2 downgrade 'v1 data unaffected' clause is checked only for tasks.name (test_fr07.py:230). Mapped: v1 create/drop -> 200-208; v2 tables and unique name -> 228-229, 231-234; v3 move, restore and drop -> 247-258, 278-283; upgrade head and downgrade base -> 294, 301-302; round trip -> 338, 340; DROP TABLE ban -> 370; offline SQL -> 398. This is from reading the tests and migrations; no tests or mutations were run.",
+  "review_status": "APPROVE",
+  "reason": "Every FR-07 clause has an assertion that would fail if it were violated (file is 03-development/tests/test_fr07.py; its 14 tests passed when run). Each revision's downgrade: lines 170, 181 and 192 check the revision reached, and the effects are checked separately. v1 create and drop: 202-210. v2 tags and task_tags: 254; many-to-many links: 241; unique tasks.name: 255; new tables dropped: 257; index dropped: 259 raises IntegrityError if it survives; v1 data unchanged column by column: 251. v3 split and data move: 273-283; original column removed: 284; reverse move without loss: 304 and 309; task_results dropped: 306. upgrade head and downgrade base succeed: 320-321 and 327-328. Round trip head, downgrade -1, head with column-by-column equality: 364, guarded against empty results by 366. No destructive DROP TABLE shortcut: 395, with the real downgrade effects covered by 251, 257 and 309. Offline SQL generation plus assertions: 411-426 for upgrade and 436-442 for downgrade. No assertion read was inverted or vacuous for the clause it is mapped to.",
   "citations": [
-    "SPEC.md:137",
-    "SPEC.md:136",
-    "SPEC.md:138",
-    "SPEC.md:140-143",
-    "03-development/tests/test_fr07.py:200-208",
-    "03-development/tests/test_fr07.py:228-234",
-    "03-development/tests/test_fr07.py:247-258",
-    "03-development/tests/test_fr07.py:278-283",
-    "03-development/tests/test_fr07.py:301-302",
+    "SPEC.md:130-143",
+    "03-development/tests/test_fr07.py:170",
+    "03-development/tests/test_fr07.py:181",
+    "03-development/tests/test_fr07.py:192",
+    "03-development/tests/test_fr07.py:202-210",
+    "03-development/tests/test_fr07.py:241",
+    "03-development/tests/test_fr07.py:251-260",
+    "03-development/tests/test_fr07.py:273-284",
+    "03-development/tests/test_fr07.py:304-309",
     "03-development/tests/test_fr07.py:320-328",
-    "03-development/tests/test_fr07.py:338-340",
-    "03-development/tests/test_fr07.py:354-370",
-    "03-development/tests/test_fr07.py:386-398"
+    "03-development/tests/test_fr07.py:364-366",
+    "03-development/tests/test_fr07.py:395",
+    "03-development/tests/test_fr07.py:411-442"
   ],
   "docs_embedded": [
     "SPEC.md"
   ],
   "gaps": [
     {
-      "severity": "medium",
-      "evidence_type": "methodology_artifact",
-      "canonical_ref": "SPEC.md:137",
-      "message": "Many-to-many is not asserted. The only task_tags insert (test_fr07.py:322) links each task to a single shared tag. A task_tags table with primary key or unique constraint on task_id alone would pass every test. Fix: give one task two tags and one tag two tasks, then assert that all the links persist.",
-      "fr_id": "FR-07"
-    },
-    {
-      "severity": "medium",
-      "evidence_type": "methodology_artifact",
-      "canonical_ref": "SPEC.md:137",
-      "message": "'v2 downgrade does not affect v1 data' is checked only by name membership (test_fr07.py:230). A v2 downgrade that rewrote tasks.command, status or result_json, or deleted api_keys rows, would pass. The round trip only goes v3->v2, so it does not cover this. Fix: seed tasks and api_keys at v1 or v2 and assert full row equality before and after downgrade to v1.",
-      "fr_id": "FR-07"
-    },
-    {
       "severity": "low",
-      "evidence_type": "methodology_artifact",
-      "canonical_ref": "SPEC.md:142",
-      "message": "The DROP TABLE scan (test_fr07.py:354-370) reads only string literals inside the execute() call node. SQL held in a variable or module constant is missed, e.g. SQL='DROP TABLE x'; op.execute(SQL). v3_split_results.py already passes SQL to op.execute this way (_SPLIT, _MERGE).",
-      "fr_id": "FR-07"
-    },
-    {
-      "severity": "low",
-      "evidence_type": "methodology_artifact",
-      "canonical_ref": "SPEC.md:143",
-      "message": "Offline SQL is generated and asserted for upgrade only, and only CREATE TABLE statements are effectively checked (test_fr07.py:397-398). Nothing asserts the offline data-move INSERT, the unique name index, the result_json column drop, or any offline downgrade SQL.",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "SPEC.md:136",
+      "message": "SPEC says v1 creates tasks and api_keys and drops those two. The tests also require a third table, rate_buckets (test_fr07.py:45 and 202-210), and the migration cites SAD for it. The two tables SPEC names are still fully asserted, so this does not hide a violation.",
       "fr_id": "FR-07"
     }
   ],
@@ -72,12 +51,12 @@
       "test_fr07_each_revision_downgrade_works": "aed5fbd100d5870ed4fcae1caac74ba10ccddb1871f42a7587fc169949e7c62f",
       "test_fr07_each_revision_downgrade_works_v2": "893e4761f5947da24a8c2b97fe35358e7a77d8cf56cea8065fc5a8ab670f4521",
       "test_fr07_each_revision_downgrade_works_v3": "8d97cb2e29a48abe39cb3b365a220fd33f9d43af375dad4d788c5315827afc19",
-      "test_fr07_migration_offline_sql_generation": "d29cf325d024e0714a780046bbef3618665e174d4bbfa2d416c7e8665d4d8c78",
-      "test_fr07_migrations_have_no_destructive_drop_table_shortcut": "cc8bfd7cbd1a6f5056068a97ac0c904ed2513c6c21684d93c3f51b3f5fb16306",
+      "test_fr07_migration_offline_sql_generation": "d5cca4ca883ec960db81a33f09b345bb159f93a95950ab4f41428b5eab612845",
+      "test_fr07_migrations_have_no_destructive_drop_table_shortcut": "72ded15969dee48fb0a7dcbe403552a17688c420684d4dbdb567a16f521c26f4",
       "test_fr07_round_trip_preserves_sample_data_column_by_column": "453613e3f1c967c8990a21d56ed0c6e4cabb9d9cfad352fcf89e714c028ae5ae",
       "test_fr07_upgrade_head_and_downgrade_base_leave_no_tables": "259465d7b64ddeaa8d9d2a387032abcb8004d30645994e775ac2c69e4f8c3eab",
       "test_fr07_v1_upgrade_and_downgrade_tasks_api_keys": "0a770aa43528ca7a927a7d7dcf661cef102e4405bea589bd362094bb9830c292",
-      "test_fr07_v2_adds_tags_and_unique_name_index_downgrade_keeps_v1_data": "a91df4cc9f99e318c9525b6781f2c4a0b473b5a6b19212e81d66fd73b350ce4b",
+      "test_fr07_v2_adds_tags_and_unique_name_index_downgrade_keeps_v1_data": "8800b99af9dda4639d7f4ec27ae70af4b51bfdba2dac5e84aeca8e7c9ebbbfbd",
       "test_fr07_v3_data_move_failure_keeps_v2_revision_and_data": "1086168cc106d0474887b1e762fe02eabd1a41710431befbcd2f4b71f2177697",
       "test_fr07_v3_downgrade_restores_result_json_without_loss": "5b1836e7fb98e1f754e99585d03ae6ee0fef896fe04d19cd5f7462a6a11b2360",
       "test_fr07_v3_upgrade_moves_result_json_into_task_results": "5bed701905f75150bf4f86b7befcc6f2567411639b9ae641a8115ac905718e4e"

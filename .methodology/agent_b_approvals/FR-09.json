@@ -1,0 +1,53 @@
+{
+  "review_status": "APPROVE",
+  "reason": "Every FR-09 requirement has an assertion that fails on violation. Healthz with no key and an unreachable DB returns 200 {status:ok} (test_fr09.py:132,136). Readyz with no key returns 200 when the DB is at head (147,150). An unreachable DB gives 503 naming the database (162,169). A one-revision downgrade on the same running app gives 503 naming the migration, so it fails closed (186,190). Metrics rejects a write key with 403 (265,268) and reports status counts (237,240), 429 rejections summed over two keys (243) and p50/p95/p99 values from seeded runs (248,250,252). The 9 tests in the file passed when run.",
+  "citations": [
+    "SPEC.md:156",
+    "SPEC.md:157",
+    "SPEC.md:158",
+    "SPEC.md:160",
+    "03-development/tests/test_fr09.py:126-136",
+    "03-development/tests/test_fr09.py:147-150",
+    "03-development/tests/test_fr09.py:162-169",
+    "03-development/tests/test_fr09.py:178-190",
+    "03-development/tests/test_fr09.py:229-252",
+    "03-development/tests/test_fr09.py:265-268"
+  ],
+  "docs_embedded": [
+    "SPEC.md"
+  ],
+  "gaps": [
+    {
+      "severity": "low",
+      "evidence_type": "methodology_artifact",
+      "canonical_ref": "SPEC.md:157",
+      "message": "The failing-check assertions (test_fr09.py:169 and :190) only require the word 'database' or 'migration' to appear in detail. Neither asserts that the other check is absent, so a fixed message naming both on every 503 would pass without saying which one failed.",
+      "fr_id": "FR-09"
+    }
+  ],
+  "criteria_review": {
+    "requirement_path": "SPEC.md",
+    "requirement_digest": "a8b84b0a400934712d9ed47c4544c5643ee07426c351d478eb010b864a7ce6ca",
+    "declared_tests": [
+      "test_fr09_cli_healthcheck_exits_nonzero_when_not_ready",
+      "test_fr09_healthz_returns_200_ok",
+      "test_fr09_metrics_reports_status_counts_latency_quantiles_rejections",
+      "test_fr09_metrics_requires_admin_scope",
+      "test_fr09_readyz_200_when_db_up_and_at_head",
+      "test_fr09_readyz_503_after_downgrade_one_revision",
+      "test_fr09_readyz_503_when_db_unavailable"
+    ],
+    "assertion_digests": {
+      "test_fr09_cli_healthcheck_exits_nonzero_when_not_ready": "1705baff6a476b1780a398cb70267ca5e3b75b26306fdc159eee9d6e4108f047",
+      "test_fr09_healthz_returns_200_ok": "a7b239b1d5f520399f09027814ebce220d7729f33fdc12ceadaa45b0e29b383f",
+      "test_fr09_metrics_reports_status_counts_latency_quantiles_rejections": "0d9832059c155b02577ba4555178a24753b2965e03173b0e5901f5d1991abe99",
+      "test_fr09_metrics_requires_admin_scope": "5082a076bba936afc921b9ab16f4801681bd17cfdb2f93ca14356f970fe0ccf0",
+      "test_fr09_readyz_200_when_db_up_and_at_head": "5aaac2bfd13ca1624fd45357c8252243dc1b7ac9c30a4ee332373269ca4f40e9",
+      "test_fr09_readyz_503_after_downgrade_one_revision": "52fc159632060e671de53c05074596cf5fc55916b207bfdf6e3d7ea20aac62c8",
+      "test_fr09_readyz_503_when_db_unavailable": "7f41c6071dd2fefd0158e1b6b5b8297bb694c3c445757f64aef7226e6b22db12"
+    },
+    "test_files": [
+      "03-development/tests/test_fr09.py"
+    ]
+  }
+}

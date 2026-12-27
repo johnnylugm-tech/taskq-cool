@@ -1,0 +1,83 @@
+{
+  "review_status": "APPROVE",
+  "reason": "Each FR-10 clause has a failing assertion in test_fr10.py. Media type: line 113 (via the helper), plus 293 and 308. Six body fields: 115 and 325-328; `type` values: e.g. 135 and 275; `instance`: 329. No leak in `detail`: 344 and 347, plus 398-400 for the whole 500 body. Correlation id: header equals body at 117 and 364, and it appears in the server log at 367 and 419. Code mapping 422/401/403/404/409/429/503/500: status asserts at 132, 149, 171, 188, 210, 234, 254 and 271. None is inverted or vacuous, and all 16 tests pass.",
+  "citations": [
+    "SPEC.md:164",
+    "SPEC.md:165",
+    "SPEC.md:166",
+    "SPEC.md:167",
+    "SPEC.md:168",
+    "03-development/tests/test_fr10.py:113",
+    "03-development/tests/test_fr10.py:115",
+    "03-development/tests/test_fr10.py:117",
+    "03-development/tests/test_fr10.py:132",
+    "03-development/tests/test_fr10.py:149",
+    "03-development/tests/test_fr10.py:171",
+    "03-development/tests/test_fr10.py:188",
+    "03-development/tests/test_fr10.py:210",
+    "03-development/tests/test_fr10.py:234",
+    "03-development/tests/test_fr10.py:254",
+    "03-development/tests/test_fr10.py:271",
+    "03-development/tests/test_fr10.py:329",
+    "03-development/tests/test_fr10.py:344",
+    "03-development/tests/test_fr10.py:347",
+    "03-development/tests/test_fr10.py:367",
+    "03-development/tests/test_fr10.py:398-400",
+    "03-development/tests/test_fr10.py:419"
+  ],
+  "docs_embedded": [
+    "SPEC.md"
+  ],
+  "gaps": [
+    {
+      "severity": "low",
+      "evidence_type": "methodology_artifact",
+      "canonical_ref": "SPEC.md:166",
+      "message": "The no-leak assertions in test_fr10.py cover only the unexpected-exception 500 path. No assertion there would fail if the 503 (unreachable database) or 422 (validation) `detail` started echoing a file path, SQL or schema text. The current implementation uses fixed per-class strings, so this is a regression-coverage gap, not an observed defect.",
+      "fr_id": "FR-10"
+    }
+  ],
+  "criteria_review": {
+    "requirement_path": "SPEC.md",
+    "requirement_digest": "0b12866fa2df149d2e95731bdd7ef5bd954d18d1ba1657f7b7033d85fffd0f96",
+    "declared_tests": [
+      "test_fr10_all_non_2xx_responses_are_problem_json",
+      "test_fr10_all_non_2xx_responses_are_problem_json_405",
+      "test_fr10_correlation_id_in_header_body_and_log",
+      "test_fr10_detail_hides_sql_stack_paths_schema",
+      "test_fr10_problem_body_has_required_fields",
+      "test_fr10_status_to_type_mapping",
+      "test_fr10_status_to_type_mapping_401",
+      "test_fr10_status_to_type_mapping_403",
+      "test_fr10_status_to_type_mapping_404",
+      "test_fr10_status_to_type_mapping_409",
+      "test_fr10_status_to_type_mapping_429",
+      "test_fr10_status_to_type_mapping_500",
+      "test_fr10_status_to_type_mapping_503",
+      "test_fr10_unexpected_exception_returns_500_internal",
+      "test_sec_t10_internal_error_body_is_generic",
+      "test_sec_t12_correlation_id_in_response_and_log"
+    ],
+    "assertion_digests": {
+      "test_fr10_all_non_2xx_responses_are_problem_json": "80384d0bee4e5cbbce5923bc8bd440c8efce2fd931ddbbde90dda01c37e2235d",
+      "test_fr10_all_non_2xx_responses_are_problem_json_405": "bc7875088062c4e3d768797edbf0323af577f1df48cf2ba81bf9dff5f4211461",
+      "test_fr10_correlation_id_in_header_body_and_log": "1f621639f8fbebe37c4ce10841a49507eb6a0510d9de857ae3543c3c5a180ea4",
+      "test_fr10_detail_hides_sql_stack_paths_schema": "f25c3bc52fffc319356dc8f170fc4a2de9c315f536b0ef0cc65e681ab72d61f1",
+      "test_fr10_problem_body_has_required_fields": "d9f421aeeb02f36e92571a6e37583e341939f76ad3589b3ca42c5f2cc5156549",
+      "test_fr10_status_to_type_mapping": "4b746ad52456a02081940ebb72c59230058685e831a0f0a46f76bd936bace828",
+      "test_fr10_status_to_type_mapping_401": "69c9c0f24a160b0d2c5871d079f1e7cd218f7104d6b08e940935560e5e71a2f6",
+      "test_fr10_status_to_type_mapping_403": "957bfb09e223eb42064e858f1756e33459afee02ccab43f289626bf2f3b80c56",
+      "test_fr10_status_to_type_mapping_404": "6075c822ba062531b15947b87fbca4012820062639c7fc1aada5daf1dfff7f55",
+      "test_fr10_status_to_type_mapping_409": "15aa986df63c1e9519dd7c79195d1ae8dd0baaf36646221ca7379b3a5ed46f05",
+      "test_fr10_status_to_type_mapping_429": "606281a2077e530190e0fdb4964f24cddce6738062757556a080a94fb28d24e0",
+      "test_fr10_status_to_type_mapping_500": "129337a65a031ffc6463c048567fc3112505f1e9ffc063dd9781a2ce86664582",
+      "test_fr10_status_to_type_mapping_503": "4f755ea598220dda735a598b140904be4d9e894c68954343d7e5f28341bc84fd",
+      "test_fr10_unexpected_exception_returns_500_internal": "c9632eb249fbca27ffecf7f48bdd0edf42962800daf84bc774e0658b44a94f04",
+      "test_sec_t10_internal_error_body_is_generic": "3e56d684a6ceb731d6c4d6a7f1c0a577400eafd51de50ade4e0f65d856fc992d",
+      "test_sec_t12_correlation_id_in_response_and_log": "bcd8f6e96e2ce4d60c875f69ad4078e41ea536a85f77bb9561e6100ba2d90c21"
+    },
+    "test_files": [
+      "03-development/tests/test_fr10.py"
+    ]
+  }
+}

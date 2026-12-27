@@ -1,46 +1,56 @@
 {
-  "review_status": "REJECT",
-  "reason": "One clause fails: SPEC.md:88 says a name-uniqueness violation returns 422, but test_fr01.py:304 asserts 409, so it fails when that clause holds. SPEC.md:341 and :364 say 409, so SPEC.md contradicts itself. Every other clause in the FR-01 block has an assertion that would fail if violated.",
+  "review_status": "APPROVE",
+  "reason": "Each FR-01 rule in SPEC.md:83-91 has a failing assertion in test_fr01.py (read in full; 28 tests pass). POST: body model at :151, write scope at :164. GET one: all five tasks columns at :177-179, read scope at :185. List: status filter at :205-206, limit at :226, cursor at :228, read scope at :207. DELETE: rows removed at :254-256, single commit at :257, rollback keeps results at :447-449, admin scope at :258. Validation: empty at :264, over 1000 at :270 (1000 accepted at :276), blacklist at :282 and :498-528, HTTP 422 problem+json at :293-294, duplicate 409 at :306-310. Unknown id 404 problem+json at :320-323. No offset at :361. Default 50 at :375, max 200 at :388, over limit 422 at :398-399.",
   "citations": [
-    "SPEC.md:83-91",
-    "SPEC.md:88",
-    "SPEC.md:168",
-    "SPEC.md:341",
-    "SPEC.md:364",
-    "03-development/tests/test_fr01.py:298",
-    "03-development/tests/test_fr01.py:304",
-    "03-development/tests/test_fr01.py:149",
-    "03-development/tests/test_fr01.py:162",
-    "03-development/tests/test_fr01.py:176-183",
-    "03-development/tests/test_fr01.py:203-205",
-    "03-development/tests/test_fr01.py:224-226",
-    "03-development/tests/test_fr01.py:252-256",
-    "03-development/tests/test_fr01.py:262-280",
-    "03-development/tests/test_fr01.py:291-292",
-    "03-development/tests/test_fr01.py:308",
-    "03-development/tests/test_fr01.py:318-322",
-    "03-development/tests/test_fr01.py:359",
-    "03-development/tests/test_fr01.py:373",
-    "03-development/tests/test_fr01.py:386",
-    "03-development/tests/test_fr01.py:396-397",
-    "03-development/tests/test_fr01.py:445-448",
-    "03-development/tests/test_fr01.py:496-526"
+    "SPEC.md:83-86",
+    "SPEC.md:88-91",
+    "SPEC.md:300",
+    "03-development/tests/test_fr01.py:151",
+    "03-development/tests/test_fr01.py:164",
+    "03-development/tests/test_fr01.py:177-185",
+    "03-development/tests/test_fr01.py:205-207",
+    "03-development/tests/test_fr01.py:226-228",
+    "03-development/tests/test_fr01.py:254-258",
+    "03-development/tests/test_fr01.py:264-282",
+    "03-development/tests/test_fr01.py:293-294",
+    "03-development/tests/test_fr01.py:306-310",
+    "03-development/tests/test_fr01.py:320-324",
+    "03-development/tests/test_fr01.py:361",
+    "03-development/tests/test_fr01.py:375",
+    "03-development/tests/test_fr01.py:388",
+    "03-development/tests/test_fr01.py:398-399",
+    "03-development/tests/test_fr01.py:447-449",
+    "03-development/tests/test_fr01.py:495-528"
   ],
   "docs_embedded": [
     "SPEC.md"
   ],
   "gaps": [
     {
-      "severity": "high",
+      "severity": "low",
       "evidence_type": "methodology_artifact",
       "canonical_ref": "SPEC.md:88",
-      "message": "The FR-01 block lists name uniqueness among the validation rules whose violation returns 422 + problem+json. test_fr01_duplicate_name_returns_409 asserts 409 (03-development/tests/test_fr01.py:298,304). Judged against the FR-01 block alone, as this review requires, the assertion is inverted. However, SPEC.md:168, :341 and :364 explicitly require 409 for a duplicate or conflicting name, so the test follows those lines. This needs a ruling or a SPEC.md amendment, for example excluding name uniqueness from the 422 clause at SPEC.md:88. Do not simply change the test to 422, which would contradict SPEC.md:364. If 409 is ruled authoritative, this review found no other blocking gap.",
+      "message": "Over-1000-character and blacklisted commands are only checked against the TaskCreate model, not over HTTP. Their 422 problem+json is inferred from the route using TaskCreate (test_fr01.py:151) and the empty-command HTTP case (test_fr01.py:293-294).",
+      "fr_id": "FR-01"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "SPEC.md:88",
+      "message": "No test sends an empty or over-long name. The implementation applies validate_text to name, but no assertion would fail if that were removed. SPEC.md does not say whether the non-empty and 1000-character rules cover name as well as command.",
+      "fr_id": "FR-01"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "methodology_artifact",
+      "canonical_ref": "SPEC.md:89",
+      "message": "For DELETE on an unknown id, only the 404 status is asserted (test_fr01.py:324), not the problem+json content type. That is asserted for GET only (test_fr01.py:321).",
       "fr_id": "FR-01"
     }
   ],
   "criteria_review": {
     "requirement_path": "SPEC.md",
-    "requirement_digest": "3999e2e76165e737685853b91cbbaaa91f9e1909fa4abc680207da51a8e9d4fa",
+    "requirement_digest": "7902a65cc696cb9884bee520a3d46842270582ff3fe9824b44dfcc59be7378f8",
     "declared_tests": [
       "test_fr01_command_at_1000_chars_accepted",
       "test_fr01_command_over_1000_chars_rejected",
