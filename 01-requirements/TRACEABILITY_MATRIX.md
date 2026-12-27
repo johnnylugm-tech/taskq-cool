@@ -15,7 +15,7 @@
 | Code Coverage | 100.0% | 100% |
 | Test Coverage | 100.0% | 100% |
 | Verification Rate | 100.0% | 100% |
-| Total Links | 112 | — |
+| Total Links | 113 | — |
 
 ### ASPICE SWE.3 Compliance
 
@@ -34,7 +34,7 @@
 | FR-03 | verified | 03-development/src/taskq_api/__main__.py, 03-development/src/taskq_api/api/deps.py, 03-development/src/taskq_api/api/health.py (+6) | 03-development/tests/test_fr03.py | — |
 | FR-04 | verified | 03-development/src/taskq_api/api/deps.py, 03-development/src/taskq_api/errors.py, 03-development/src/taskq_api/service/auth.py (+1) | 03-development/tests/test_fr04.py | — |
 | FR-05 | verified | 03-development/src/taskq_api/api/deps.py, 03-development/src/taskq_api/config.py, 03-development/src/taskq_api/errors.py (+5) | 03-development/tests/test_fr05.py | — |
-| FR-06 | verified | 03-development/src/taskq_api/config.py, 03-development/src/taskq_api/repository/session.py, 03-development/tests/test_fr06.py | 03-development/tests/test_fr06.py | — |
+| FR-06 | verified | 03-development/src/taskq_api/api/deps.py, 03-development/src/taskq_api/config.py, 03-development/src/taskq_api/repository/session.py (+1) | 03-development/tests/test_fr06.py | — |
 | FR-07 | verified | 03-development/src/migrations/__init__.py, 03-development/src/migrations/env.py, 03-development/src/migrations/versions/__init__.py (+6) | 03-development/tests/test_fr07.py | — |
 | FR-08 | verified | 03-development/src/taskq_api/app.py, 03-development/src/taskq_api/config.py, 03-development/src/taskq_api/service/executor.py (+3) | 03-development/tests/test_fr08.py | — |
 | FR-09 | verified | 03-development/src/taskq_api/__main__.py, 03-development/src/taskq_api/api/health.py, 03-development/src/taskq_api/api/metrics.py (+10) | 03-development/tests/test_fr09.py | — |

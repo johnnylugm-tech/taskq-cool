@@ -1,7 +1,7 @@
 {
   "schema": "harness/traceability/attestation/v1",
-  "git_sha": "9388d3585bb511081f020fe0e2b1faaccdf6c987",
-  "content_sha256": "1c66018a297ff1f11384783491c6b9265708cbddf7b9c52b5f7578adb7a21044",
+  "git_sha": "b26a5de44db63b4b9218bb6c01fda064bd8f6195",
+  "content_sha256": "d03436b83fababe9f9c7201cab0a308eb3a188353a41b4b035d5a3ed4bbdc711",
   "tool": "scripts/build_trace_attestation.py",
   "overlay_used": null,
   "overlay_errors": [],
@@ -14,7 +14,7 @@
       "code_coverage": "100.0%",
       "test_coverage": "100.0%",
       "verification_rate": "100.0%",
-      "total_links": 112,
+      "total_links": 113,
       "missing_mappings": {
         "fr_without_srs": [],
         "fr_without_code": [],
@@ -149,6 +149,7 @@
         "status": "verified",
         "srs_section": "SRS.md",
         "code_files": [
+          "03-development/src/taskq_api/api/deps.py",
           "03-development/src/taskq_api/config.py",
           "03-development/src/taskq_api/repository/session.py",
           "03-development/tests/test_fr06.py"

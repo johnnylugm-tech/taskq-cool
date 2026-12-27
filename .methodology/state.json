@@ -1,9 +1,9 @@
 {
   "state": "RUNNING",
-  "current_phase": 3,
+  "current_phase": 4,
   "last_gate": 2,
-  "last_fr": null,
-  "last_update": "2026-12-27T02:53:13.923134+00:00",
+  "last_fr": "FR-10",
+  "last_update": "2026-12-27T03:54:46.979386+00:00",
   "language": "python",
   "phase_completed": {
     "1": {
@@ -33,9 +33,10 @@
   },
   "test_inventory_checksum": "162768eae7a8f662ab131358abef297d50a1ebefdcf735b750deaa3e3a4d1d8c",
   "phase_truth_passed": true,
-  "last_milestone_command": "push-milestone --type p3-post-gate2",
+  "last_milestone_command": "advance-phase --completed-phase 3",
   "integrity": 100.0,
   "last_milestone_head": {
-    "p3-pre-gate2": "5f1c00ede005efc6b9b844161e77f8f13b5e5227"
+    "p3-pre-gate2": "5f1c00ede005efc6b9b844161e77f8f13b5e5227",
+    "p3-post-gate2": "c2b446a88616ea26cd8d8f9a6ea35a41c76db77c"
   }
 }

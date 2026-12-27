@@ -40,5 +40,12 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "f013ec8b4bc53ad92afe2c110e9c15bbefef8c1dd560889973c7c21a50e75ab1"
+  "reviewed_sha256": "f013ec8b4bc53ad92afe2c110e9c15bbefef8c1dd560889973c7c21a50e75ab1",
+  "framework_writes": [
+    {
+      "from": "f013ec8b4bc53ad92afe2c110e9c15bbefef8c1dd560889973c7c21a50e75ab1",
+      "to": "26aeafe0b7447de0676b1e708d23fe711a9784b7ab69dd68d5015f27a56dfcdb",
+      "writer": "spec_tracking_render"
+    }
+  ]
 }
