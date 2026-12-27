@@ -1,0 +1,9 @@
+# Harness-executed: readability-v2
+# returncode: 0
+# agent_score: 97.2 | threshold: 80.0
+
+{
+  "project_score": 97.2,
+  "project_avg_cc": 1.54,
+  "total_lloc": 1275
+}

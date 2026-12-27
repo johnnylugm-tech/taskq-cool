@@ -1,0 +1,5 @@
+{
+  "project_score": 97.2,
+  "project_avg_cc": 1.54,
+  "total_lloc": 1275
+}

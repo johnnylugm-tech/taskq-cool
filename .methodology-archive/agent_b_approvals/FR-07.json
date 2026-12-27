@@ -1,0 +1,68 @@
+{
+  "review_status": "APPROVE",
+  "reason": "Every FR-07 clause has an assertion that would fail if it were violated (file is 03-development/tests/test_fr07.py; its 14 tests passed when run). Each revision's downgrade: lines 170, 181 and 192 check the revision reached, and the effects are checked separately. v1 create and drop: 202-210. v2 tags and task_tags: 254; many-to-many links: 241; unique tasks.name: 255; new tables dropped: 257; index dropped: 259 raises IntegrityError if it survives; v1 data unchanged column by column: 251. v3 split and data move: 273-283; original column removed: 284; reverse move without loss: 304 and 309; task_results dropped: 306. upgrade head and downgrade base succeed: 320-321 and 327-328. Round trip head, downgrade -1, head with column-by-column equality: 364, guarded against empty results by 366. No destructive DROP TABLE shortcut: 395, with the real downgrade effects covered by 251, 257 and 309. Offline SQL generation plus assertions: 411-426 for upgrade and 436-442 for downgrade. No assertion read was inverted or vacuous for the clause it is mapped to.",
+  "citations": [
+    "SPEC.md:130-143",
+    "03-development/tests/test_fr07.py:170",
+    "03-development/tests/test_fr07.py:181",
+    "03-development/tests/test_fr07.py:192",
+    "03-development/tests/test_fr07.py:202-210",
+    "03-development/tests/test_fr07.py:241",
+    "03-development/tests/test_fr07.py:251-260",
+    "03-development/tests/test_fr07.py:273-284",
+    "03-development/tests/test_fr07.py:304-309",
+    "03-development/tests/test_fr07.py:320-328",
+    "03-development/tests/test_fr07.py:364-366",
+    "03-development/tests/test_fr07.py:395",
+    "03-development/tests/test_fr07.py:411-442"
+  ],
+  "docs_embedded": [
+    "SPEC.md"
+  ],
+  "gaps": [
+    {
+      "severity": "low",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "SPEC.md:136",
+      "message": "SPEC says v1 creates tasks and api_keys and drops those two. The tests also require a third table, rate_buckets (test_fr07.py:45 and 202-210), and the migration cites SAD for it. The two tables SPEC names are still fully asserted, so this does not hide a violation.",
+      "fr_id": "FR-07"
+    }
+  ],
+  "criteria_review": {
+    "requirement_path": "SPEC.md",
+    "requirement_digest": "e50d0d538866329690a993759989d8ecb7ae07364b7407ae1625da018c646472",
+    "declared_tests": [
+      "test_fr07_cli_migrate_upgrades_to_head",
+      "test_fr07_each_revision_downgrade_works",
+      "test_fr07_each_revision_downgrade_works_v2",
+      "test_fr07_each_revision_downgrade_works_v3",
+      "test_fr07_migration_offline_sql_generation",
+      "test_fr07_migrations_have_no_destructive_drop_table_shortcut",
+      "test_fr07_round_trip_preserves_sample_data_column_by_column",
+      "test_fr07_upgrade_head_and_downgrade_base_leave_no_tables",
+      "test_fr07_v1_upgrade_and_downgrade_tasks_api_keys",
+      "test_fr07_v2_adds_tags_and_unique_name_index_downgrade_keeps_v1_data",
+      "test_fr07_v3_data_move_failure_keeps_v2_revision_and_data",
+      "test_fr07_v3_downgrade_restores_result_json_without_loss",
+      "test_fr07_v3_upgrade_moves_result_json_into_task_results"
+    ],
+    "assertion_digests": {
+      "test_fr07_cli_migrate_upgrades_to_head": "6d658799235e75264cc27e919b7bca6222c80eccad38448360d8ae3818062e5f",
+      "test_fr07_each_revision_downgrade_works": "aed5fbd100d5870ed4fcae1caac74ba10ccddb1871f42a7587fc169949e7c62f",
+      "test_fr07_each_revision_downgrade_works_v2": "893e4761f5947da24a8c2b97fe35358e7a77d8cf56cea8065fc5a8ab670f4521",
+      "test_fr07_each_revision_downgrade_works_v3": "8d97cb2e29a48abe39cb3b365a220fd33f9d43af375dad4d788c5315827afc19",
+      "test_fr07_migration_offline_sql_generation": "d5cca4ca883ec960db81a33f09b345bb159f93a95950ab4f41428b5eab612845",
+      "test_fr07_migrations_have_no_destructive_drop_table_shortcut": "72ded15969dee48fb0a7dcbe403552a17688c420684d4dbdb567a16f521c26f4",
+      "test_fr07_round_trip_preserves_sample_data_column_by_column": "453613e3f1c967c8990a21d56ed0c6e4cabb9d9cfad352fcf89e714c028ae5ae",
+      "test_fr07_upgrade_head_and_downgrade_base_leave_no_tables": "259465d7b64ddeaa8d9d2a387032abcb8004d30645994e775ac2c69e4f8c3eab",
+      "test_fr07_v1_upgrade_and_downgrade_tasks_api_keys": "0a770aa43528ca7a927a7d7dcf661cef102e4405bea589bd362094bb9830c292",
+      "test_fr07_v2_adds_tags_and_unique_name_index_downgrade_keeps_v1_data": "8800b99af9dda4639d7f4ec27ae70af4b51bfdba2dac5e84aeca8e7c9ebbbfbd",
+      "test_fr07_v3_data_move_failure_keeps_v2_revision_and_data": "1086168cc106d0474887b1e762fe02eabd1a41710431befbcd2f4b71f2177697",
+      "test_fr07_v3_downgrade_restores_result_json_without_loss": "5b1836e7fb98e1f754e99585d03ae6ee0fef896fe04d19cd5f7462a6a11b2360",
+      "test_fr07_v3_upgrade_moves_result_json_into_task_results": "5bed701905f75150bf4f86b7befcc6f2567411639b9ae641a8115ac905718e4e"
+    },
+    "test_files": [
+      "03-development/tests/test_fr07.py"
+    ]
+  }
+}

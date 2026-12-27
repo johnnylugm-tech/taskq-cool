@@ -1,0 +1,91 @@
+{
+  "review_status": "APPROVE",
+  "reason": "Every FR-02 clause has an assertion that fails on violation: 202+run_id+write scope (test_fr02.py:216-219); exec with shlex argv and no shell (231-234, 422); TASKQ_TASK_TIMEOUT applied (245-247); pending->running->done|failed|timeout (271, 281, 294); task_results fields (307-318, 247-248, 540); runs history newest first with read scope (332-338). All tests in the file pass (24 passed).",
+  "citations": [
+    "SPEC.md:95",
+    "SPEC.md:96",
+    "SPEC.md:97",
+    "SPEC.md:98",
+    "SPEC.md:99",
+    "03-development/tests/test_fr02.py:216-219",
+    "03-development/tests/test_fr02.py:228-234",
+    "03-development/tests/test_fr02.py:245-248",
+    "03-development/tests/test_fr02.py:271",
+    "03-development/tests/test_fr02.py:281-283",
+    "03-development/tests/test_fr02.py:294",
+    "03-development/tests/test_fr02.py:307-318",
+    "03-development/tests/test_fr02.py:332-338",
+    "03-development/tests/test_fr02.py:422",
+    "03-development/tests/test_fr02.py:540"
+  ],
+  "docs_embedded": [
+    "SPEC.md"
+  ],
+  "gaps": [
+    {
+      "severity": "low",
+      "evidence_type": "methodology_artifact",
+      "canonical_ref": "SPEC.md:96",
+      "message": "The timeout tests set TASKQ_TASK_TIMEOUT=0.2 but only bound duration to 150..5000 ms on a `sleep 5` command. Ignoring the setting in favour of the 10.0 s default would fail, but a hardcoded timeout between about 0.15 s and 5 s would pass. No second configured value is tested to show the limit follows the setting.",
+      "fr_id": "FR-02"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "methodology_artifact",
+      "canonical_ref": "SPEC.md:98",
+      "message": "`duration_ms >= 0` (test_fr02.py:317) and the column-presence check on a select of the ORM table (311-314) add little or no verification. duration_ms is meaningfully checked only by the bounds at test_fr02.py:247-248.",
+      "fr_id": "FR-02"
+    }
+  ],
+  "criteria_review": {
+    "requirement_path": "SPEC.md",
+    "requirement_digest": "1429b00a77486459868994c2eb1cb640603e6ec0f11c9cabd1478bb043dc6e11",
+    "declared_tests": [
+      "test_fr02_concurrent_run_requests_single_reservation",
+      "test_fr02_driver_qualified_db_url_redacted_in_tail_and_logs",
+      "test_fr02_list_runs_returns_history_newest_first",
+      "test_fr02_oversize_output_tail_is_bounded",
+      "test_fr02_rerun_after_finished_task_is_accepted",
+      "test_fr02_run_result_persisted_to_task_results",
+      "test_fr02_run_returns_202_with_run_id",
+      "test_fr02_run_unknown_task_returns_404",
+      "test_fr02_runner_applies_task_timeout_setting",
+      "test_fr02_runner_uses_create_subprocess_exec_with_shlex_args_no_shell",
+      "test_fr02_state_pending_running_done",
+      "test_fr02_state_running_to_failed_on_nonzero_exit",
+      "test_fr02_state_running_to_timeout",
+      "test_fr02_stderr_secret_line_redacted",
+      "test_fr02_timed_out_task_reads_200_with_status_timeout",
+      "test_fr02_truncated_single_long_line_stored_as_redacted",
+      "test_fr02_truncation_drops_leading_partial_secret_line",
+      "test_sec_t05_shell_metacharacters_not_interpreted",
+      "test_sec_t07_child_env_excludes_taskq_settings",
+      "test_sec_t11_secret_lines_redacted"
+    ],
+    "assertion_digests": {
+      "test_fr02_concurrent_run_requests_single_reservation": "2adaf22f8a6f20f096378703311238bc06027491631c0538d5b06d6b6ce0f2b9",
+      "test_fr02_driver_qualified_db_url_redacted_in_tail_and_logs": "94a08d467528d9babdf31a05a6d2c82af6c4c17857ce9155398d58667f673c20",
+      "test_fr02_list_runs_returns_history_newest_first": "1b2335bd68e8d11c99af0cf569a0a671f801a9b5110daf87f795599f885d90d9",
+      "test_fr02_oversize_output_tail_is_bounded": "fcc105601d2ad37c25196cf7657ff8024657e1c2dc555def31348da0ebf4ec03",
+      "test_fr02_rerun_after_finished_task_is_accepted": "973740a3bd3203fa3aec2013de769e1b74dd853faee7234597c0544742a80ea6",
+      "test_fr02_run_result_persisted_to_task_results": "485a78785d0f230eb1fcdbef62ae3dc7e0f92fc41ca9522de24fa66d3f8471fa",
+      "test_fr02_run_returns_202_with_run_id": "384886605597baba0b0653f0d4d812a9795fe5536b437f2f516d4fb0435a5b3e",
+      "test_fr02_run_unknown_task_returns_404": "6fb8f123802402e5922bc46fd46a1a90a0cbc66de5c6ec01f87c9bbcffbaa3cb",
+      "test_fr02_runner_applies_task_timeout_setting": "5501b3dafa0b52aa4807e0fe4b5b457bdc9f84797b2f54ead93337983aaf683a",
+      "test_fr02_runner_uses_create_subprocess_exec_with_shlex_args_no_shell": "1f3c60636ebca99720ddd528e6c3046412f343909ae04bf77789e7836874ea2c",
+      "test_fr02_state_pending_running_done": "c2cc98db57d05f3a85495b7e0c062e7e1e03f69570b91efae04e37943be97a79",
+      "test_fr02_state_running_to_failed_on_nonzero_exit": "0d1fdd48dbaf7369415c7007c4f92b0fe9679a2daef2e1ce07fb76aefb8fc9f9",
+      "test_fr02_state_running_to_timeout": "f4b83855628708c4dd3bc5fd2ae41fb966c128a7f6cbb6c6ca63f1d60ecf2672",
+      "test_fr02_stderr_secret_line_redacted": "e3766913520f8f0547fce4700a70c89a72c173ddfd2266ff06bcf06f664f0c76",
+      "test_fr02_timed_out_task_reads_200_with_status_timeout": "0baa2541bdc19a1316a53c9cdf6d782cdd129fb000322d33f7f1d3e86b4af4a6",
+      "test_fr02_truncated_single_long_line_stored_as_redacted": "73a9d9e31bb5c27fb1fcc947acbd63b13b5aba87576f195cadb883f746a210ac",
+      "test_fr02_truncation_drops_leading_partial_secret_line": "37d59294db4702533b8bbab556cd4f53a235ce05fa010acee7576d5430a31e67",
+      "test_sec_t05_shell_metacharacters_not_interpreted": "04992880dc8191a619eb5b28a16a9efa0f3293829ebeb30e66a398dcb8769d26",
+      "test_sec_t07_child_env_excludes_taskq_settings": "4d4c87b45200a9ebc64846333cd96f0c2f9936b2802ee669fae82257a7630b74",
+      "test_sec_t11_secret_lines_redacted": "c88f9bb370c5b81616ccc012d474eb8d4eb03c91317bb1b8a70887b1f98364d4"
+    },
+    "test_files": [
+      "03-development/tests/test_fr02.py"
+    ]
+  }
+}

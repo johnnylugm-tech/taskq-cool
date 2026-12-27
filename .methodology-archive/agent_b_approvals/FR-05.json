@@ -1,0 +1,67 @@
+{
+  "review_status": "APPROVE",
+  "reason": "Each FR-05 clause has a failing assertion. Capacity: test_fr05.py:170, with env wiring at :197-198. Refill rate: :184, with env wiring at :202. Per-token buckets: :359 and :361. 429, problem+json and Retry-After in seconds: :198, :202 and :204-205. State shared through the database across app instances: :240 and :242. Lock taken before the token read, in one transaction, with no over-admission: :256, :276 and :310. /healthz and /readyz exempt: :293 and :297. The unmodified file passes 10/10. In a temporary copy where the lock was committed before the token update, :310 failed in 5 of 5 runs and :276 in 1 of 5.",
+  "citations": [
+    "SPEC.md:117",
+    "SPEC.md:118",
+    "SPEC.md:119",
+    "SPEC.md:120",
+    "03-development/tests/test_fr05.py:170",
+    "03-development/tests/test_fr05.py:184",
+    "03-development/tests/test_fr05.py:197-206",
+    "03-development/tests/test_fr05.py:240-242",
+    "03-development/tests/test_fr05.py:256-257",
+    "03-development/tests/test_fr05.py:276",
+    "03-development/tests/test_fr05.py:293-297",
+    "03-development/tests/test_fr05.py:310-311",
+    "03-development/tests/test_fr05.py:359-361"
+  ],
+  "docs_embedded": [
+    "SPEC.md"
+  ],
+  "gaps": [
+    {
+      "severity": "low",
+      "evidence_type": "methodology_artifact",
+      "canonical_ref": "SPEC.md:119",
+      "message": "test_fr05.py:257 compares only the first bucket write with the first token read. In the current implementation both are the same INSERT ... ON CONFLICT ... RETURNING statement, so the check cannot fail there and says nothing about the later token UPDATE. The single-transaction clause for that UPDATE rests on the concurrency assertions (:310, and less reliably :276). Asserting that every bucket write shares the read's transaction would make this structural, though a commit made directly on the driver connection would not fire SQLAlchemy's begin event.",
+      "fr_id": "FR-05"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "methodology_artifact",
+      "canonical_ref": "SPEC.md:119",
+      "message": "test_fr05.py runs only on SQLite, which has no row-level locks, while SPEC.md:65 names PostgreSQL for production. Row-level locking on PostgreSQL is not exercised by the listed test file. The write-before-read and exact-admission assertions stand in for it.",
+      "fr_id": "FR-05"
+    }
+  ],
+  "criteria_review": {
+    "requirement_path": "SPEC.md",
+    "requirement_digest": "d4aef0c34798d1a10aa2f1c21708940641052949b272c9aada26e18a859c8c2f",
+    "declared_tests": [
+      "test_fr05_bucket_capacity_limited_to_burst",
+      "test_fr05_bucket_is_isolated_per_token",
+      "test_fr05_bucket_refills_at_rate_per_sec",
+      "test_fr05_bucket_state_persisted_in_database",
+      "test_fr05_concurrent_consume_does_not_over_admit",
+      "test_fr05_health_endpoints_not_rate_limited",
+      "test_fr05_over_limit_returns_429_with_retry_after",
+      "test_fr05_rate_store_unavailable_fails_closed",
+      "test_sec_t04_concurrent_requests_do_not_exceed_burst"
+    ],
+    "assertion_digests": {
+      "test_fr05_bucket_capacity_limited_to_burst": "cb3437715d29657140abfcb63ac54c45fc2095aba4166db2d4b3c72cc2256d28",
+      "test_fr05_bucket_is_isolated_per_token": "9340bd49b442e8abad4dc2f810dd3e336b8acddf3901bdabcb9f352801219a2c",
+      "test_fr05_bucket_refills_at_rate_per_sec": "49315e1a90d9cd5dd134a788e5a5ba55047c20d5e9189ca1a269e488f39e5583",
+      "test_fr05_bucket_state_persisted_in_database": "5433bb0b4f85d0649a4007841a77d8b3ab85e529fa3f66ff2f418c476a5e9dc2",
+      "test_fr05_concurrent_consume_does_not_over_admit": "e78ac161c7b5ab6ed4808e1e2f0e4d607ca1e8a4195937a8b4c1c6b7945d9218",
+      "test_fr05_health_endpoints_not_rate_limited": "0007b8c08ff6f37c868b3a71e3a69f3d9b6365b5d295ae0eef2196b5d0a4ab82",
+      "test_fr05_over_limit_returns_429_with_retry_after": "d87fd6186620c15568d173c8bc493b2bcf5a583b35f997e8a2c10704c6579391",
+      "test_fr05_rate_store_unavailable_fails_closed": "6aa3b7f3943955c1ef5b59833f75d915d42b39632a5496546cb9b6705751975f",
+      "test_sec_t04_concurrent_requests_do_not_exceed_burst": "b84d3d749d00f28df386cfef95d4b373447e642314eaafc52c2a00c970c47d81"
+    },
+    "test_files": [
+      "03-development/tests/test_fr05.py"
+    ]
+  }
+}

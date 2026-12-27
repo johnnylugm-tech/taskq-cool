@@ -1,0 +1,105 @@
+{
+  "state": "RUNNING",
+  "current_phase": 8,
+  "last_gate": 4,
+  "last_fr": "FR-10",
+  "last_update": "2026-12-27T15:30:13.843092+00:00",
+  "language": "python",
+  "phase_completed": {
+    "1": {
+      "sha": "00e6ddc1233e0199477cc86e8ea80142b25c9c99",
+      "timestamp": "2026-12-25T12:38:29.615584+00:00",
+      "enforcer_sha": "9cd3cbbc42d3d240dc14a2470d5e6a076a945c24",
+      "enforcer_surface": {
+        "core/quality_gate": "813c990dd26191c323ede20b958982bd0a34781f",
+        "harness/harness_bridge.py": "3c55a91f0951cd634b054465a039183752dbafe2",
+        "harness/gate_configs": "d91e4c3c9409081ea44b75ae3060f3293fa59cab"
+      },
+      "delivered_tree_sha256": "c610cdc0fc93aeb4af0b0290490d1a765a7fd361f72c6279466fa603c73766cf",
+      "digest_scope": "8336b254e8702cb3"
+    },
+    "2": {
+      "sha": "2a14c4a4c53dbc0e340e8f5dd109f6b30dfa806f",
+      "timestamp": "2026-12-25T13:55:39.180154+00:00",
+      "enforcer_sha": "9cd3cbbc42d3d240dc14a2470d5e6a076a945c24",
+      "enforcer_surface": {
+        "core/quality_gate": "813c990dd26191c323ede20b958982bd0a34781f",
+        "harness/harness_bridge.py": "3c55a91f0951cd634b054465a039183752dbafe2",
+        "harness/gate_configs": "d91e4c3c9409081ea44b75ae3060f3293fa59cab"
+      },
+      "delivered_tree_sha256": "4c2f9e4ead6a7c45efb607726e0ed7d05fa026a0b1292b9c7be3c1bb835fcb4a",
+      "digest_scope": "8336b254e8702cb3"
+    },
+    "3": {
+      "sha": "1769b1e65d7268199a660817ddb0ea9f3d46e93c",
+      "timestamp": "2026-12-27T03:54:47.682065+00:00",
+      "enforcer_sha": "c5ea13a59cbc0071c427ed0c29e84dfdbb3181a8",
+      "enforcer_surface": {
+        "core/quality_gate": "813c990dd26191c323ede20b958982bd0a34781f",
+        "harness/harness_bridge.py": "3c55a91f0951cd634b054465a039183752dbafe2",
+        "harness/gate_configs": "d91e4c3c9409081ea44b75ae3060f3293fa59cab"
+      },
+      "delivered_tree_sha256": "e8b27c9a325b6ced5aee93e898e0a24081b2a53288bc82f945cdee7e1f1891ef",
+      "digest_scope": "8336b254e8702cb3"
+    },
+    "4": {
+      "sha": "51d73ed595af3caaf56b78b660614d5f23817a14",
+      "timestamp": "2026-12-27T12:18:38.528954+00:00",
+      "enforcer_sha": "c5ea13a59cbc0071c427ed0c29e84dfdbb3181a8",
+      "enforcer_surface": {
+        "core/quality_gate": "813c990dd26191c323ede20b958982bd0a34781f",
+        "harness/harness_bridge.py": "3c55a91f0951cd634b054465a039183752dbafe2",
+        "harness/gate_configs": "d91e4c3c9409081ea44b75ae3060f3293fa59cab"
+      },
+      "delivered_tree_sha256": "3ce74e5bc8f90a92c8bce8c2c3f0b0a3d9663d428c765c669c92e34544d716c1",
+      "digest_scope": "8336b254e8702cb3"
+    },
+    "5": {
+      "sha": "eb188b0da6e799e7a863bd64e49d2938921a0c7c",
+      "timestamp": "2026-12-27T13:15:10.117952+00:00",
+      "enforcer_sha": "c5ea13a59cbc0071c427ed0c29e84dfdbb3181a8",
+      "enforcer_surface": {
+        "core/quality_gate": "813c990dd26191c323ede20b958982bd0a34781f",
+        "harness/harness_bridge.py": "3c55a91f0951cd634b054465a039183752dbafe2",
+        "harness/gate_configs": "d91e4c3c9409081ea44b75ae3060f3293fa59cab"
+      },
+      "delivered_tree_sha256": "e19f2f36133def9febfbca9520a8238719b7b219f63c2131acd43ac94814cc4b",
+      "digest_scope": "8336b254e8702cb3"
+    },
+    "6": {
+      "sha": "a7d9d83eac18ef9d9fad31d24f4d70756273349e",
+      "timestamp": "2026-12-27T13:29:17.118125+00:00",
+      "enforcer_sha": "c5ea13a59cbc0071c427ed0c29e84dfdbb3181a8",
+      "enforcer_surface": {
+        "core/quality_gate": "813c990dd26191c323ede20b958982bd0a34781f",
+        "harness/harness_bridge.py": "3c55a91f0951cd634b054465a039183752dbafe2",
+        "harness/gate_configs": "d91e4c3c9409081ea44b75ae3060f3293fa59cab"
+      },
+      "delivered_tree_sha256": "903d6268ce45cc2da988576b2e51b8d0b35cc119fca589e747ed727d67f71c15",
+      "digest_scope": "8336b254e8702cb3"
+    },
+    "7": {
+      "sha": "18a9624ff1a507f5ebd014cc2b31b6e1f5412e0a",
+      "timestamp": "2026-12-27T15:30:14.549062+00:00",
+      "enforcer_sha": "855c63f4389050feff60239af4ca16ac078affc9",
+      "enforcer_surface": {
+        "core/quality_gate": "04259a1385811e4bf823d504a7ac4636e12cdbcd",
+        "harness/harness_bridge.py": "3c55a91f0951cd634b054465a039183752dbafe2",
+        "harness/gate_configs": "d91e4c3c9409081ea44b75ae3060f3293fa59cab"
+      },
+      "delivered_tree_sha256": "046d4ded06614e63afd47389c4379dc1d8c22617ba8d2f7bf840058ca7ca459f",
+      "digest_scope": "8336b254e8702cb3"
+    }
+  },
+  "test_inventory_checksum": "162768eae7a8f662ab131358abef297d50a1ebefdcf735b750deaa3e3a4d1d8c",
+  "phase_truth_passed": true,
+  "last_milestone_command": "advance-phase --completed-phase 7",
+  "integrity": 100.0,
+  "last_milestone_head": {
+    "p3-pre-gate2": "5f1c00ede005efc6b9b844161e77f8f13b5e5227",
+    "p3-post-gate2": "c2b446a88616ea26cd8d8f9a6ea35a41c76db77c",
+    "p4-pre-gate3": "5c0ac3f7b8fb75045c3629861240d9b477c1150f",
+    "p5-baseline": "cc76fe7ee336f9642e5b54c2d7f2429f32396d93",
+    "p7": "c26863cf5cd8f677d6cc11dbac380f5c6001cc64"
+  }
+}

@@ -1,0 +1,11 @@
+ctx:
+  agent_id: GATE
+  phase: 7
+  fr_id: FR-02
+  trace_id: 6bf9ca84
+  timestamp: '2026-12-27T14:46:22.869536+00:00'
+decision: GATE_PASS
+reasoning: 'Gate 1: score=99.0, critical=0, high=0'
+scores:
+  gate_score: 99.03
+metadata: {}

@@ -1,0 +1,3 @@
+[crg-arch-check] floor 80 from gate config (phase 4)
+[crg-arch-check] architecture_score=91.7 (threshold 80)
+[crg-arch-check] OK

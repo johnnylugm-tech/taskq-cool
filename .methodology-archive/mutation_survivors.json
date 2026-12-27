@@ -1,0 +1,33 @@
+{
+  "generated_at": "2026-12-27T13:18:08.564299+00:00",
+  "tool": "mutmut",
+  "survivor_count": 4,
+  "survivors": [
+    {
+      "file": "/Users/johnny/projects/taskq-cool/03-development/src/taskq_api/repository/rate_repo.py",
+      "line": null,
+      "mutant_id": "6",
+      "mutator": null
+    },
+    {
+      "file": "/Users/johnny/projects/taskq-cool/03-development/src/taskq_api/repository/rate_repo.py",
+      "line": null,
+      "mutant_id": "7",
+      "mutator": null
+    },
+    {
+      "file": "/Users/johnny/projects/taskq-cool/03-development/src/taskq_api/repository/rate_repo.py",
+      "line": null,
+      "mutant_id": "8",
+      "mutator": null
+    },
+    {
+      "file": "/Users/johnny/projects/taskq-cool/03-development/src/taskq_api/repository/session.py",
+      "line": null,
+      "mutant_id": "27",
+      "mutator": null
+    }
+  ],
+  "raw": "To apply a mutant on disk:\n    mutmut apply <id>\n\nTo show a mutant:\n    mutmut show <id>\n\n\nSurvived 🙁 (4)\n\n---- /Users/johnny/projects/taskq-cool/03-development/src/taskq_api/repository/rate_repo.py (3) ----\n\n6-8\n\n---- /Users/johnny/projects/taskq-cool/03-development/src/taskq_api/repository/session.py (1) ----\n\n27",
+  "reported_total": 4
+}

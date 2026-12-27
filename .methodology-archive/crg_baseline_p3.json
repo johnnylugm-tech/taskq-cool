@@ -1,0 +1,43 @@
+{
+  "community_cohesion": {
+    "score": 90.0,
+    "healthy": 9,
+    "total": 10,
+    "total_all": 34,
+    "excluded_test_communities": 24,
+    "unhealthy": [
+      {
+        "name": "service-key",
+        "cohesion": 0.2882,
+        "size": 90,
+        "issues": [
+          "oversized(90)"
+        ]
+      }
+    ],
+    "low_cohesion": [
+      {
+        "name": "service-key",
+        "cohesion": 0.2882,
+        "size": 90
+      }
+    ],
+    "_formula": "size<=50; cohesion reported, not scored (Round 113)",
+    "_cohesion_threshold": 0.3,
+    "_community_oversized": 50,
+    "_community_min_size": 5,
+    "_extra_excludes": [],
+    "excludes_matched": {},
+    "excludes_files_matched": {}
+  },
+  "large_functions_critical": [],
+  "large_functions_penalty": 0,
+  "architecture_score": 90.0,
+  "_source": "framework-independent",
+  "_graph_files": 62,
+  "_source_files": 62,
+  "_unparsed_files": [],
+  "_build_type": "update",
+  "_baseline_sha": "5f1c00ede005efc6b9b844161e77f8f13b5e5227",
+  "_baseline_phase": 3
+}

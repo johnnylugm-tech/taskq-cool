@@ -1,0 +1,73 @@
+{
+  "review_status": "APPROVE",
+  "reason": "Hierarchy read<write<admin: the nine cases (test_fr04.py:132-196) and the property at :370 fail on any wrong allow or deny. Insufficient scope gives 403 problem+json: :209-212, :287, :294. No existence leak: identical bodies for existing and unknown ids at :239-240, and no task lookup on denial at :332. Single dependency on every /v1 route: :250, :258-265, :269-270. All 16 tests in the file passed when run. One low-severity gap on over-restrictive per-route scopes.",
+  "citations": [
+    "SPEC.md:111",
+    "SPEC.md:112",
+    "SPEC.md:113",
+    "SPEC.md:81-86",
+    "03-development/tests/test_fr04.py:132",
+    "03-development/tests/test_fr04.py:209-212",
+    "03-development/tests/test_fr04.py:239-240",
+    "03-development/tests/test_fr04.py:250",
+    "03-development/tests/test_fr04.py:258-265",
+    "03-development/tests/test_fr04.py:287",
+    "03-development/tests/test_fr04.py:294",
+    "03-development/tests/test_fr04.py:332",
+    "03-development/tests/test_fr04.py:357",
+    "03-development/tests/test_fr04.py:370"
+  ],
+  "docs_embedded": [
+    "SPEC.md"
+  ],
+  "gaps": [
+    {
+      "severity": "low",
+      "evidence_type": "methodology_artifact",
+      "canonical_ref": "SPEC.md:112",
+      "message": "test_fr04.py catches a route that requires too low a scope, but not every route that requires too high a one. No assertion there shows a read key is admitted to GET /v1/tasks/{id}/runs, or a write key to POST /v1/tasks/{id}/run. Making either admin-only would still satisfy the assertions in this file. Other FRs' test files were not checked. The per-endpoint scope table belongs to FR-01/02, so this does not block FR-04.",
+      "fr_id": "FR-04"
+    }
+  ],
+  "criteria_review": {
+    "requirement_path": "SPEC.md",
+    "requirement_digest": "79747ccba70f8e075711f1ff9e4179f632602f42bc8e1732d62a558c15ff90c7",
+    "declared_tests": [
+      "test_fr04_every_v1_route_uses_single_scope_dependency",
+      "test_fr04_forbidden_body_identical_for_existing_and_unknown_id",
+      "test_fr04_insufficient_scope_returns_403_problem_json",
+      "test_fr04_route_without_declared_scope_is_denied",
+      "test_fr04_scope_admin_requires_admin",
+      "test_fr04_scope_admin_requires_read",
+      "test_fr04_scope_admin_requires_write",
+      "test_fr04_scope_hierarchy_read_write_admin",
+      "test_fr04_scope_read_requires_admin",
+      "test_fr04_scope_read_requires_write",
+      "test_fr04_scope_write_requires_admin",
+      "test_fr04_scope_write_requires_read",
+      "test_fr04_scope_write_requires_write",
+      "test_sec_t02_every_v1_route_enforces_scope",
+      "test_sec_t03_forbidden_hides_existence"
+    ],
+    "assertion_digests": {
+      "test_fr04_every_v1_route_uses_single_scope_dependency": "73fc91a3d0ce1937ce44504eb5b114c8c8bc47b7cd660a8f577931654e02f9fd",
+      "test_fr04_forbidden_body_identical_for_existing_and_unknown_id": "327b18cfa95b8d7e75cba4d7114aaef43e2540840a670ecb5a3b1ff8cbd91984",
+      "test_fr04_insufficient_scope_returns_403_problem_json": "597b9bbc03a147ec9c573b8f3d59c30a2c18c81bfb07b457a3d64c5f205213de",
+      "test_fr04_route_without_declared_scope_is_denied": "66f27477742d51e95b36a97bd05dec999db193c294cfd1e606c3923d28d0c9f6",
+      "test_fr04_scope_admin_requires_admin": "6ced8c3c0c0b4e5fa80ba296666f65cbd4d0a36038dfe8e6eabdaf09f660e2c7",
+      "test_fr04_scope_admin_requires_read": "32a1fa8dd641746ab6bfb141d57757ab809805234d5bbf5a3d6dbd17b971454d",
+      "test_fr04_scope_admin_requires_write": "6083bb11f40a310be53dd4962bc918a67f6ce14aa7c5210f2e8e2cf736c284e2",
+      "test_fr04_scope_hierarchy_read_write_admin": "341e3b87ee18449d553b07c971ef709c8fe8e31700ff4b9cf051005b5aef77cc",
+      "test_fr04_scope_read_requires_admin": "71d882cefddd20d3f92b1f0e75fecc9b5c30319e5cecb09b7e3d41a06bf88cc0",
+      "test_fr04_scope_read_requires_write": "f5f055579561915255d5240093015bc3b32f5ad9bbf4fafcc8149521ed64a45e",
+      "test_fr04_scope_write_requires_admin": "2896104690b6f919d27670ee0d9199da54bf2ed5c8400ff0d270d11016a24faf",
+      "test_fr04_scope_write_requires_read": "b9e50788938c0c80479c4b53364cb493d4ccd0414b0c140e1857952a96676c3b",
+      "test_fr04_scope_write_requires_write": "31e0297dba8aaede3b618f4782fada0a4499fafa54db77d7cc7439b78fc05661",
+      "test_sec_t02_every_v1_route_enforces_scope": "60a3e1fbeac20ccc15d26c18ea177dc3b0473d48536cae0aa5fcb005d7733fa2",
+      "test_sec_t03_forbidden_hides_existence": "f12e774d43aae354258cb232f94c05803ee8d8699972cb79aff8c2d3d2b3afaa"
+    },
+    "test_files": [
+      "03-development/tests/test_fr04.py"
+    ]
+  }
+}

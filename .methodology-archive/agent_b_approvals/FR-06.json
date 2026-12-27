@@ -1,0 +1,80 @@
+{
+  "review_status": "APPROVE",
+  "reason": "Each FR-06 clause has an assertion in test_fr06.py that fails on a plain violation. No Session in the service layer (SPEC 124): line 263, a static scan of service/ for sqlalchemy imports, Session names and _session access. One Session per request (125): line 427 requires exactly one Session to begin a transaction on each of seven routes, and line 357 requires distinct Sessions across concurrent requests. Commit and rollback (125): lines 276 and 292, with 389 covering a failed commit over HTTP. No string-built SQL (126): line 307. No N+1 (127): line 322 requires equal SQL statement counts at 2 and 20 rows for the list and run-history reads. Pool settings (128): line 333 uses a non-default size of 7, and line 334 checks pre-ping. All 15 tests in the file pass. No mutation runs were done, so the failure behaviour is judged from reading the code.",
+  "citations": [
+    "SPEC.md:124",
+    "SPEC.md:125",
+    "SPEC.md:126",
+    "SPEC.md:127",
+    "SPEC.md:128",
+    "03-development/tests/test_fr06.py:263",
+    "03-development/tests/test_fr06.py:276",
+    "03-development/tests/test_fr06.py:292",
+    "03-development/tests/test_fr06.py:307",
+    "03-development/tests/test_fr06.py:322",
+    "03-development/tests/test_fr06.py:333-334",
+    "03-development/tests/test_fr06.py:357",
+    "03-development/tests/test_fr06.py:389",
+    "03-development/tests/test_fr06.py:427"
+  ],
+  "docs_embedded": [
+    "SPEC.md"
+  ],
+  "gaps": [
+    {
+      "severity": "medium",
+      "evidence_type": "methodology_artifact",
+      "canonical_ref": "SPEC.md:125",
+      "message": "The only assertion for one Session per API request on a single request is test_fr06_one_session_per_api_request (test_fr06.py:427). It is not among the test functions TEST_SPEC.md declares for FR-06, so this approval may not pin it. Line 357 alone would not catch a request that uses one Session for authentication and another for its work. Declare the test in TEST_SPEC.md.",
+      "fr_id": "FR-06"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "methodology_artifact",
+      "canonical_ref": "SPEC.md:124",
+      "message": "The scan at test_fr06.py:263 covers only service/. It would miss a Session obtained without naming it, such as calling the injected SessionFactory in service/executor.py, and it does not check that api/ goes through repository/. The .importlinter sqlalchemy ban covers direct imports only and is not asserted by these tests.",
+      "fr_id": "FR-06"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "methodology_artifact",
+      "canonical_ref": "SPEC.md:126",
+      "message": "The AST detector behind test_fr06.py:307 checks f-strings, + and %, format/join and non-literal text()/exec_driver_sql arguments. It does not check augmented assignment (sql += ...), so SQL built that way and passed to another entry point would go unnoticed.",
+      "fr_id": "FR-06"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "SPEC.md:127",
+      "message": "No assertion requires selectinload or joinedload by name. repository/orm.py declares no relationship() and the reviewed list and run-history queries load no relations, so the constant statement count at test_fr06.py:322 is the operative check. If a relationship is later added, the list test should return the related data so that lazy loading would change the count.",
+      "fr_id": "FR-06"
+    }
+  ],
+  "criteria_review": {
+    "requirement_path": "SPEC.md",
+    "requirement_digest": "6000a6a3adf5d653c939096b1a9f34ab2b47ebf27fec3c5e441e9ea1dec46a28",
+    "declared_tests": [
+      "test_fr06_commit_failure_returns_500_and_no_row",
+      "test_fr06_concurrent_requests_use_separate_sessions",
+      "test_fr06_engine_pool_size_and_pre_ping_configured",
+      "test_fr06_no_string_built_sql",
+      "test_fr06_relationship_queries_eager_load_without_n_plus_1",
+      "test_fr06_service_layer_holds_no_session",
+      "test_fr06_session_scope_commits_on_success",
+      "test_fr06_session_scope_rolls_back_on_exception"
+    ],
+    "assertion_digests": {
+      "test_fr06_commit_failure_returns_500_and_no_row": "c9ef7eb3de426758a94d84556dd099199536cbd323265a25a3115c0bfe73d6a6",
+      "test_fr06_concurrent_requests_use_separate_sessions": "3f8ae381b2b81cddb064ddf735259566ffe0e1c84a0c89b0b093d2cfbcc832c8",
+      "test_fr06_engine_pool_size_and_pre_ping_configured": "cfac1c4dbed661844b08f4a031626e1340c112acefc06d2b1b24fd166f2d6b60",
+      "test_fr06_no_string_built_sql": "2f7962c2c2649ffcde0e1daadd0792e247c93a9204df58a38cf7f1207de94773",
+      "test_fr06_relationship_queries_eager_load_without_n_plus_1": "ec7e5673db7b4f1b958b92cbdd9dc3b370fb04e44a127195aa9728ed8c1423ba",
+      "test_fr06_service_layer_holds_no_session": "de6e42f1f20e0a8d83360afc4e2e46215aaf6f599654aa5b6ba8fbfdf3d3f460",
+      "test_fr06_session_scope_commits_on_success": "5da39e3d3a71fc6f0f4b15773e47e19fb3aedd99a6d07730665e032da843b53f",
+      "test_fr06_session_scope_rolls_back_on_exception": "3c31e0f1e76755058406832e487a6aff32f68cef9339b421b87967038e7a7866"
+    },
+    "test_files": [
+      "03-development/tests/test_fr06.py"
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+[crg-arch-check] floor 80 from gate config (phase 6)
+[crg-arch-check] architecture_score=91.7 (threshold 80)
+[crg-arch-check] drift vs crg_baseline_p4.json: 0.00 (threshold 0.40, measured over 0.4 of 1.0 weight)
+[crg-arch-check] OK

@@ -1,0 +1,66 @@
+{
+  "fr": "ADR.md",
+  "review_status": "APPROVE",
+  "reason": "I read ADR.md, SAD.md, SRS.md, SPEC.md and the template from disk. All 13 ADRs have Status, Context, Decision, Rationale, Consequences and Alternatives, in the template's structure, and the traceability table has a row for every FR-01..FR-10 and NFR-01..NFR-12. The main choices (stack, layering, sessions, database and driver, executor, run state, subprocess, migrations, readiness, HTTP and errors, auth, rate limiting, redaction) match SAD §2-§3 where I compared them. Unverified points are stated as such: ADR-004 is Proposed pending licence verification (pg8000 and scramp are not installed, so I could not check them), and OI-04, OI-08 and OI-10 are surfaced. Of the SAD review caveats, pool_pre_ping is now recorded in ADR-003; TASKQ_HOST/PORT and commit-before-response timing remain open as ",
+  "citations": [
+    "02-architecture/adr/ADR.md:35 (FR-09 maps only to ADR-009)",
+    "02-architecture/adr/ADR.md:103 (ADR-003 session and pool_pre_ping decision)",
+    "02-architecture/adr/ADR.md:132 (ADR-004 licence risk)",
+    "02-architecture/adr/ADR.md:331 (ADR-013 redaction and CORS decision)",
+    "02-architecture/SAD.md:154 (Sessions)",
+    "02-architecture/SAD.md:235 (Drain)",
+    "01-requirements/SRS.md:178 (AC-6.5)",
+    "01-requirements/SRS.md:217 (AC-9.5 metrics)",
+    "harness/templates/ADR.md:16 (ADR entry template)"
+  ],
+  "docs_embedded": [
+    "SRS.md",
+    "SAD.md",
+    "ADR.md",
+    "SPEC.md"
+  ],
+  "confidence": 0.9,
+  "gaps": [
+    {
+      "severity": "low",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "01-requirements/SRS.md:217",
+      "message": "The traceability row for FR-09 (ADR.md:35) lists only ADR-009, which decides /healthz and /readyz and says nothing about /v1/metrics. Rejection counting is in ADR-012, but no ADR records how latency quantiles and status counts are computed (SAD.md:120 assigns this to service.metrics).",
+      "fr_id": "FR-09",
+      "category": "nit"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "01-requirements/SRS.md:175",
+      "message": "Carried over from the SAD review: ADR-003 does not say whether the request unit of work commits before the response is sent. With a FastAPI yield dependency this depends on the framework version and dependency scope (Requires Verification), and a commit failure after a 2xx could not be reported to the client.",
+      "fr_id": "FR-06",
+      "category": "nit"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "01-requirements/SRS.md:45-46",
+      "message": "Carried over from the SAD review: no ADR names a consumer for TASKQ_HOST or TASKQ_PORT. The service starts with `uvicorn taskq_api.app:app`, which does not read them.",
+      "fr_id": null,
+      "category": "nit"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "02-architecture/adr/ADR.md:132",
+      "message": "ADR-004 notes that scramp's MIT-0 licence may fall outside the NFR-07 allowlist, but states no fallback or decision owner if verification fails. That would leave the PostgreSQL requirement with no chosen driver.",
+      "fr_id": null,
+      "category": "nit"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "methodology_artifact",
+      "canonical_ref": "02-architecture/adr/ADR.md:331",
+      "message": "The CORS deny-by-default decision sits inside ADR-013 (redaction and correlation id), whose Context, Rationale and Alternatives do not discuss CORS.",
+      "fr_id": null,
+      "category": "nit"
+    }
+  ],
+  "reviewed_sha256": "1cb853115b17c874952b80de4da43843a843f1c8121572a6dc174d892f2f7e4b"
+}

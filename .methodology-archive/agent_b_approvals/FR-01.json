@@ -1,0 +1,116 @@
+{
+  "review_status": "APPROVE",
+  "reason": "Each FR-01 rule in SPEC.md:83-91 has a failing assertion in test_fr01.py (read in full; 28 tests pass). POST: body model at :151, write scope at :164. GET one: all five tasks columns at :177-179, read scope at :185. List: status filter at :205-206, limit at :226, cursor at :228, read scope at :207. DELETE: rows removed at :254-256, single commit at :257, rollback keeps results at :447-449, admin scope at :258. Validation: empty at :264, over 1000 at :270 (1000 accepted at :276), blacklist at :282 and :498-528, HTTP 422 problem+json at :293-294, duplicate 409 at :306-310. Unknown id 404 problem+json at :320-323. No offset at :361. Default 50 at :375, max 200 at :388, over limit 422 at :398-399.",
+  "citations": [
+    "SPEC.md:83-86",
+    "SPEC.md:88-91",
+    "SPEC.md:300",
+    "03-development/tests/test_fr01.py:151",
+    "03-development/tests/test_fr01.py:164",
+    "03-development/tests/test_fr01.py:177-185",
+    "03-development/tests/test_fr01.py:205-207",
+    "03-development/tests/test_fr01.py:226-228",
+    "03-development/tests/test_fr01.py:254-258",
+    "03-development/tests/test_fr01.py:264-282",
+    "03-development/tests/test_fr01.py:293-294",
+    "03-development/tests/test_fr01.py:306-310",
+    "03-development/tests/test_fr01.py:320-324",
+    "03-development/tests/test_fr01.py:361",
+    "03-development/tests/test_fr01.py:375",
+    "03-development/tests/test_fr01.py:388",
+    "03-development/tests/test_fr01.py:398-399",
+    "03-development/tests/test_fr01.py:447-449",
+    "03-development/tests/test_fr01.py:495-528"
+  ],
+  "docs_embedded": [
+    "SPEC.md"
+  ],
+  "gaps": [
+    {
+      "severity": "low",
+      "evidence_type": "methodology_artifact",
+      "canonical_ref": "SPEC.md:88",
+      "message": "Over-1000-character and blacklisted commands are only checked against the TaskCreate model, not over HTTP. Their 422 problem+json is inferred from the route using TaskCreate (test_fr01.py:151) and the empty-command HTTP case (test_fr01.py:293-294).",
+      "fr_id": "FR-01"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "over_interpretation",
+      "canonical_ref": "SPEC.md:88",
+      "message": "No test sends an empty or over-long name. The implementation applies validate_text to name, but no assertion would fail if that were removed. SPEC.md does not say whether the non-empty and 1000-character rules cover name as well as command.",
+      "fr_id": "FR-01"
+    },
+    {
+      "severity": "low",
+      "evidence_type": "methodology_artifact",
+      "canonical_ref": "SPEC.md:89",
+      "message": "For DELETE on an unknown id, only the 404 status is asserted (test_fr01.py:324), not the problem+json content type. That is asserted for GET only (test_fr01.py:321).",
+      "fr_id": "FR-01"
+    }
+  ],
+  "criteria_review": {
+    "requirement_path": "SPEC.md",
+    "requirement_digest": "7902a65cc696cb9884bee520a3d46842270582ff3fe9824b44dfcc59be7378f8",
+    "declared_tests": [
+      "test_fr01_command_at_1000_chars_accepted",
+      "test_fr01_command_over_1000_chars_rejected",
+      "test_fr01_command_with_blacklisted_injection_chars_rejected",
+      "test_fr01_command_with_blacklisted_injection_chars_rejected_ampersand",
+      "test_fr01_command_with_blacklisted_injection_chars_rejected_backtick",
+      "test_fr01_command_with_blacklisted_injection_chars_rejected_dollar",
+      "test_fr01_command_with_blacklisted_injection_chars_rejected_greater_than",
+      "test_fr01_command_with_blacklisted_injection_chars_rejected_less_than",
+      "test_fr01_command_with_blacklisted_injection_chars_rejected_pipe",
+      "test_fr01_create_task_validated_by_task_create_model",
+      "test_fr01_create_task_with_write_key_returns_201_and_id",
+      "test_fr01_delete_task_failure_keeps_task_results_and_tag_links",
+      "test_fr01_delete_task_removes_task_and_results_in_one_transaction",
+      "test_fr01_duplicate_name_returns_409",
+      "test_fr01_empty_command_rejected",
+      "test_fr01_get_task_returns_all_fields",
+      "test_fr01_invalid_body_returns_422_problem_json",
+      "test_fr01_list_default_limit_is_50",
+      "test_fr01_list_limit_200_accepted",
+      "test_fr01_list_limit_over_200_returns_422",
+      "test_fr01_list_pagination_is_cursor_based_not_offset",
+      "test_fr01_list_tasks_applies_limit_and_cursor",
+      "test_fr01_list_tasks_filters_by_status",
+      "test_fr01_undecodable_cursor_returns_422",
+      "test_fr01_unknown_task_id_returns_404_problem_json",
+      "test_fr01_wrong_typed_cursor_returns_422",
+      "test_sec_t08_injection_input_treated_as_data"
+    ],
+    "assertion_digests": {
+      "test_fr01_command_at_1000_chars_accepted": "034a0bd815229b7286d62082667b9e1caa2acc6db126f4674784e1e544de95c8",
+      "test_fr01_command_over_1000_chars_rejected": "034b4aeee653f3e0a6cf8dabf1a577c5373b3415ecfd45432c8018af2e2ea720",
+      "test_fr01_command_with_blacklisted_injection_chars_rejected": "01f5386cc740a52d3c35069eba7813dd6ab0df987efdeb46ff1c64bd937e28f7",
+      "test_fr01_command_with_blacklisted_injection_chars_rejected_ampersand": "3d4f3fca594291a195a7bd5195227abb0bd645e4dc79bde5f213297db55c51c1",
+      "test_fr01_command_with_blacklisted_injection_chars_rejected_backtick": "5886ff17806d1fb65e96765a5e678c7a8b361ad02511adda26add2ec45244cba",
+      "test_fr01_command_with_blacklisted_injection_chars_rejected_dollar": "54faa8d1d70ce9b6d95bc60333f3346a85d0a6bd0eddd3827c113564167de5f3",
+      "test_fr01_command_with_blacklisted_injection_chars_rejected_greater_than": "56b9720f52d9f2c045f86ddfa9212fdf48894bbc5b0af9d47a1b1ec90c00be5a",
+      "test_fr01_command_with_blacklisted_injection_chars_rejected_less_than": "c77dfd27f17d82fe79bf901ba1bfcc85a8426469bd66acf9d544a84cbfe7f604",
+      "test_fr01_command_with_blacklisted_injection_chars_rejected_pipe": "429e3729145f9d704af3756352128c498c1db95a4a6d0576c9f785edab661f99",
+      "test_fr01_create_task_validated_by_task_create_model": "464a6b688c04589b73fa1472ff9ae43c917cfbed00f6f6764b6ebdaad4b5c9d3",
+      "test_fr01_create_task_with_write_key_returns_201_and_id": "15a3615ae15d4feb28f4c47d4aa0f6fbf51af7ace93c2520f1c9be81c269ae07",
+      "test_fr01_delete_task_failure_keeps_task_results_and_tag_links": "c1fd27d6243bd9227de396b42101a37db3c7e99bd581792582dca5e8ab654236",
+      "test_fr01_delete_task_removes_task_and_results_in_one_transaction": "b12d656b87090e4fe0717bb334d4f2c116cf86809ddc534a1e80c85c50adbfad",
+      "test_fr01_duplicate_name_returns_409": "b81d29ceaa8fd8db87911e245b9c1e588bc8b50b35f5333d5a98574f49104e8f",
+      "test_fr01_empty_command_rejected": "2689ad1d5b64d5937e3a4a9508d869c37d03029130869697467cb794a5b219eb",
+      "test_fr01_get_task_returns_all_fields": "83616af76e2826a7ff38fca2db977fbd82b060a5c5014942cd17696faba50da2",
+      "test_fr01_invalid_body_returns_422_problem_json": "776fdba61d0c18b13779e14e70ab42862e331e2962eac2a682a78bc442001fdd",
+      "test_fr01_list_default_limit_is_50": "4520c796c61086dbb0690780f34cc05efe163183ff43202a230b1caaae891b66",
+      "test_fr01_list_limit_200_accepted": "55ab01f77a36684875d2afeb95f22b157852dcca5f14ca728259134a718c9831",
+      "test_fr01_list_limit_over_200_returns_422": "19b51fd53b9d48a4f9f61113c012dc511c7ad83703acc0fb0e96a67971a3d6ec",
+      "test_fr01_list_pagination_is_cursor_based_not_offset": "cd245fe5df64357af1b0ccb19c95d63b2d0f5104456c2efc7196f6c05b49b6eb",
+      "test_fr01_list_tasks_applies_limit_and_cursor": "b400cdd55bcb4aeabf80db067a0549fd64fd153d575ef92be8f0eb96a4f2ccdf",
+      "test_fr01_list_tasks_filters_by_status": "f6cb239fddc9a038bfc7577b5c01f3699d8733ad1c2b91db92ae77267eac2062",
+      "test_fr01_undecodable_cursor_returns_422": "051d6bc2070ddfd4e0343e151c8218b842f184023cafd5e217a36b2b52fe535e",
+      "test_fr01_unknown_task_id_returns_404_problem_json": "925ee510da0d79d8a621b88aa39514050c10003b351f83b65d99e7d169301289",
+      "test_fr01_wrong_typed_cursor_returns_422": "0294da3bf6b3ff1d44b1c3dc4744b4fa15ed0b1684b758674e722cc0af1ed197",
+      "test_sec_t08_injection_input_treated_as_data": "341a08b83526577d1b0265957ce506e0802612abbc77cd6237c8fd334a36c900"
+    },
+    "test_files": [
+      "03-development/tests/test_fr01.py"
+    ]
+  }
+}
