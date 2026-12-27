@@ -48,17 +48,50 @@ def make_session_factory(db_url: str, pool_size: int) -> SessionFactory:
     return sessionmaker(engine)
 
 
+class RequestSession:
+    """The one ``Session`` of an API request, used for its transactions. [FR-06]
+
+    Citations: SPEC.md#L125; 02-architecture/SAD.md#L154
+    """
+
+    def __init__(self, session: Session) -> None:
+        """Hold ``session``; no connection is taken until a transaction. [FR-06]
+
+        Citations: SPEC.md#L125
+        """
+        self._session = session
+
+    @contextmanager
+    def transaction(self) -> Iterator[UnitOfWork]:
+        """Commit on success, roll back on any exception. [FR-01] [FR-05]
+
+        Connection failures surface as ``NotReadyError``.
+
+        Citations: 01-requirements/SRS.md#L110; 02-architecture/SAD.md#L199;
+        02-architecture/SAD.md#L260
+        """
+        try:
+            with self._session.begin():
+                yield UnitOfWork(self._session)
+        except (OperationalError, InterfaceError, PoolTimeoutError) as exc:
+            raise NotReadyError from exc
+
+
+@contextmanager
+def request_session(factory: SessionFactory) -> Iterator[RequestSession]:
+    """Open one ``Session`` and close it on exit. [FR-06]
+
+    Citations: SPEC.md#L125; 02-architecture/SAD.md#L154
+    """
+    with factory() as session:
+        yield RequestSession(session)
+
+
 @contextmanager
 def session_scope(factory: SessionFactory) -> Iterator[UnitOfWork]:
-    """Commit on success, roll back on any exception. [FR-01] [FR-05]
+    """One transaction on its own ``Session``, outside a request. [FR-06]
 
-    Connection failures surface as ``NotReadyError``.
-
-    Citations: 01-requirements/SRS.md#L110; 02-architecture/SAD.md#L199;
-    02-architecture/SAD.md#L260
+    Citations: SPEC.md#L125; 02-architecture/SAD.md#L154
     """
-    try:
-        with factory.begin() as session:
-            yield UnitOfWork(session)
-    except (OperationalError, InterfaceError, PoolTimeoutError) as exc:
-        raise NotReadyError from exc
+    with request_session(factory) as session, session.transaction() as uow:
+        yield uow

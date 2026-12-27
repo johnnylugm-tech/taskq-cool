@@ -387,3 +387,41 @@ def test_fr06_commit_failure_returns_500_and_no_row(env, listen):
     assert result_fault_count == 1  # AC-6.2-commit-fault-fired
     assert result_status_code == int(expected_status)  # AC-6.2-commit-fault-status
     assert result_row_count == int(expected_rows)  # AC-6.2-commit-fault-no-row
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "body", "expected_status"),
+    [
+        ("POST", TASKS_PATH, {"name": "second", "command": "echo hi"}, 201),
+        ("GET", TASKS_PATH, None, 200),
+        ("GET", TASKS_PATH + "/{id}", None, 200),
+        ("POST", TASKS_PATH + "/{id}/run", None, 202),
+        ("GET", TASKS_PATH + "/{id}/runs", None, 200),
+        ("DELETE", TASKS_PATH + "/{id}", None, 204),
+        ("GET", "/v1/metrics", None, 200),
+    ],
+)
+def test_fr06_one_session_per_api_request(
+    env, listen, monkeypatch, method, path, body, expected_status
+):
+    """SPEC.md#L125: authentication, rate limit and the work share one Session."""
+    app = env.app()
+    client = TestClient(app)
+    headers = {"X-API-Key": _api_key(app, Scope.ADMIN)}
+    created = client.post(
+        TASKS_PATH, headers=headers, json={"name": "first", "command": "echo hi"}
+    )
+    task_id = created.json()["id"]
+    # The run stays queued, so no background worker opens a session here.
+    monkeypatch.setattr(app.state.executor, "submit", lambda *args: None)
+    # Holding the objects keeps their ids from being reused.
+    begun = []
+
+    listen(Session, "after_begin", lambda session, *_: begun.append(session))
+
+    response = client.request(
+        method, path.format(id=task_id), headers=headers, json=body
+    )
+
+    assert response.status_code == expected_status
+    assert len({id(session) for session in begun}) == 1

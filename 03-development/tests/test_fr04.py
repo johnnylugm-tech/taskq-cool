@@ -29,13 +29,13 @@ from starlette.requests import Request
 
 from taskq_api.api import runs as runs_routes
 from taskq_api.api import tasks as tasks_routes
-from taskq_api.api.deps import authorize, get_uow
+from taskq_api.api.deps import authorize, get_session, get_uow
 from taskq_api.app import create_app
 from taskq_api.config import load_settings
 from taskq_api.errors import ForbiddenError
 from taskq_api.models.domain import Scope
 from taskq_api.repository.orm import Base
-from taskq_api.repository.session import session_scope
+from taskq_api.repository.session import request_session, session_scope
 from taskq_api.service import auth
 
 ZERO_UUID = "00000000-0000-0000-0000-000000000000"
@@ -249,9 +249,12 @@ def test_fr04_every_v1_route_uses_single_scope_dependency(harness):
     # The walk must not miss any published operation.
     assert {(m, r.path) for r in routes for m in r.methods} == harness.v1_operations()
 
+    providers = (get_session, get_uow)  # they hand out data, they gate nothing
     result_route_dependencies = []
     for route in routes:
-        gates = [d for d in route.dependant.dependencies if d.call is not get_uow]
+        gates = [
+            d for d in route.dependant.dependencies if d.call not in providers
+        ]
         assert len(gates) == 1, (route.path, gates)
         assert gates[0].call is authorize, route.path
         assert gates[0].own_oauth_scopes, f"{route.path} declares no scope"
@@ -339,10 +342,11 @@ def test_fr04_route_without_declared_scope_is_denied(harness):
     )
 
     def call(scopes):
-        try:
-            authorize(SecurityScopes(scopes=scopes), request, key)
-        except ForbiddenError:
-            return False
+        with request_session(harness.app.state.session_factory) as session:
+            try:
+                authorize(SecurityScopes(scopes=scopes), request, session, key)
+            except ForbiddenError:
+                return False
         return True
 
     # Control: the same key and request pass when a scope is declared.
