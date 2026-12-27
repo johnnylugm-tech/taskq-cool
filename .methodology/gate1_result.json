@@ -1,8 +1,8 @@
 {
   "gate": 1,
   "phase": 4,
-  "fr_id": "FR-02",
-  "overall_score": 99.58,
+  "fr_id": "FR-03",
+  "overall_score": 98.16,
   "quality_complete": true,
   "rounds_used": 1,
   "breakdown": {
@@ -10,6 +10,7 @@
       "score": 100.0,
       "threshold": 100,
       "tool_evidence": "All checks passed!\n",
+      "evidence_file": ".sessi-work/round_1/tools/linting.txt",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/linting_harness.txt",
       "effective_threshold": 100.0,
@@ -18,7 +19,8 @@
     "type_safety": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798344770516\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.26\n    }\n}\n\n",
+      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798345024011\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.24\n    }\n}\n\n",
+      "evidence_file": ".sessi-work/round_1/tools/type_safety.txt",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/type_safety_harness.txt",
       "effective_threshold": 100.0,
@@ -27,13 +29,15 @@
     "test_coverage": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "        54      0   100%\n03-development/src/taskq_api/service/executor.py            77      0   100%\n03-development/src/taskq_api/service/runner.py              45      0   100%\n03-development/src/taskq_api/service/runs.py                31      0   100%\n--------------------------------------------------------------------------------------\nTOTAL                                                      240      0   100%\n======================== 66 passed, 1 warning in 8.81s =========================",
-      "tests_passed": 66,
+      "tool_evidence": "collected 37 items\n\n03-development/tests/test_fr03.py ...........               \n...\n_api/__main__.py                 45      9    80%\n03-development/src/taskq_api/api/deps.py                 33      0   100%\n03-development/src/taskq_api/repository/key_repo.py      16      0   100%\n03-development/src/taskq_api/service/auth.py             28      0   100%\n-------------------------------------------------------------------------\nTOTAL                                                   122      9    93%\n",
+      "tests_passed": 37,
       "tests_failed": 0,
       "tests_skipped": 0,
-      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-02.txt",
+      "tool_outputs": ".sessi-work/coverage_FR-03.json",
+      "evidence_file": ".sessi-work/round_1/tools/test_coverage.txt",
+      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-03.txt",
       "coverage_scope": "per_fr",
-      "coverage_scope_fr": "FR-02",
+      "coverage_scope_fr": "FR-03",
       "score_source": "framework",
       "effective_threshold": 100.0,
       "passed": true
@@ -42,6 +46,7 @@
       "score": 100.0,
       "threshold": 100,
       "tool_evidence": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 66 files, 160 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken.\n",
+      "evidence_file": ".sessi-work/round_1/tools/architecture_constraints.txt",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/architecture_constraints_harness.txt",
       "effective_threshold": 100.0,
@@ -86,16 +91,16 @@
     "type_safety": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "637446cfd7ab9a3285e3756a121138e77e11e7aea06e5ff714df8151dd1ef582",
+      "sha256": "90a1eca703649f3cb9396af0d5535b1b6fa7d3241cd93288f1688c43d687a6c5",
       "bytes": 249,
-      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798344770516\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.26\n    }\n}"
+      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798345024011\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.24\n    }\n}"
     },
     "test_coverage": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "6227a0a9f2e55050046b01b47b3f87b67b01fd04bb747b81447861b3c199a4e9",
-      "bytes": 492,
-      "head": "54      0   100%\n03-development/src/taskq_api/service/executor.py            77      0   100%\n03-development/src/taskq_api/service/runner.py              45      0   100%\n03-development/src/taskq_api/service/runs.py                31      0   100%\n--------------------------------------------------------------------------------------\nTOTAL                                                      240      0   100%\n======================== 66 passed, 1 warning in 8.81s ========================="
+      "sha256": "0d6b54b37ca0da05cc3eacd9542e7931105b3e63b4d65069141d057b65923c1b",
+      "bytes": 504,
+      "head": "collected 37 items\n\n03-development/tests/test_fr03.py ...........               \n...\n_api/__main__.py                 45      9    80%\n03-development/src/taskq_api/api/deps.py                 33      0   100%\n03-development/src/taskq_api/repository/key_repo.py      16      0   100%\n03-development/src/taskq_api/service/auth.py             28      0   100%\n-------------------------------------------------------------------------\nTOTAL                                                   122      9    93%"
     },
     "architecture_constraints": {
       "source": "tool_evidence (inline)",
@@ -105,7 +110,7 @@
       "head": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 66 files, 160 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken."
     }
   },
-  "composite_score": 99.58,
+  "composite_score": 98.16,
   "verdict": "PASS",
   "passed": true,
   "spec_undelivered": [],
