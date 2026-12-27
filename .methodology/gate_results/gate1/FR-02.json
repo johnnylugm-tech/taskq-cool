@@ -1,6 +1,6 @@
 {
   "gate": 1,
-  "phase": 5,
+  "phase": 7,
   "fr_id": "FR-02",
   "overall_score": 99.03,
   "quality_complete": true,
@@ -18,7 +18,7 @@
     "type_safety": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798374515449\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.258\n    }\n}\n\n",
+      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798382678619\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.287\n    }\n}\n\n",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/type_safety_harness.txt",
       "effective_threshold": 100.0,
@@ -27,10 +27,11 @@
     "test_coverage": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "======================== 66 passed, 1 warning in 9.04s =========================\nName                                                     Stmts   Miss  Cover\n----------------------------------------------------------------------------\napi/runs.py                    15      0   100%\nrepository/result_repo.py      18      2    89%\nrepository/task_repo.py        54      2    96%\nservice/executor.py            89      3    97%\nservice/runner.py              50      3    94%\nservice/runs.py          ",
-      "tests_passed": 66,
+      "tests_passed": 67,
       "tests_failed": 0,
       "tests_skipped": 0,
+      "tool_evidence": "======================== 67 passed, 1 warning in 9.24s =========================\nWrote JSON report to .sessi-work/coverage_FR-02.json\nName                                                     Stmts   Miss  Cover\n----------------------------------------------------------------------------\n03-development/src/taskq_api/api/runs.py                    15      0   100%\n03-development/src/taskq_api/repository/result_repo.py      18      2    89%\n03-development/src/taskq_api/repository/task_repo.py      ",
+      "evidence_file": ".sessi-work/round_1/tools/test_coverage.txt",
       "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-02.txt",
       "coverage_scope": "per_fr",
       "coverage_scope_fr": "FR-02",
@@ -42,15 +43,16 @@
       "score": 100.0,
       "threshold": 100,
       "tool_evidence": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 66 files, 160 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken.\n",
+      "evidence_file": ".sessi-work/round_1/tools/architecture_constraints.txt",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/architecture_constraints_harness.txt",
       "effective_threshold": 100.0,
       "passed": true
     }
   },
-  "enforcer_sha": "c5ea13a59cbc0071c427ed0c29e84dfdbb3181a8",
+  "enforcer_sha": "855c63f4389050feff60239af4ca16ac078affc9",
   "enforcer_surface": {
-    "core/quality_gate": "813c990dd26191c323ede20b958982bd0a34781f",
+    "core/quality_gate": "04259a1385811e4bf823d504a7ac4636e12cdbcd",
     "harness/harness_bridge.py": "3c55a91f0951cd634b054465a039183752dbafe2",
     "harness/gate_configs": "d91e4c3c9409081ea44b75ae3060f3293fa59cab"
   },
@@ -86,16 +88,16 @@
     "type_safety": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "a95ecda9e54001cd6160935623ce26ed9298a569ec4fa91dfa5cadedb2e67f2b",
+      "sha256": "87996bda15dbc972090ead3083224bb7a4f9672310b5709a979f77e66a7ac58b",
       "bytes": 250,
-      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798374515449\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.258\n    }\n}"
+      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798382678619\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.287\n    }\n}"
     },
     "test_coverage": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "6c1397188c889ae0a4a6e6ec9f33719512176bb6563206fc501fea61c86aa49d",
-      "bytes": 490,
-      "head": "======================== 66 passed, 1 warning in 9.04s =========================\nName                                                     Stmts   Miss  Cover\n----------------------------------------------------------------------------\napi/runs.py                    15      0   100%\nrepository/result_repo.py      18      2    89%\nrepository/task_repo.py        54      2    96%\nservice/executor.py            89      3    97%\nservice/runner.py              50      3    94%\nservice/runs.py"
+      "sha256": "93974b42a08e4b6afe694749acbf262a7bd1e3747c67875fd19ec60238a51d85",
+      "bytes": 494,
+      "head": "======================== 67 passed, 1 warning in 9.24s =========================\nWrote JSON report to .sessi-work/coverage_FR-02.json\nName                                                     Stmts   Miss  Cover\n----------------------------------------------------------------------------\n03-development/src/taskq_api/api/runs.py                    15      0   100%\n03-development/src/taskq_api/repository/result_repo.py      18      2    89%\n03-development/src/taskq_api/repository/task_repo.py"
     },
     "architecture_constraints": {
       "source": "tool_evidence (inline)",
