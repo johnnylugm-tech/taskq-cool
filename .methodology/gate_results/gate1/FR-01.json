@@ -1,6 +1,6 @@
 {
   "gate": 1,
-  "phase": 4,
+  "phase": 5,
   "fr_id": "FR-01",
   "overall_score": 99.7,
   "quality_complete": true,
@@ -18,7 +18,7 @@
     "type_safety": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798343917922\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.317\n    }\n}\n\n",
+      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798374265853\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.255\n    }\n}\n\n",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/type_safety_harness.txt",
       "effective_threshold": 100.0,
@@ -27,12 +27,10 @@
     "test_coverage": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "api/api/schemas.py               40      0   100%\n03-development/src/taskq_api/api/tasks.py                 25      0   100%\n03-development/src/taskq_api/models/validation.py         13      0   100%\n03-development/src/taskq_api/repository/task_repo.py      54      2    96%\n03-development/src/taskq_api/service/tasks.py             35      0   100%\n--------------------------------------------------------------------------\nTOTAL                                                    167      2    99%\n",
+      "tool_evidence": "============================= test session starts ==============================\nplatform darwin -- Python 3.11.15, pytest-8.4.2, pluggy-1.6.0\n======================== 52 passed, 1 warning in 5.18s =========================\nName                                                   Stmts   Miss  Cover   Missing\n------------------------------------------------------------------------------------\n03-development/src/taskq_api/api/schemas.py               40      0   100%\n03-development/src/taskq_api/api/tasks.py                 25      0   100%\n03-development/src/taskq_api/models/validation.py         13      0   100%\n03-development/src/taskq_api/repository/task_repo.py      54      0   100%\n03-development/src/taskq_api/service/tasks.py             35      0   100%\n------------------------------------------------------------------------------------\nTOTAL                                                    167      0   100%\n",
       "tests_passed": 52,
       "tests_failed": 0,
       "tests_skipped": 0,
-      "tool_outputs": ".sessi-work/coverage_FR-01.json",
-      "evidence_file": ".sessi-work/round_1/tools/test_coverage.txt",
       "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-01.txt",
       "coverage_scope": "per_fr",
       "coverage_scope_fr": "FR-01",
@@ -67,16 +65,16 @@
     "mutation_testing::setup.cfg": {
       "source": "setup.cfg (score-altering exclusions)",
       "kind": "file",
-      "sha256": "f1be8ba06f25320500dd1e57e5cdd7d70cb36dd407aad7631b997185f57c230b",
-      "bytes": 515,
-      "head": "# [mutmut] paths_to_mutate — auto-generated from SAB scope_layers\n# by core.quality_gate.mutmut_scope during advance-phase P2→P3 handoff.\n# Human edits will be overwritten on the next P2→P3 advance.\n[mutmut]\npaths_to_mutate = 03-development/src/taskq_api/repository, 03-development/src/taskq_api/service\n\n\n[tool:pytest]\npythonpath = 03-development/src\n# Stop at the first failure. The mutation run needs it: a broken executor\n# otherwise makes dozens of tests each wait out their own time limit.\naddopts = -x"
+      "sha256": "c9055af39c00ca1425e1300c9a3a0bf3d4e91c21717d5615ce3eb37b47ee8328",
+      "bytes": 842,
+      "head": "# [mutmut] paths_to_mutate — auto-generated from SAB scope_layers\n# by core.quality_gate.mutmut_scope during advance-phase P2→P3 handoff.\n# Human edits will be overwritten on the next P2→P3 advance.\n[mutmut]\npaths_to_mutate = 03-development/src/taskq_api/repository, 03-development/src/taskq_api/service\n\n\n[tool:pytest]\npythonpath = 03-development/src\ntestpaths = 03-development/tests\n# The vendored harness has its own suite; a run rooted at the project must not collect it.\nnorecursedirs = harness .* *.egg _darcs build CVS dist node_modules venv {arch}\n# Stop at the first failure. The mutation run needs it: a broken executor\n# otherwise makes dozens of tests each wait out their own time limit.\n# pytest-benchmark is named so the fixture also loads where plugin autoload is\n# off, as in the mutation run.\naddopts = -x -p benchmark"
     },
     "test_coverage::setup.cfg": {
       "source": "setup.cfg (score-altering exclusions)",
       "kind": "file",
-      "sha256": "f1be8ba06f25320500dd1e57e5cdd7d70cb36dd407aad7631b997185f57c230b",
-      "bytes": 515,
-      "head": "# [mutmut] paths_to_mutate — auto-generated from SAB scope_layers\n# by core.quality_gate.mutmut_scope during advance-phase P2→P3 handoff.\n# Human edits will be overwritten on the next P2→P3 advance.\n[mutmut]\npaths_to_mutate = 03-development/src/taskq_api/repository, 03-development/src/taskq_api/service\n\n\n[tool:pytest]\npythonpath = 03-development/src\n# Stop at the first failure. The mutation run needs it: a broken executor\n# otherwise makes dozens of tests each wait out their own time limit.\naddopts = -x"
+      "sha256": "c9055af39c00ca1425e1300c9a3a0bf3d4e91c21717d5615ce3eb37b47ee8328",
+      "bytes": 842,
+      "head": "# [mutmut] paths_to_mutate — auto-generated from SAB scope_layers\n# by core.quality_gate.mutmut_scope during advance-phase P2→P3 handoff.\n# Human edits will be overwritten on the next P2→P3 advance.\n[mutmut]\npaths_to_mutate = 03-development/src/taskq_api/repository, 03-development/src/taskq_api/service\n\n\n[tool:pytest]\npythonpath = 03-development/src\ntestpaths = 03-development/tests\n# The vendored harness has its own suite; a run rooted at the project must not collect it.\nnorecursedirs = harness .* *.egg _darcs build CVS dist node_modules venv {arch}\n# Stop at the first failure. The mutation run needs it: a broken executor\n# otherwise makes dozens of tests each wait out their own time limit.\n# pytest-benchmark is named so the fixture also loads where plugin autoload is\n# off, as in the mutation run.\naddopts = -x -p benchmark"
     },
     "linting": {
       "source": "tool_evidence (inline)",
@@ -88,16 +86,16 @@
     "type_safety": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "6849f2ab70bf0bd089e11e4817874c51b9befa390f11f35fda94143c66cc6a17",
+      "sha256": "169d865c46df796df10c84e43d666fb4be11bf84602942192d6796cb92b616bb",
       "bytes": 250,
-      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798343917922\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.317\n    }\n}"
+      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798374265853\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.255\n    }\n}"
     },
     "test_coverage": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "43f98af86e6c817c5ba0498cce3fd87e46a18b688b1ff98c042961b1348af6bc",
-      "bytes": 499,
-      "head": "api/api/schemas.py               40      0   100%\n03-development/src/taskq_api/api/tasks.py                 25      0   100%\n03-development/src/taskq_api/models/validation.py         13      0   100%\n03-development/src/taskq_api/repository/task_repo.py      54      2    96%\n03-development/src/taskq_api/service/tasks.py             35      0   100%\n--------------------------------------------------------------------------\nTOTAL                                                    167      2    99%"
+      "sha256": "8f3759d4545ad5d2cfa1a7d546449f339c2236f8ff28c1a5f07a8ce14bd5529d",
+      "bytes": 928,
+      "head": "============================= test session starts ==============================\nplatform darwin -- Python 3.11.15, pytest-8.4.2, pluggy-1.6.0\n======================== 52 passed, 1 warning in 5.18s =========================\nName                                                   Stmts   Miss  Cover   Missing\n------------------------------------------------------------------------------------\n03-development/src/taskq_api/api/schemas.py               40      0   100%\n03-development/src/taskq_api/api/tasks.py                 25      0   100%\n03-development/src/taskq_api/models/validation.py         13      0   100%\n03-development/src/taskq_api/repository/task_repo.py      54      0   100%\n03-development/src/taskq_api/service/tasks.py             35      0   100%\n------------------------------------------------------------------------------------\nTOTAL                                                    167      0   100%"
     },
     "architecture_constraints": {
       "source": "tool_evidence (inline)",
