@@ -1,6 +1,6 @@
 {
   "gate": 1,
-  "phase": 7,
+  "phase": 8,
   "fr_id": "FR-07",
   "overall_score": 100.0,
   "quality_complete": true,
@@ -18,7 +18,7 @@
     "type_safety": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798383911685\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.378\n    }\n}\n\n",
+      "tool_evidence": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798392477972\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.243\n    }\n}\n\n",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/type_safety_harness.txt",
       "effective_threshold": 100.0,
@@ -27,12 +27,11 @@
     "test_coverage": {
       "score": 100.0,
       "threshold": 100,
-      "tool_evidence": "============================= test session starts ==============================\nplatform darwin -- Python 3.11.15, pytest-8.4.2, pluggy-1.6.0\nbenchmark: 5.2.3 (defaults: timer=time.perf_counter disab\n...\ncollected 14 items\n\n03-development/tests/test_fr07.py ..............                         [100%]\n\n============================== 14 passed in 1.48s ==============================\nName                                                         Stmts   Miss  Cover\n--------------------------------------------------------------------------------\n03-development/src/migrations/versions/__init__.py               0      0   100%\n03-development/src/migrations/versions/v1_initial.py            17      0   100%\n03-development/src/migrations/versions/v2_tags.py               14      0   100%\n03-development/src/migrations/versions/v3_split_results.py      17      0   100%\n--------------------------------------------------------------------------------\nTOTAL                                                           48      0   100%\nWrote JSON report to .sessi-work/coverage_FR-07.json\n",
+      "tool_evidence": "______________ coverage: platform darwin, python 3.11.15-final-0 _______________\n\nName                                                         Stmts   Miss  Cover\n--------------------------------------------------------------------------------\n03-development/src/migrations/versions/__init__.py               0      0   100%\n03-development/src/migrations/versions/v1_initial.py            17      0   100%\n03-development/src/migrations/versions/v2_tags.py               14      0   100%\n03-developmen",
       "tests_passed": 14,
       "tests_failed": 0,
       "tests_skipped": 0,
       "tool_outputs": ".sessi-work/coverage_FR-07.json",
-      "evidence_file": ".sessi-work/round_1/tools/test_coverage.txt",
       "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-07.txt",
       "coverage_scope": "per_fr",
       "coverage_scope_fr": "FR-07",
@@ -44,7 +43,6 @@
       "score": 100.0,
       "threshold": 100,
       "tool_evidence": "=============\nImport Linter\n=============\n\n---------\nContracts\n---------\n\nAnalyzed 66 files, 160 dependencies.\n------------------------------------\n\nLayered architecture KEPT\nconfig and errors are independent KEPT\nsqlalchemy only inside repository KEPT\n\nContracts: 3 kept, 0 broken.\n",
-      "evidence_file": ".sessi-work/round_1/tools/architecture_constraints.txt",
       "score_source": "framework",
       "tool_output": ".methodology/gate_evidence/harness_verification/architecture_constraints_harness.txt",
       "effective_threshold": 100.0,
@@ -89,16 +87,16 @@
     "type_safety": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "43867faa87066f8946c7e74b072ca43023580d9b202b1bbb151fa9b5bd24a447",
+      "sha256": "4c046853b731ce6f7e076296f588d25496969d53173c825195dccc6076fc3a08",
       "bytes": 250,
-      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798383911685\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.378\n    }\n}"
+      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798392477972\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.243\n    }\n}"
     },
     "test_coverage": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "dfe5d576fc509d0eacc8eb55bcc97a5e6572c5dcb2cd1114e9ac8894b9d64aa2",
-      "bytes": 1087,
-      "head": "============================= test session starts ==============================\nplatform darwin -- Python 3.11.15, pytest-8.4.2, pluggy-1.6.0\nbenchmark: 5.2.3 (defaults: timer=time.perf_counter disab\n...\ncollected 14 items\n\n03-development/tests/test_fr07.py ..............                         [100%]\n\n============================== 14 passed in 1.48s ==============================\nName                                                         Stmts   Miss  Cover\n--------------------------------------------------------------------------------\n03-development/src/migrations/versions/__init__.py               0      0   100%\n03-development/src/migrations/versions/v1_initial.py            17      0   100%\n03-development/src/migrations/versions/v2_tags.py               14      0   100%\n03-development/src/migrations/versions/v3_split_results.py      17      0   100%\n--------------------------------------------------------------------------------\nTOTAL                                                           48      0   100%\nWrote JSON report to .sessi-work/coverage_FR-07.json"
+      "sha256": "49b98c060c8247c90e411eec447c16705a71a671c5f2c409cac0db43ee34c773",
+      "bytes": 500,
+      "head": "______________ coverage: platform darwin, python 3.11.15-final-0 _______________\n\nName                                                         Stmts   Miss  Cover\n--------------------------------------------------------------------------------\n03-development/src/migrations/versions/__init__.py               0      0   100%\n03-development/src/migrations/versions/v1_initial.py            17      0   100%\n03-development/src/migrations/versions/v2_tags.py               14      0   100%\n03-developmen"
     },
     "architecture_constraints": {
       "source": "tool_evidence (inline)",

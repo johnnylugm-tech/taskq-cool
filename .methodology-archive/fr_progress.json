@@ -1,66 +1,66 @@
 {
   "phase": 8,
-  "updated_at": "2026-12-27T15:30:13Z",
+  "updated_at": "2026-12-27T17:41:40Z",
   "frs": {
     "FR-01": {
       "status": "gate1_pass",
       "score": 99.7,
-      "phase": 7,
-      "timestamp": "2026-12-27T14:41:53Z"
+      "phase": 8,
+      "timestamp": "2026-12-27T17:04:31Z"
     },
     "FR-02": {
       "status": "gate1_pass",
       "score": 99.03,
-      "phase": 7,
-      "timestamp": "2026-12-27T14:46:22Z"
+      "phase": 8,
+      "timestamp": "2026-12-27T17:08:45Z"
     },
     "FR-03": {
       "status": "gate1_pass",
       "score": 98.16,
-      "phase": 7,
-      "timestamp": "2026-12-27T14:50:00Z"
+      "phase": 8,
+      "timestamp": "2026-12-27T17:13:11Z"
     },
     "FR-04": {
       "status": "gate1_pass",
       "score": 100.0,
-      "phase": 7,
-      "timestamp": "2026-12-27T14:52:15Z"
+      "phase": 8,
+      "timestamp": "2026-12-27T17:16:53Z"
     },
     "FR-05": {
       "status": "gate1_pass",
       "score": 99.22,
-      "phase": 7,
-      "timestamp": "2026-12-27T14:56:55Z"
+      "phase": 8,
+      "timestamp": "2026-12-27T17:21:59Z"
     },
     "FR-06": {
       "status": "gate1_pass",
-      "score": 99.69,
-      "phase": 7,
-      "timestamp": "2026-12-27T15:02:22Z"
+      "score": 99.72,
+      "phase": 8,
+      "timestamp": "2026-12-27T17:25:10Z"
     },
     "FR-07": {
       "status": "gate1_pass",
       "score": 100.0,
-      "phase": 7,
-      "timestamp": "2026-12-27T15:06:36Z"
+      "phase": 8,
+      "timestamp": "2026-12-27T17:29:44Z"
     },
     "FR-08": {
       "status": "gate1_pass",
       "score": 99.12,
-      "phase": 7,
-      "timestamp": "2026-12-27T15:11:26Z"
+      "phase": 8,
+      "timestamp": "2026-12-27T17:34:27Z"
     },
     "FR-09": {
       "status": "gate1_pass",
       "score": 100.0,
-      "phase": 7,
-      "timestamp": "2026-12-27T15:15:08Z"
+      "phase": 8,
+      "timestamp": "2026-12-27T17:37:57Z"
     },
     "FR-10": {
       "status": "gate1_pass",
       "score": 99.35,
-      "phase": 7,
-      "timestamp": "2026-12-27T15:18:53Z"
+      "phase": 8,
+      "timestamp": "2026-12-27T17:41:40Z"
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "schema": "harness/traceability/attestation/v1",
-  "git_sha": "c26863cf5cd8f677d6cc11dbac380f5c6001cc64",
+  "git_sha": "f7d2df266bca7e039f9ffaa8c43280197d895309",
   "content_sha256": "d03436b83fababe9f9c7201cab0a308eb3a188353a41b4b035d5a3ed4bbdc711",
   "tool": "scripts/build_trace_attestation.py",
   "overlay_used": null,

@@ -1,45 +1,45 @@
 {
   "review_status": "APPROVE",
-  "reason": "Each FR-08 clause has an assertion that can fail: TaskGroup at test_fr08.py:530; graceful drain at :209-211 and :232/:238; concurrency cap and queueing at :257, :260, :271 and :236; wait_for at :549; kill and reap at :285, :288 and :344-345; CancelledError propagation at :309. None is inverted or tautological. The drain timeout's upper bound and the coroutine-growth bound are loose (see gaps). This is from reading the tests and source; I did not run them.",
+  "reason": "Each FR-08 clause has an assertion that fails on violation. TaskGroup: test_fr08.py:547-548. Drain wait and interrupted marking: :210, :233, :238-239. Concurrency cap, queuing and no coroutine per task: :271, :274, :288, :291. wait_for: :566. Child killed and reaped, no orphans: :236, :302, :305, :361-362. CancelledError propagation: :326, :329. No inverted or vacuous assertion carries a clause. All 14 tests in the file passed when run. The gaps below are low severity.",
   "citations": [
-    "SPEC.md:147",
-    "SPEC.md:148",
-    "SPEC.md:149",
-    "SPEC.md:150",
-    "03-development/tests/test_fr08.py:209-211",
-    "03-development/tests/test_fr08.py:232-238",
-    "03-development/tests/test_fr08.py:257-260",
-    "03-development/tests/test_fr08.py:271-274",
-    "03-development/tests/test_fr08.py:285-288",
-    "03-development/tests/test_fr08.py:309-312",
-    "03-development/tests/test_fr08.py:344-345",
-    "03-development/tests/test_fr08.py:369",
-    "03-development/tests/test_fr08.py:530-531",
-    "03-development/tests/test_fr08.py:549"
+    "SPEC.md:145-150",
+    "03-development/tests/test_fr08.py:210",
+    "03-development/tests/test_fr08.py:233",
+    "03-development/tests/test_fr08.py:236-239",
+    "03-development/tests/test_fr08.py:270-274",
+    "03-development/tests/test_fr08.py:288",
+    "03-development/tests/test_fr08.py:291",
+    "03-development/tests/test_fr08.py:302",
+    "03-development/tests/test_fr08.py:305",
+    "03-development/tests/test_fr08.py:326",
+    "03-development/tests/test_fr08.py:329",
+    "03-development/tests/test_fr08.py:361-362",
+    "03-development/tests/test_fr08.py:547-548",
+    "03-development/tests/test_fr08.py:566"
   ],
   "docs_embedded": [
     "SPEC.md"
   ],
   "gaps": [
     {
-      "severity": "medium",
+      "severity": "low",
       "evidence_type": "methodology_artifact",
       "canonical_ref": "SPEC.md:147",
-      "message": "The drain wait is only bounded between the configured 0.2s and the test's own WAIT_LIMIT of 10s (test_fr08.py:238). The other drain test uses a 0.3s job with a 5s limit (:195). A drain that ignored TASKQ_DRAIN_TIMEOUT and used a hardcoded value above 0.3s and below 10s would pass both. The source currently passes the configured value through (service/executor.py:83). An upper bound tied to drain_timeout, such as shutdown_seconds < drain_timeout + 1, would close this.",
+      "message": "The only assertions for the TaskGroup clause (test_fr08.py:547-548) and the asyncio.wait_for clause (:566) are in test_fr08_workers_run_inside_a_task_group and test_fr08_task_timeout_is_enforced_by_wait_for. Neither is among the functions declared for FR-08 in TEST_SPEC.md, so the approval pin on declared tests may not protect them.",
       "fr_id": "FR-08"
     },
     {
       "severity": "low",
       "evidence_type": "methodology_artifact",
-      "canonical_ref": "SPEC.md:148",
-      "message": "The coroutine bound growth <= 4*max_concurrent (test_fr08.py:260) is 8, while only 6 runs are submitted. It catches one task per submission only because running jobs also create reader tasks. With more submissions, the check would not depend on that implementation detail.",
+      "canonical_ref": "SPEC.md:147",
+      "message": "The drain duration is only bounded as drain_timeout <= elapsed < 10s (test_fr08.py:239). The settings value is checked at :129, but an executor that ignored it and used another hardcoded wait between about 0.3s and 10s would still pass the drain tests.",
       "fr_id": "FR-08"
     },
     {
       "severity": "low",
       "evidence_type": "methodology_artifact",
-      "canonical_ref": "03-development/tests/test_fr08.py:509",
-      "message": "test_fr08_workers_run_inside_a_task_group (:509) and test_fr08_task_timeout_is_enforced_by_wait_for (:534) are not among the test functions TEST_SPEC.md declares for FR-08. They hold the only direct assertions for the TaskGroup and wait_for mechanisms, so editing them may not expire this approval.",
+      "canonical_ref": "SPEC.md:150",
+      "message": "CancelledError propagation is asserted directly only for run_command (test_fr08.py:326). If the executor worker layer swallowed cancellation, the drain scenario would more likely hang than fail a specific assertion. This was reasoned from the code, not checked by mutating it.",
       "fr_id": "FR-08"
     }
   ],
@@ -62,7 +62,7 @@
     ],
     "assertion_digests": {
       "test_fr08_cancelled_error_propagates_from_runner": "1808570340d4444851203d49cec08ac4639302fa0fc5a5ffbf9ae3771d513e2d",
-      "test_fr08_concurrency_capped_and_excess_tasks_queued": "88f1ae7a01a71853036711b8e566fc103f465732a7a1df9373027200208fd82a",
+      "test_fr08_concurrency_capped_and_excess_tasks_queued": "26b784a21826d5f49b3f5a7a1ebd629a0b6f75321250807048c3f72ffa2d9126",
       "test_fr08_delete_queued_task_skips_claim": "a8e7c9b23dd22752b8089291c6f3b2844d20b2ca1fd2e503e9cf50ae9b7269da",
       "test_fr08_delete_running_task_discards_result": "7ac3e5b1ddfaab8c2600771ceeef957b577b8be85f99c07cfd4cd5697d02b539",
       "test_fr08_drain_timeout_marks_task_interrupted": "a8a299f5ca3902c1360d5cb171b290a60cc50b750deb906ce5cf734439e5f317",
