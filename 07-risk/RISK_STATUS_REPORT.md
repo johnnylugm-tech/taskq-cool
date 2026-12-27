@@ -1,14 +1,14 @@
 # Risk Status Report: taskq-cool
 
-Date: 2026-12-27. Commit: 89624da.
+Date: 2026-12-27. Commit: 8262fd0.
 
 ## Summary
 
 - Total risks: 22. Open: 11. Closed: 11.
 - HIGH (inherent): 13, of which open: 4 (R1, R18, R21, R22).
 - Confirmed open bug-hunt findings: 8 (R13-R17).
-- "Closed" means the mitigation is implemented and its tests are in the suite (223 passed on 2026-12-27). It does not mean the risk is zero; see the residual rating.
-- This phase changed no source code.
+- "Closed" means the mitigation is implemented and its tests are in the suite (224 passed on 2026-12-27). It does not mean the risk is zero; see the residual rating.
+- The risk documents change no source code. Commit 2d29001 (NUL replacement in captured output) landed after the previous revision; it does not close any risk.
 
 ## Status
 

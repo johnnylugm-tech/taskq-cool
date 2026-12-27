@@ -1,6 +1,6 @@
 # Risk Register: taskq-cool
 
-Date: 2026-12-27. Commit: 89624da.
+Date: 2026-12-27. Commit: 8262fd0.
 
 ## Scoring
 
@@ -12,7 +12,8 @@ Likelihood (L) and impact (I) are 1-5; score = L x I. HIGH >= 9, MEDIUM 5-8, LOW
 - .methodology/bug_hunt_report.json: 8 confirmed open findings, mapped to R13-R17.
 - .methodology/deferred_fixes.md does not exist, so it contributes nothing.
 - RELEASE_NOTES.md#L47-L62 and 02-architecture/SAD.md#L304 (R18-R22).
-- Full test suite re-run on 2026-12-27: 223 passed.
+- Full test suite re-run on 2026-12-27 at 8262fd0: 224 passed.
+- Commit 2d29001 (NUL bytes in captured output replaced with U+FFFD) is reflected in R1.
 
 ## Register
 
@@ -24,7 +25,7 @@ Likelihood (L) and impact (I) are 1-5; score = L x I. HIGH >= 9, MEDIUM 5-8, LOW
 | R4 | 403 reveals whether a resource exists | Security | 3 | 3 | 9 | HIGH | 1 x 3 = 3 | Closed | Avoid: authorize before any resource lookup |
 | R5 | N+1 queries collapse on large tables | Performance | 4 | 4 | 16 | HIGH | 2 x 4 = 8 | Closed | Mitigate: SQL statement-count assertions. The list query reads no relationship, so no selectinload/joinedload is present (SPEC.md#L127) |
 | R6 | Error body leaks internals | Security | 4 | 3 | 12 | HIGH | 1 x 3 = 3 | Closed | Avoid: fixed RFC 7807 fields; exception text goes only to the redacting log |
-| R7 | Swallowed CancelledError hangs shutdown | Reliability | 3 | 3 | 9 | HIGH | 1 x 3 = 3 | Closed | Mitigate: re-raise, with test assertions. Code-reading note, not reproduced: runner.py#L99-L100 suppresses CancelledError after completion.cancel() and could absorb an outer cancel arriving at that await |
+| R7 | Swallowed CancelledError hangs shutdown | Reliability | 3 | 3 | 9 | HIGH | 1 x 3 = 3 | Closed | Mitigate: re-raise, with test assertions. Code-reading note, not reproduced: runner.py#L103-L104 suppresses CancelledError after completion.cancel() and could absorb an outer cancel arriving at that await |
 | R8 | Task timeout leaves an orphan process | Reliability | 3 | 3 | 9 | HIGH | 1 x 3 = 3 | Closed | Mitigate: kill the process group and reap with a bound. The reader-error path is tracked as R14 |
 | R9 | Migration forgotten after deployment | Operational | 3 | 4 | 12 | HIGH | 2 x 3 = 6 | Closed | Detect: /readyz fails closed when the revision is not head |
 | R10 | Connection pool exhaustion | Capacity | 3 | 3 | 9 | HIGH | 2 x 3 = 6 | Closed | Mitigate: pool_pre_ping and a fixed worker count. Behaviour under load is tracked as R21 |
@@ -45,20 +46,20 @@ Likelihood (L) and impact (I) are 1-5; score = L x I. HIGH >= 9, MEDIUM 5-8, LOW
 
 | ID | Citations |
 |---|---|
-| R1 | SPEC.md#L391; 03-development/src/migrations/versions/v3_split_results.py#L75-L106; 03-development/tests/test_fr07.py#L331. The tests use a SQLite file (test_fr07.py#L101), so the PostgreSQL statements (v3_split_results.py#L32-L43, #L60-L71) are not exercised |
+| R1 | SPEC.md#L391; 03-development/src/migrations/versions/v3_split_results.py#L75-L106; 03-development/tests/test_fr07.py#L331. The tests use a SQLite file (test_fr07.py#L101), so the PostgreSQL statements (v3_split_results.py#L32-L43, #L60-L71) are not exercised. New output replaces NUL (03-development/src/taskq_api/service/runner.py#L44; 03-development/tests/test_fr02.py#L610); per that test, a NUL already stored in SQLite can be cut on downgrade (not reproduced) |
 | R2 | SPEC.md#L392; 03-development/tests/test_fr01.py#L402; bug hunt repository/task_repo.py#1 (refuted) |
 | R3 | SPEC.md#L393; 03-development/src/taskq_api/service/auth.py#L55; 03-development/tests/test_fr03.py#L163, #L188, #L269 |
 | R4 | SPEC.md#L394; 03-development/src/taskq_api/api/deps.py#L60-L78; 03-development/tests/test_fr04.py#L218 |
 | R5 | SPEC.md#L395; 03-development/src/taskq_api/repository/task_repo.py#L70-L87; 03-development/tests/test_fr06.py#L310; 03-development/tests/integration/test_nfr_performance.py#L84 |
 | R6 | SPEC.md#L396; 03-development/src/taskq_api/api/problems.py#L32-L39, #L63-L71 |
-| R7 | SPEC.md#L397; 03-development/src/taskq_api/service/runner.py#L96-L100; 03-development/tests/test_fr08.py#L291; 03-development/tests/test_nfr.py#L209 |
-| R8 | SPEC.md#L398; 03-development/src/taskq_api/service/runner.py#L48-L53, #L90-L100; 03-development/tests/test_fr08.py#L277, #L315 |
+| R7 | SPEC.md#L397; 03-development/src/taskq_api/service/runner.py#L100-L104; 03-development/tests/test_fr08.py#L291; 03-development/tests/test_nfr.py#L209 |
+| R8 | SPEC.md#L398; 03-development/src/taskq_api/service/runner.py#L52-L68, #L94-L104; 03-development/tests/test_fr08.py#L277, #L315 |
 | R9 | SPEC.md#L399; 03-development/src/taskq_api/service/health.py#L20; 03-development/tests/test_fr09.py#L174 |
 | R10 | SPEC.md#L400; 03-development/src/taskq_api/repository/session.py#L47; 03-development/tests/test_fr06.py#L325; 03-development/tests/test_fr08.py#L241 |
 | R11 | SPEC.md#L401; 03-development/tests/test_nfr.py#L354, #L375 |
 | R12 | SPEC.md#L402; 03-development/src/taskq_api/service/ratelimit.py#L25-L32; 03-development/tests/test_fr05.py#L260, #L300. SQLite only |
 | R13 | 03-development/src/taskq_api/service/ratelimit.py#L33; 03-development/src/taskq_api/config.py#L49 |
-| R14 | 03-development/src/taskq_api/service/runner.py#L79-L100 (the finding cites the pre-ab118d2 line numbers; the skip condition is now #L91) |
+| R14 | 03-development/src/taskq_api/service/runner.py#L83-L104 (the finding cites the pre-ab118d2 line numbers; the skip condition is now #L95) |
 | R15 | 03-development/src/taskq_api/api/middleware.py#L64-L68; 03-development/src/taskq_api/api/problems.py#L63-L70 |
 | R16 | 03-development/src/taskq_api/logging_setup.py#L22-L28 |
 | R17 | 03-development/src/taskq_api/service/metrics.py#L29-L32 |

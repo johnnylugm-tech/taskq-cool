@@ -1,6 +1,6 @@
 # Risk Mitigation Plans: taskq-cool
 
-Date: 2026-12-27. Commit: 89624da.
+Date: 2026-12-27. Commit: 8262fd0.
 
 Owner is the role "Project owner"; no individual has been assigned in the repository. Target dates for open risks are proposals and are not yet approved.
 
@@ -10,7 +10,7 @@ Owner is the role "Project owner"; no individual has been assigned in the reposi
 
 - Score: 3 x 4 = 12 (HIGH); residual 2 x 4 = 8; status Open
 - Strategy: Mitigate: column-by-column round-trip test; add a PostgreSQL run
-- Action: Run the upgrade/downgrade round trip against PostgreSQL; back up the database before any v3 upgrade or downgrade
+- Action: Run the upgrade/downgrade round trip against PostgreSQL; back up the database before any v3 upgrade or downgrade; before a downgrade, check stored output tails for NUL in rows written before 2d29001
 - Verification: Column-by-column comparison passes on PostgreSQL
 - Contingency: Restore the backup
 - Owner: Project owner
@@ -64,13 +64,13 @@ Owner is the role "Project owner"; no individual has been assigned in the reposi
 ### R7: Swallowed CancelledError hangs shutdown
 
 - Score: 3 x 3 = 9 (HIGH); residual 1 x 3 = 3; status Closed
-- Strategy: Mitigate: re-raise, with test assertions. Code-reading note, not reproduced: runner.py#L99-L100 suppresses CancelledError after completion.cancel() and could absorb an outer cancel arriving at that await
-- Action: Keep re-raise tests; write a test for an outer cancel during the reap at runner.py#L99-L100
+- Strategy: Mitigate: re-raise, with test assertions. Code-reading note, not reproduced: runner.py#L103-L104 suppresses CancelledError after completion.cancel() and could absorb an outer cancel arriving at that await
+- Action: Keep re-raise tests; write a test for an outer cancel during the reap at runner.py#L103-L104
 - Verification: New test shows CancelledError propagates
 - Contingency: Change the reap to re-raise a pending cancel
 - Owner: Project owner
 - Deadline: Implemented 2026-12-27; re-verify at each release
-- Citations: SPEC.md#L397; 03-development/src/taskq_api/service/runner.py#L96-L100; 03-development/tests/test_fr08.py#L291; 03-development/tests/test_nfr.py#L209
+- Citations: SPEC.md#L397; 03-development/src/taskq_api/service/runner.py#L100-L104; 03-development/tests/test_fr08.py#L291; 03-development/tests/test_nfr.py#L209
 
 ### R8: Task timeout leaves an orphan process
 
@@ -81,7 +81,7 @@ Owner is the role "Project owner"; no individual has been assigned in the reposi
 - Contingency: Restart the service and remove orphans by hand
 - Owner: Project owner
 - Deadline: Implemented 2026-12-27; re-verify at each release
-- Citations: SPEC.md#L398; 03-development/src/taskq_api/service/runner.py#L48-L53, #L90-L100; 03-development/tests/test_fr08.py#L277, #L315
+- Citations: SPEC.md#L398; 03-development/src/taskq_api/service/runner.py#L52-L68, #L94-L104; 03-development/tests/test_fr08.py#L277, #L315
 
 ### R9: Migration forgotten after deployment
 
