@@ -198,6 +198,8 @@ def test_fr05_over_limit_returns_429_with_retry_after(env):
     assert result_status_code == int(expected_status)  # status-matches
     result_retry_after_seconds = int(last.headers["retry-after"])
     assert result_retry_after_seconds > 0  # AC-5.2-retry-after
+    # SPEC.md#L118: seconds. One token at 0.01/s is 100 s away, less the test's own time.
+    assert 98 <= result_retry_after_seconds <= 100
     result_content_type = last.headers["content-type"].split(";")[0]
     assert result_content_type == "application/problem+json"  # AC-5.2-media
     assert last.json()["type"] == "/errors/rate-limited"
