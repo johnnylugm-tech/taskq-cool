@@ -2,7 +2,7 @@
 
 **Checkpoint**: `P7-exit-20261227`  
 **Phase**: P7 — Risk Register  
-**Generated**: 2026-12-27T13:38:11Z
+**Generated**: 2026-12-27T15:26:10Z
 
 > ⚠️  **開始下一個工作階段前，請先執行 `/compact` 壓縮上下文**，再從「接下來的工作」繼續。
 
@@ -31,7 +31,7 @@ git clone --recurse-submodules https://github.com/johnnylugm-tech/taskq-cool /tm
 git log --oneline -3
 
 # Confirm FSM state
-cat .methodology/state.json   # expected: phase=7 state=RUNNING last_gate=4 last_fr=FR-10
+cat .methodology/state.json   # expected: phase=7 state=RUNNING last_gate=1 last_fr=FR-10
 
 # Read active plan
 cat .methodology/phase8_plan.md
@@ -41,7 +41,7 @@ cat .methodology/phase8_plan.md
 |------|----|
 | Remote | `https://github.com/johnnylugm-tech/taskq-cool` |
 | Branch | `main` |
-| State | `phase=7 state=RUNNING last_gate=4 last_fr=FR-10` |
+| State | `phase=7 state=RUNNING last_gate=1 last_fr=FR-10` |
 | Plan | `.methodology/phase8_plan.md` |
 
 ---
