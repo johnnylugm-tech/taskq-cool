@@ -30,7 +30,7 @@
       "tests_passed": 15,
       "tests_failed": 0,
       "tests_skipped": 0,
-      "tool_evidence": "Name                                                 Stmts   Miss  Cover   Missing\n----------------------------------------------------------------------------------\n03-development/src/taskq_api/repository/orm.py          43      0   100%\n03-development/src/taskq_api/repository/session.py      39      0   100%\n----------------------------------------------------------------------------------\nTOTAL                                                   82      0   100%\n======================== 15 pass",
+      "tool_evidence": "Name                                                 Stmts   Miss  Cover   Missing\n----------------------------------------------------------------------------------\n03-development/src/taskq_api/repository/orm.py          43      0   100%\n03-development/src/taskq_api/repository/session.py      39      1    97%   77\n----------------------------------------------------------------------------------\nTOTAL                                                   82      1    99%\n15 passed (test_fr06.py onl",
       "tool_outputs": ".sessi-work/coverage_FR-06.json",
       "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-06.txt",
       "coverage_scope": "per_fr",
@@ -94,9 +94,9 @@
     "test_coverage": {
       "source": "tool_evidence (inline)",
       "kind": "inline",
-      "sha256": "0a35f99ecd8eeee23d5ea167006c42a927a27ac12a35945cd8974995b115fa45",
+      "sha256": "6a7ac588577b8f3ea5b12116af8c462ea8609911b5d7e7beb372c208fcef147d",
       "bytes": 500,
-      "head": "Name                                                 Stmts   Miss  Cover   Missing\n----------------------------------------------------------------------------------\n03-development/src/taskq_api/repository/orm.py          43      0   100%\n03-development/src/taskq_api/repository/session.py      39      0   100%\n----------------------------------------------------------------------------------\nTOTAL                                                   82      0   100%\n======================== 15 pass"
+      "head": "Name                                                 Stmts   Miss  Cover   Missing\n----------------------------------------------------------------------------------\n03-development/src/taskq_api/repository/orm.py          43      0   100%\n03-development/src/taskq_api/repository/session.py      39      1    97%   77\n----------------------------------------------------------------------------------\nTOTAL                                                   82      1    99%\n15 passed (test_fr06.py onl"
     },
     "architecture_constraints": {
       "source": "tool_evidence (inline)",
