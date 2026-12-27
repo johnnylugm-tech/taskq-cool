@@ -16,6 +16,7 @@ Contract GREEN must satisfy (SAD sections 2.2, 3.1 and 3.3):
 """
 
 import asyncio
+import signal
 import os
 import subprocess
 import time
@@ -238,11 +239,24 @@ def test_fr08_drain_timeout_marks_task_interrupted(env, spawns):
     assert float(drain_timeout) <= shutdown_seconds < WAIT_LIMIT
 
 
-def test_fr08_concurrency_capped_and_excess_tasks_queued(env, spawns):
+def test_fr08_concurrency_capped_and_excess_tasks_queued(env, spawns, monkeypatch):
     max_concurrent, submitted, command = "2", "6", "sleep 0.3"
     app = env.app(max_concurrent=max_concurrent)
+    # Children are held stopped while the pool is inspected, so no run can
+    # finish early however long the submissions take on a slow machine.
+    released = False
+    recording_exec = asyncio.create_subprocess_exec
+
+    async def held_exec(*argv, **kwargs):
+        process = await recording_exec(*argv, **kwargs)
+        if not released:
+            os.kill(process.pid, signal.SIGSTOP)
+        return process
+
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", held_exec)
 
     async def scenario():
+        nonlocal released
         async with _serving(app) as client:
             task_ids = [_seed(app, command) for _ in range(int(submitted))]
             await asyncio.sleep(0.05)  # let the workers come up first
@@ -258,6 +272,9 @@ def test_fr08_concurrency_capped_and_excess_tasks_queued(env, spawns):
             growth = len(asyncio.all_tasks()) - coroutines_before
             # Each running child may own a few reader tasks; queued runs none.
             assert growth <= 4 * int(max_concurrent)
+            released = True
+            for process in spawns.processes:
+                os.kill(process.pid, signal.SIGCONT)
             await _eventually(
                 lambda: all(_status(app, t) == "done" for t in task_ids),
                 "every run to finish",
