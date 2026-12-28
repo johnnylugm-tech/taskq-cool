@@ -19,7 +19,7 @@
       "score": 100.0,
       "threshold": 100,
       "tool_output": ".methodology/gate_evidence/gate1/type_safety.txt",
-      "tool_evidence": "{\"filesAnalyzed\": 42, \"errorCount\": 0, \"warningCount\": 0, \"informationCount\": 0, \"timeInSec\": 1.295}",
+      "tool_evidence": "{\"filesAnalyzed\": 42, \"errorCount\": 0, \"warningCount\": 0, \"informationCount\": 0, \"timeInSec\": 1.293}",
       "score_source": "framework",
       "effective_threshold": 100.0,
       "passed": true
@@ -29,7 +29,7 @@
       "threshold": 100,
       "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-07.txt",
       "tool_outputs": ".sessi-work/coverage_FR-07.json",
-      "tool_evidence": "up.cfg\nplugins: benchmark-5.2.3, platformdirs-4.16.0, cov-7.1.0, hypothesis-6.179.0, anyio-4.16.0\ncollected 14 items\n\n03-development/tests/test_fr07.py ..............                         [100%]\n\n============================== 14 passed in 1.43s ==============================\nWrote JSON report to .sessi-work/coverage_FR-07.json\nName                                                         Stmts   Miss  Cover\n--------------------------------------------------------------------------------\n03-development/src/migrations/versions/v1_initial.py            17      0   100%\n03-development/src/migrations/versions/v2_tags.py               16      0   100%\n03-development/src/migrations/versions/v3_split_results.py      17      0   100%\n--------------------------------------------------------------------------------\nTOTAL                                                           50      0   100%\n",
+      "tool_evidence": "up.cfg\nplugins: benchmark-5.2.3, platformdirs-4.16.0, cov-7.1.0, hypothesis-6.179.0, anyio-4.16.0\ncollected 14 items\n\n03-development/tests/test_fr07.py ..............                         [100%]\n\n============================== 14 passed in 1.25s ==============================\nWrote JSON report to .sessi-work/coverage_FR-07.json\nName                                                         Stmts   Miss  Cover\n--------------------------------------------------------------------------------\n03-development/src/migrations/versions/v1_initial.py            17      0   100%\n03-development/src/migrations/versions/v2_tags.py               16      0   100%\n03-development/src/migrations/versions/v3_split_results.py      17      0   100%\n--------------------------------------------------------------------------------\nTOTAL                                                           50      0   100%\n",
       "coverage_scope": "per_fr",
       "coverage_scope_fr": "FR-07",
       "score_source": "framework",
@@ -86,16 +86,16 @@
     "type_safety": {
       "source": ".methodology/gate_evidence/gate1/type_safety.txt",
       "kind": "file",
-      "sha256": "5c54a443d3ed711aea4e868f6fbd09b92ec9e7ca5144ee392221ee1237fb4941",
+      "sha256": "c2181cd7b5522bf823770d01ddcce7b7184592332799035da09206c61e86b24d",
       "bytes": 252,
-      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798473265073\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.295\n    }\n}\n"
+      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798479267501\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.293\n    }\n}\n"
     },
     "test_coverage": {
       "source": ".methodology/gate_evidence/gate1/test_coverage.txt",
       "kind": "file",
-      "sha256": "2f6ff584da0177ec3af0c3e55b48f80f6d27238a646d5e381258dfffb8540c1c",
+      "sha256": "6fd43f315907abc3a716e090a20640375e08ff8d1608e9c4aa390433f21601df",
       "bytes": 1278,
-      "head": "============================= test session starts ==============================\nplatform darwin -- Python 3.11.15, pytest-8.4.2, pluggy-1.6.0\nbenchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)\nrootdir: /Users/johnny/projects/taskq-cool\nconfigfile: setup.cfg\nplugins: benchmark-5.2.3, platformdirs-4.16.0, cov-7.1.0, hypothesis-6.179.0, anyio-4.16.0\ncollected 14 items\n\n03-development/tests/test_fr07.py ..............                         [100%]\n\n============================== 14 passed in 1.43s ==============================\nWrote JSON report to .sessi-work/coverage_FR-07.json\nName                                                         Stmts   Miss  Cover\n--------------------------------------------------------------------------------\n03-development/src/migrations/versions/v1_initial.py            17      0   100%\n03-development/src/migrations/versions/v2_tags.py               16      0   100%\n03-development/src/migrations/versions/v3_split_results.py      17      0   100%\n--------------------------------------------------------------------------------\nTOTAL                                                           50      0   100%"
+      "head": "============================= test session starts ==============================\nplatform darwin -- Python 3.11.15, pytest-8.4.2, pluggy-1.6.0\nbenchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)\nrootdir: /Users/johnny/projects/taskq-cool\nconfigfile: setup.cfg\nplugins: benchmark-5.2.3, platformdirs-4.16.0, cov-7.1.0, hypothesis-6.179.0, anyio-4.16.0\ncollected 14 items\n\n03-development/tests/test_fr07.py ..............                         [100%]\n\n============================== 14 passed in 1.25s ==============================\nWrote JSON report to .sessi-work/coverage_FR-07.json\nName                                                         Stmts   Miss  Cover\n--------------------------------------------------------------------------------\n03-development/src/migrations/versions/v1_initial.py            17      0   100%\n03-development/src/migrations/versions/v2_tags.py               16      0   100%\n03-development/src/migrations/versions/v3_split_results.py      17      0   100%\n--------------------------------------------------------------------------------\nTOTAL                                                           50      0   100%"
     },
     "architecture_constraints": {
       "source": ".methodology/gate_evidence/gate1/architecture_constraints.txt",
