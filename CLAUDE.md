@@ -8,7 +8,7 @@
 <!-- harness:auto-start -->
 ## Harness Status _(auto-generated — do not edit this block)_
 
-> Phase: **9 — Maintenance** | Last Gate: **Gate 1** | Last FR: FR-06 | Updated: 2026-12-28
+> Phase: **9 — Maintenance** | Last Gate: **Gate 1** | Last FR: FR-01 | Updated: 2026-12-28
 
 ### Gate Progress
 | Gate | Score / FRs | Status |
@@ -21,7 +21,7 @@
 ### FR Registry (Gate 1)
 | FR ID | Score | Status |
 |-------|-------|--------|
-| FR-01 | 99.7 | ✅ COMPLETE |
+| FR-01 | 100.0 | ✅ COMPLETE |
 | FR-02 | 99.0 | ✅ COMPLETE |
 | FR-03 | 100.0 | ✅ COMPLETE |
 | FR-04 | 100.0 | ✅ COMPLETE |

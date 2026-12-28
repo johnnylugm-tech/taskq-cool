@@ -1,7 +1,7 @@
 {
   "gate": 1,
   "phase": 9,
-  "fr_id": "FR-06",
+  "fr_id": "FR-01",
   "quality_complete": true,
   "overall_score": null,
   "rounds_used": 1,
@@ -19,7 +19,7 @@
       "score": 100.0,
       "threshold": 100,
       "tool_output": ".methodology/gate_evidence/gate1/type_safety.txt",
-      "tool_evidence": "{\"filesAnalyzed\": 42, \"errorCount\": 0, \"warningCount\": 0, \"informationCount\": 0, \"timeInSec\": 1.378}",
+      "tool_evidence": "{\"filesAnalyzed\": 42, \"errorCount\": 0, \"warningCount\": 0, \"informationCount\": 0, \"timeInSec\": 1.332}",
       "score_source": "framework",
       "effective_threshold": 100.0,
       "passed": true
@@ -27,11 +27,11 @@
     "test_coverage": {
       "score": 100.0,
       "threshold": 100,
-      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-06.txt",
-      "tool_outputs": ".sessi-work/coverage_FR-06.json",
-      "tool_evidence": "s/taskq-cool/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 16 passed, 1 warning in 0.82s =========================\nWrote JSON report to .sessi-work/coverage_FR-06.json\nName                                                 Stmts   Miss  Cover\n------------------------------------------------------------------------\n03-development/src/taskq_api/repository/orm.py          43      0   100%\n03-development/src/taskq_api/repository/session.py      56      3    95%\n------------------------------------------------------------------------\nTOTAL                                                   99      3    97%\n",
+      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-01.txt",
+      "tool_outputs": ".sessi-work/coverage_FR-01.json",
+      "tool_evidence": "estClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 53 passed, 1 warning in 5.26s =========================\nWrote JSON report to .sessi-work/coverage_FR-01.json\nName                                                   Stmts   Miss  Cover\n--------------------------------------------------------------------------\n03-development/src/taskq_api/api/schemas.py               47      1    98%\n03-development/src/taskq_api/api/tasks.py                 25      0   100%\n03-development/src/taskq_api/models/validation.py         16      1    94%\n03-development/src/taskq_api/repository/task_repo.py      54      2    96%\n03-development/src/taskq_api/service/tasks.py             37      0   100%\n--------------------------------------------------------------------------\nTOTAL                                                    179      4    98%\n",
       "coverage_scope": "per_fr",
-      "coverage_scope_fr": "FR-06",
+      "coverage_scope_fr": "FR-01",
       "score_source": "framework",
       "tests_failed": 0,
       "effective_threshold": 100.0,
@@ -41,7 +41,7 @@
       "score": 100.0,
       "threshold": 100,
       "tool_output": ".methodology/gate_evidence/gate1/architecture_constraints.txt",
-      "tool_evidence": "\u001b[1m=============\u001b[0m\n\u001b[1mImport Linter\u001b[0m\n\u001b[1m=============\u001b[0m\n\u001b[22m\u001b[0m\n\u001b[1m---------\u001b[0m\n\u001b[1mContracts\u001b[0m\n\u001b[1m---------\u001b[0m\n\u001b[22m\u001b[0m\n\u001b[1mAnalyzed 66 files, 160 dependencies.\u001b[0m\n\u001b[1m------------------------------------\u001b[0m\n\u001b[22m\u001b[0m\n\u001b[22mLayered architecture \u001b[0m\u001b[32m\u001b[22mKEPT\u001b[0m\u001b[33m\u001b[22m\u001b[0m\u001b[22m\u001b[0m\n\u001b[22mconfig and errors are independent \u001b[0m\u001b[32m\u001b[22mKEPT\u001b[0m\u001b[33m\u001b[22m\u001b[0m\u001b[22m\u001b[0m\n\u001b[22msqlalchemy only inside repository \u001b[0m\u001b[32m\u001b[22mKEPT\u001b[0m\u001b[33m\u001b[22m\u001b[0m\u001b[22m\u001b[0m\n\u001b[22m\u001b[0m\n\u001b[22mContracts: 3 kept, 0 broken.\u001b[0m\n",
+      "tool_evidence": "\u001b[1m=============\u001b[0m\n\u001b[1mImport Linter\u001b[0m\n\u001b[1m=============\u001b[0m\n\u001b[22m\u001b[0m\n\u001b[1m---------\u001b[0m\n\u001b[1mContracts\u001b[0m\n\u001b[1m---------\u001b[0m\n\u001b[22m\u001b[0m\n\u001b[1mAnalyzed 66 files, 162 dependencies.\u001b[0m\n\u001b[1m------------------------------------\u001b[0m\n\u001b[22m\u001b[0m\n\u001b[22mLayered architecture \u001b[0m\u001b[32m\u001b[22mKEPT\u001b[0m\u001b[33m\u001b[22m\u001b[0m\u001b[22m\u001b[0m\n\u001b[22mconfig and errors are independent \u001b[0m\u001b[32m\u001b[22mKEPT\u001b[0m\u001b[33m\u001b[22m\u001b[0m\u001b[22m\u001b[0m\n\u001b[22msqlalchemy only inside repository \u001b[0m\u001b[32m\u001b[22mKEPT\u001b[0m\u001b[33m\u001b[22m\u001b[0m\u001b[22m\u001b[0m\n\u001b[22m\u001b[0m\n\u001b[22mContracts: 3 kept, 0 broken.\u001b[0m\n",
       "score_source": "framework",
       "effective_threshold": 100.0,
       "passed": true
@@ -86,23 +86,23 @@
     "type_safety": {
       "source": ".methodology/gate_evidence/gate1/type_safety.txt",
       "kind": "file",
-      "sha256": "0d77a9d81708a9896fe4bb9a560da1a06e0d3885afedf19d3d951cae08c8fb6e",
+      "sha256": "9970e856fe9df674ab3d6bba6a6e1050eb0e811c39283e56d9a2564a137dbf78",
       "bytes": 252,
-      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798462377222\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.378\n    }\n}\n"
+      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798462842149\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.332\n    }\n}\n"
     },
     "test_coverage": {
       "source": ".methodology/gate_evidence/gate1/test_coverage.txt",
       "kind": "file",
-      "sha256": "d4d959d973e201f6922fefed660570c45eea337fae49a9914591b9f7435158c9",
-      "bytes": 1640,
-      "head": "============================= test session starts ==============================\nplatform darwin -- Python 3.11.15, pytest-8.4.2, pluggy-1.6.0\nbenchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)\nrootdir: /Users/johnny/projects/taskq-cool\nconfigfile: setup.cfg\nplugins: benchmark-5.2.3, platformdirs-4.16.0, cov-7.1.0, hypothesis-6.179.0, anyio-4.16.0\ncollected 16 items\n\n03-development/tests/test_fr06.py ................                       [100%]\n\n=============================== warnings summary ===============================\n.venv/lib/python3.11/site-packages/fastapi/testclient.py:1\n  /Users/johnny/projects/taskq-cool/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 16 passed, 1 warning in 0.82s =========================\nWrote JSON report to .sessi-work/coverage_FR-06.json\nName                                                 Stmts   Miss  Cover\n------------------------------------------------------------------------"
+      "sha256": "49455e4266f6551ecdcd521dfc48247c362b106fc2a142f47b4f4700863c2732",
+      "bytes": 1957,
+      "head": "============================= test session starts ==============================\nplatform darwin -- Python 3.11.15, pytest-8.4.2, pluggy-1.6.0\nbenchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)\nrootdir: /Users/johnny/projects/taskq-cool\nconfigfile: setup.cfg\nplugins: benchmark-5.2.3, platformdirs-4.16.0, cov-7.1.0, hypothesis-6.179.0, anyio-4.16.0\ncollected 53 items\n\n03-development/tests/test_fr01.py ............................           [ 52%]\n03-development/tests/test_fr02.py .........................              [100%]\n\n=============================== warnings summary ===============================\n.venv/lib/python3.11/site-packages/fastapi/testclient.py:1\n  /Users/johnny/projects/taskq-cool/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 53 passed, 1 warning in 5.26s =========================\nWrote JSON report to .sessi-work/coverage_FR-01.json\nName                                                   Stmts   Miss  Cover"
     },
     "architecture_constraints": {
       "source": ".methodology/gate_evidence/gate1/architecture_constraints.txt",
       "kind": "file",
-      "sha256": "fdbc20d9f94def3d81de062050a0b8ab52293be9ce1f7e51b212a178812eb27b",
+      "sha256": "165ef75427ffff74dcb6a04dbf4a19a067c86943cfb5081e2e42325b49dca9be",
       "bytes": 530,
-      "head": "\u001b[1m=============\u001b[0m\n\u001b[1mImport Linter\u001b[0m\n\u001b[1m=============\u001b[0m\n\u001b[22m\u001b[0m\n\u001b[1m---------\u001b[0m\n\u001b[1mContracts\u001b[0m\n\u001b[1m---------\u001b[0m\n\u001b[22m\u001b[0m\n\u001b[1mAnalyzed 66 files, 160 dependencies.\u001b[0m\n\u001b[1m------------------------------------\u001b[0m\n\u001b[22m\u001b[0m\n\u001b[22mLayered architecture \u001b[0m\u001b[32m\u001b[22mKEPT\u001b[0m\u001b[33m\u001b[22m\u001b[0m\u001b[22m\u001b[0m\n\u001b[22mconfig and errors are independent \u001b[0m\u001b[32m\u001b[22mKEPT\u001b[0m\u001b[33m\u001b[22m\u001b[0m\u001b[22m\u001b[0m\n\u001b[22msqlalchemy only inside repository \u001b[0m\u001b[32m\u001b[22mKEPT\u001b[0m\u001b[33m\u001b[22m\u001b[0m\u001b[22m\u001b[0m\n\u001b[22m\u001b[0m\n\u001b[22mContracts: 3 kept, 0 broken.\u001b[0m"
+      "head": "\u001b[1m=============\u001b[0m\n\u001b[1mImport Linter\u001b[0m\n\u001b[1m=============\u001b[0m\n\u001b[22m\u001b[0m\n\u001b[1m---------\u001b[0m\n\u001b[1mContracts\u001b[0m\n\u001b[1m---------\u001b[0m\n\u001b[22m\u001b[0m\n\u001b[1mAnalyzed 66 files, 162 dependencies.\u001b[0m\n\u001b[1m------------------------------------\u001b[0m\n\u001b[22m\u001b[0m\n\u001b[22mLayered architecture \u001b[0m\u001b[32m\u001b[22mKEPT\u001b[0m\u001b[33m\u001b[22m\u001b[0m\u001b[22m\u001b[0m\n\u001b[22mconfig and errors are independent \u001b[0m\u001b[32m\u001b[22mKEPT\u001b[0m\u001b[33m\u001b[22m\u001b[0m\u001b[22m\u001b[0m\n\u001b[22msqlalchemy only inside repository \u001b[0m\u001b[32m\u001b[22mKEPT\u001b[0m\u001b[33m\u001b[22m\u001b[0m\u001b[22m\u001b[0m\n\u001b[22m\u001b[0m\n\u001b[22mContracts: 3 kept, 0 broken.\u001b[0m"
     }
   },
   "composite_score": 100.0,
