@@ -3,16 +3,24 @@
   "type": "bug",
   "title": "Task stays running for ever when the database is away as it ends",
   "description": "service/executor.py retries the final write 5 times 0.05 s apart, then the FAILED fallback write fails as well, so the result is lost and the task stays in status running. Reproduced on PostgreSQL 16 with connections refused until about 1 s after the task ended. Before CR-04 it also happened for much shorter refusals. Found while verifying CR-04.",
-  "status": "IN_PROGRESS",
-  "affected_frs": [],
+  "status": "CLOSED",
+  "affected_frs": [
+    "FR-02",
+    "FR-06",
+    "FR-08"
+  ],
   "created_at": "2026-12-28T13:00:19.967087+00:00",
   "severity": "high",
-  "updated_at": "2026-12-28T13:20:39.285876+00:00",
+  "updated_at": "2026-12-28T13:27:31.069647+00:00",
   "root_cause": "The executor treats a refused connection like a failing write: the final status is tried 5 times 0.05 s apart, the failed fallback once, and the claim once. An outage longer than about 0.25 s as a run ends loses the result and leaves the task reserved; one just after the 202 leaves it pending or marks it failed without running it.",
   "impact_analysis": {
     "scope": "service/executor.py, repository/session.py (a refused connection raises DatabaseUnavailableError, a NotReadyError, so API answers stay 503 with a more exact detail), SAD.md, ADR.md, R18.",
     "verification": "2026-12-28 on PostgreSQL 16 with a prototype: 4 s and 50 s outages keep every result; 440 runs under random outages: 437 done, 2 failed, 1 stuck pending (unexplained, consistent with CR-07); before the fix 18 of 40 stuck.",
     "open_points": "A killed process, or shutdown before the database returns, still leaves the task reserved (OI-10, R18). A connection lost during the claim ends the run failed."
   },
-  "repro_test": "03-development/tests/test_cr06_repro.py"
+  "repro_test": "03-development/tests/test_cr06_repro.py",
+  "resolution": {
+    "fix_commit": "d7a10ab65b0dc5827a4c267fcc816bad2847433f"
+  },
+  "closed_at": "2026-12-28T13:27:31.069516+00:00"
 }

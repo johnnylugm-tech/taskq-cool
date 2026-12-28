@@ -1,0 +1,13 @@
+ctx:
+  agent_id: cr-close
+  phase: 9
+  fr_id: FR-02,FR-06,FR-08
+  trace_id: e7111164
+  timestamp: '2026-12-28T13:27:31.071785+00:00'
+decision: GATE_PASS
+reasoning: 'CR-06 (bug) closed: Task stays running for ever when the database is away
+  as it ends'
+scores: {}
+metadata:
+  cr_id: CR-06
+  fix_commit: d7a10ab65b0dc5827a4c267fcc816bad2847433f
