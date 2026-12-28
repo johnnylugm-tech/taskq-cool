@@ -7,7 +7,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 from sqlalchemy import create_engine, event, text
-from sqlalchemy.exc import InterfaceError, OperationalError
+from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError
 from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -76,6 +76,19 @@ class RequestSession:
         """
         self._session = session
 
+    def _connect(self) -> None:
+        """Take the connection now: any refusal means not ready. [FR-06]
+
+        ``pg8000`` reports a server's refusal as ``ProgrammingError``, the class
+        it also uses for a wrong statement, so the two are told apart by phase.
+
+        Citations: SPEC.md#L343; 02-architecture/SAD.md#L260
+        """
+        try:
+            self._session.connection()
+        except DBAPIError as exc:
+            raise NotReadyError from exc
+
     @contextmanager
     def transaction(self, *, durable: bool = True) -> Iterator[UnitOfWork]:
         """Commit on success, roll back on any exception. [FR-01] [FR-05]
@@ -88,6 +101,7 @@ class RequestSession:
         """
         try:
             with self._session.begin():
+                self._connect()
                 if self._session.get_bind().dialect.name == "sqlite":
                     self._session.execute(_SYNC_COMMIT if durable else _NO_SYNC_COMMIT)
                 yield UnitOfWork(self._session)

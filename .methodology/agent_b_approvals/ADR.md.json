@@ -62,7 +62,7 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "30e3b88aa2fd920412e91ac3954d33a13a9eff4956442e2a4c7fce56f9b19818",
+  "reviewed_sha256": "79569130bce081e28fa6d51fc1c42aaf828adf5d26be107c60aced152f41a879",
   "change_reviews": [
     {
       "from": "1cb853115b17c874952b80de4da43843a843f1c8121572a6dc174d892f2f7e4b",
@@ -87,6 +87,32 @@
         {
           "severity": "low",
           "message": "ADR.md:261 does not say which routes the known gap affects. CR-04 reports 500 on /v1/tasks while /readyz still gives 503, and schema_state.py catches SQLAlchemyError, which is consistent with that. Adding 'on /v1 routes; /readyz still gives 503' would prevent a reading that conflicts with ADR-009 (ADR.md:239)."
+        }
+      ]
+    },
+    {
+      "from": "30e3b88aa2fd920412e91ac3954d33a13a9eff4956442e2a4c7fce56f9b19818",
+      "to": "79569130bce081e28fa6d51fc1c42aaf828adf5d26be107c60aced152f41a879",
+      "reason": "The diff changes only the end of the ADR-010 Decision. It replaces the CR-04 'known gap' note with the implemented rule: each transaction takes its connection first, and a database error at that point gives 503. This meets SPEC.md:343 (DB unavailable gives 503 /errors/not-ready) and SRS.md:85, and matches the wording of SAD.md:260 and the 503 rows in TEST_SPEC.md:295 and :513. No requirement, constraint, threat or high-risk module is dropped or weakened. The text matches the code: session.py:79-90 forces session.connection() and maps DBAPIError to NotReadyError, and it is called first in transaction() at session.py:104. A wrong statement later in the transaction still propagates as ProgrammingError. In the installed pg8000 1.31.8, legacy.py Connection.__init__ maps server errors other than SQLSTATE 28000 and 23505 to ProgrammingError, and Cursor.execute uses the same mapping, as the ADR says. I ran test_cr04_repro.py (5 passed). I also ran the real driver against a local stub server sending FATAL errors 53300, 55000, 28P01, 3D000, 28000 and 57P03: all six gave NotReadyError through session_scope. I did not run it against a real PostgreSQL server.",
+      "citations": [
+        "02-architecture/adr/ADR.md:261",
+        "02-architecture/adr/ADR.md:239",
+        "02-architecture/adr/ADR.md:246",
+        "02-architecture/adr/ADR.md:102",
+        "02-architecture/adr/ADR.md:125"
+      ],
+      "gaps": [
+        {
+          "severity": "low",
+          "message": "Residual case not stated in ADR.md:261: from reading the pg8000 mapping, if the server ends a session after the connection was taken and sends an ERROR/FATAL message (e.g. SQLSTATE 57P01 on admin shutdown), the statement would raise ProgrammingError and still give 500. The text limits its claim to the connection phase, so it is not wrong, but the limit could be recorded. Not reproduced."
+        },
+        {
+          "severity": "low",
+          "message": "The ADR-010 Rationale and Alternatives sections do not record why the phase-based approach was chosen over classifying by SQLSTATE. The reason appears only implicitly in the Decision ('the class it also uses for a wrong statement')."
+        },
+        {
+          "severity": "low",
+          "message": "The 'Checked on PostgreSQL 16' sentence covers only the CR-02 cases (duplicate name, stopped server). The ADR does not say how the CR-04 fix was verified; the repro tests inject the driver error through a do_connect listener, not a live server."
         }
       ]
     }

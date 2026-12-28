@@ -55,7 +55,7 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "46a56170dd0a303d6342a829d3cee34e0e36e5cdfb0c0753c54ef010715a22c2",
+  "reviewed_sha256": "59c580b3f6f71ac4219c19c44834b1932a4ed65a82f1cffc779353a255688c3a",
   "change_reviews": [
     {
       "from": "0f582ae892eb48adff0338c8b7262fafe044158955570a00056ba23de7021a1b",
@@ -109,6 +109,30 @@
         {
           "severity": "info",
           "message": "Scope of my checks: in my first review I reproduced the duplicate name (409), the stopped server (503), and 500 for the connection limit and for a database set to refuse connections. I did not run the wrong-password and unknown-database cases named in SAD.md:260; they follow from the pg8000 code and are reported as reproduced in CR-04.json. I did not review CR-03 (NUL input), which CR-02.json mentions."
+        }
+      ]
+    },
+    {
+      "from": "46a56170dd0a303d6342a829d3cee34e0e36e5cdfb0c0753c54ef010715a22c2",
+      "to": "59c580b3f6f71ac4219c19c44834b1932a4ed65a82f1cffc779353a255688c3a",
+      "reason": "The only change to SAD.md is the end of the line 260 paragraph: the 'Known gap (CR-04)' text is replaced by the implemented behaviour. It matches the code: RequestSession.transaction calls _connect() before any statement, and _connect maps any DBAPIError to NotReadyError. It matches the installed pg8000 1.31.8, where a server refusal surfaces as ProgrammingError. I confirmed this by driving the real driver and session_scope against a local fake server socket: SQLSTATEs 53300, 55000, 28P01, 3D000, 28000 and 57P03 all gave NotReadyError, while a ProgrammingError raised after connecting stayed a ProgrammingError. The 5 CR-04 tests pass. No real PostgreSQL server was available here, so I did not repeat the ticket's PostgreSQL 16 check. The change brings the text into line with SPEC.md:343 and SRS.md:85 (database unavailable gives 503) and has the same wording as ADR.md:261. No requirement, constraint, threat or high-risk module is dropped or weakened.",
+      "citations": [
+        "02-architecture/SAD.md:121",
+        "02-architecture/SAD.md:154",
+        "02-architecture/SAD.md:257",
+        "02-architecture/SAD.md:258",
+        "02-architecture/SAD.md:260",
+        "02-architecture/SAD.md:280",
+        "02-architecture/SAD.md:474"
+      ],
+      "gaps": [
+        {
+          "severity": "low",
+          "message": "SAD.md:260 covers refusals only when the connection is taken. If the server terminates a session after that point and sends an error response (e.g. SQLSTATE 57P01), pg8000 would report it with the same ProgrammingError class, so by code reading it would still give 500, although line 257 maps an unavailable database to 503. This follows from the code and was not reproduced. It predates CR-04 and is outside the ticket's scope; consider recording it as a known limit or a separate ticket."
+        },
+        {
+          "severity": "low",
+          "message": "02-architecture/TEST_SPEC.md has no entry for the server-refusal case covered by test_cr04_repro.py. Its existing 503 rows (lines 295, 474, 513) use only the generic database_unreachable or connection-error faults. This is a traceability gap in TEST_SPEC.md, not an error in SAD.md."
         }
       ]
     }
