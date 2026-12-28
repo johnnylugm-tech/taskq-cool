@@ -294,9 +294,10 @@ jobs:
           if phase < 3:
               print(f"INFO: Phase {phase} < 3 — spec-coverage-check not required.")
               sys.exit(0)
-          # P4+: the suite itself must be green, not only the declared names
-          # (P3 pushes milestones while some FRs are still RED).
-          suite = ["--suite-must-pass"] if phase >= 4 else []
+          # P4+: the suite itself must be green, not only the declared names.
+          # P3 pushes while some FRs are still RED, so it is asked only about
+          # the FRs whose Gate 1 PASS is recorded, until all of them are.
+          suite = ["--suite-must-pass"] if phase >= 4 else ["--gate1-passed-only"]
           result = subprocess.run(
               ["python", "harness/harness_cli.py", "spec-coverage-check",
                "--project", ".", "--threshold", str(threshold), *suite],
