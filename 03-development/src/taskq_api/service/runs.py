@@ -19,11 +19,22 @@ from taskq_api.service.tasks import get_task
 Transaction = Callable[[], AbstractContextManager[UnitOfWork]]
 
 
+class _UnconfirmedError(NotReadyError):
+    """The commit of a reservation failed; it may have been written all the same."""
+
+
 def _reserve(transaction: Transaction, task_id: str, run_id: str) -> None:
-    with transaction() as uow:
-        if not uow.tasks.reserve(task_id, run_id):
-            get_task(uow, task_id)  # an unknown id is not-found, not a conflict
-            raise ConflictError
+    committing = False
+    try:
+        with transaction() as uow:
+            if not uow.tasks.reserve(task_id, run_id):
+                get_task(uow, task_id)  # an unknown id is not-found, not a conflict
+                raise ConflictError
+            committing = True
+    except NotReadyError as exc:
+        if committing:
+            raise _UnconfirmedError from exc
+        raise
 
 
 def _interrupt(transaction: Transaction, task_id: str, run_id: str) -> None:
@@ -31,16 +42,29 @@ def _interrupt(transaction: Transaction, task_id: str, run_id: str) -> None:
         uow.tasks.finish(task_id, run_id, TaskStatus.INTERRUPTED)
 
 
+def _free(transaction: Transaction, task_id: str, run_id: str) -> None:
+    with transaction() as uow:
+        uow.tasks.release(task_id, run_id)
+
+
 async def run_task(transaction: Transaction, executor: Executor, task_id: str) -> str:
     """Reserve the task, commit, then queue it; return the run id. [FR-02] [FR-08]
 
-    A run refused during drain is marked ``interrupted`` before the error.
+    A run refused during drain is marked ``interrupted`` before the error. A
+    reservation whose commit was not confirmed is released, not run.
 
     Citations: SPEC.md#L95; SPEC.md#L147; 02-architecture/SAD.md#L226;
     02-architecture/SAD.md#L235
     """
     run_id = str(uuid.uuid4())
-    await asyncio.to_thread(_reserve, transaction, task_id, run_id)
+    try:
+        await asyncio.to_thread(_reserve, transaction, task_id, run_id)
+    except _UnconfirmedError:
+        try:
+            executor.release(task_id, run_id)
+        except NotReadyError:
+            await asyncio.to_thread(_free, transaction, task_id, run_id)
+        raise
     try:
         executor.submit(task_id, run_id)
     except NotReadyError:

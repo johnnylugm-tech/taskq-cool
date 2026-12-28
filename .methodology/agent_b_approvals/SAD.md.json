@@ -55,7 +55,7 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "2f6e48c214a2652078cdb51bad6efb02348e2c60917370b31cc3833efcb6e550",
+  "reviewed_sha256": "e59f8e8ea34f5b0bcc5a7b640971c06e9f1a614989660e42bb54eba076f7a777",
   "change_reviews": [
     {
       "from": "0f582ae892eb48adff0338c8b7262fafe044158955570a00056ba23de7021a1b",
@@ -214,6 +214,54 @@
         {
           "severity": "info",
           "message": "Carried over, reported to the project owner, and not caused by this change: SAD.md:115 omits errors from the dependencies of taskq_api.service.executor."
+        }
+      ]
+    },
+    {
+      "from": "2f6e48c214a2652078cdb51bad6efb02348e2c60917370b31cc3833efcb6e550",
+      "to": "e59f8e8ea34f5b0bcc5a7b640971c06e9f1a614989660e42bb54eba076f7a777",
+      "reason": "The whole diff since the reviewed bytes now matches the current code, and my earlier gaps are resolved. Accepted runs again end through the plain conditional update, which waits for the row lock. Only releases use SKIP LOCKED, and only after a failure in the reservation's commit phase. OI-10 lists the remaining stale-reservation cases. The background release complies with SPEC.md:147-148: it runs in the executor's TaskGroup, drain waits for it up to the timeout, it starts no command, and there is one per failed reservation commit, not one per run. It complies with SPEC.md:202 because each failed attempt is logged, retries are paced, and drain ends them. No requirement, constraint, threat or high-risk module is dropped or weakened. The 12 CR-07 tests pass in my run on SQLite; I did not rerun the PostgreSQL reproduction.",
+      "citations": [
+        "02-architecture/SAD.md:115",
+        "02-architecture/SAD.md:123",
+        "02-architecture/SAD.md:226",
+        "02-architecture/SAD.md:227",
+        "02-architecture/SAD.md:229",
+        "02-architecture/SAD.md:231",
+        "02-architecture/SAD.md:235",
+        "02-architecture/SAD.md:237",
+        "02-architecture/SAD.md:280",
+        "02-architecture/SAD.md:304",
+        "SPEC.md:147",
+        "SPEC.md:148",
+        "SPEC.md:202",
+        "03-development/src/taskq_api/service/runs.py:26",
+        "03-development/src/taskq_api/service/runs.py:40",
+        "03-development/src/taskq_api/service/runs.py:62",
+        "03-development/src/taskq_api/service/executor.py:101",
+        "03-development/src/taskq_api/service/executor.py:118",
+        "03-development/src/taskq_api/service/executor.py:135",
+        "03-development/src/taskq_api/service/executor.py:256",
+        "03-development/src/taskq_api/service/executor.py:264",
+        "03-development/src/taskq_api/repository/task_repo.py:145",
+        "03-development/src/taskq_api/repository/session.py:121"
+      ],
+      "gaps": [
+        {
+          "severity": "low",
+          "message": "SAD.md:226 says a release follows whenever 'that commit itself fails'. runs.py:34-36 does this only for commit failures that surface as NotReadyError, that is OperationalError, InterfaceError or a pool timeout (session.py:121). Any other database exception at commit gives 500 with no release. I have no evidence that a written commit can fail that way, so this is a wording precision point."
+        },
+        {
+          "severity": "low",
+          "message": "The number of concurrent releases has no explicit cap, and each attempt uses a thread and a database connection. SAD.md:226 gives the reason for one task per failed commit but does not mention this resource use during a long outage."
+        },
+        {
+          "severity": "low",
+          "message": "Outside SAD.md: the R18 description at 07-risk/RISK_REGISTER.md:39 does not name the unsuccessful-release case that OI-10 (SAD.md:304) now lists."
+        },
+        {
+          "severity": "low",
+          "message": "test_cr07_drain_waits_for_the_lock_of_an_accepted_run (test_cr07_repro.py:258) only shows that drain does not call TaskRepository.release for accepted runs. SQLite has no row locks, so the actual lock wait is covered only by the PostgreSQL check outside the test suite."
         }
       ]
     }

@@ -5,6 +5,7 @@ Citations: SPEC.md#L145-L150; 02-architecture/SAD.md#L226-L235
 
 import asyncio
 import logging
+from collections.abc import Callable
 from datetime import datetime, timezone
 
 from taskq_api.errors import DatabaseUnavailableError, NotReadyError
@@ -71,6 +72,9 @@ class Executor:
         self._queue: asyncio.Queue[tuple[str, str]] = asyncio.Queue()
         # Accepted runs that have not finished, as run id -> task id.
         self._unfinished: dict[str, str] = {}
+        # Reservations that may exist, as run id -> task id, and their releases.
+        self._unconfirmed: dict[str, str] = {}
+        self._releases: set[asyncio.Task[None]] = set()
         self._draining = False
         self._serving = asyncio.create_task(self._serve())
 
@@ -87,13 +91,19 @@ class Executor:
         if self._serving.done():
             return
         try:
-            await asyncio.wait_for(self._queue.join(), self._drain_timeout)
+            await asyncio.wait_for(
+                asyncio.gather(self._queue.join(), *self._releases), self._drain_timeout
+            )
         except asyncio.TimeoutError:
             logger.warning("drain timed out unfinished=%d", len(self._unfinished))
         self._serving.cancel()
         await asyncio.wait([self._serving])
         for run_id, task_id in self._unfinished.items():
-            await self._interrupt(task_id, run_id)
+            await self._last_write(
+                task_id, self._finish, task_id, run_id, TaskStatus.INTERRUPTED
+            )
+        for run_id, task_id in self._unconfirmed.items():
+            await self._last_write(task_id, self._free, task_id, run_id)
 
     def submit(self, task_id: str, run_id: str) -> None:
         """Queue a reserved run; refused once draining. [FR-02] [FR-08]
@@ -105,8 +115,46 @@ class Executor:
         self._unfinished[run_id] = task_id
         self._queue.put_nowait((task_id, run_id))
 
+    def release(self, task_id: str, run_id: str) -> None:
+        """End a run whose reservation may exist, in the background. [FR-02] [FR-08]
+
+        For a reservation whose commit was not acknowledged: the caller was
+        told 503, so the run must not start, but it may hold the task. This
+        needs no worker, so accepted runs are not held back. Refused once
+        draining.
+
+        Citations: 02-architecture/SAD.md#L226
+        """
+        if self._draining:
+            raise NotReadyError
+        self._unconfirmed[run_id] = task_id
+        release = self._group.create_task(self._release(task_id, run_id))
+        self._releases.add(release)
+        release.add_done_callback(self._releases.discard)
+
+    async def _release(self, task_id: str, run_id: str) -> None:
+        """Interrupt the run, trying until the database takes the write."""
+        delay = _RETRY_DELAY
+        try:
+            while True:
+                try:
+                    await asyncio.to_thread(self._free, task_id, run_id)
+                    break
+                except NotReadyError:
+                    logger.warning(
+                        "release waits for the database task_id=%s run_id=%s",
+                        task_id,
+                        run_id,
+                    )
+                await asyncio.sleep(delay)
+                delay = min(delay * 2, _RETRY_MAX_DELAY)
+        except Exception:
+            logger.exception("release failed task_id=%s run_id=%s", task_id, run_id)
+        self._unconfirmed.pop(run_id, None)
+
     async def _serve(self) -> None:
         async with asyncio.TaskGroup() as group:
+            self._group = group
             for _ in range(self._max_concurrent):
                 group.create_task(self._work())
 
@@ -130,12 +178,12 @@ class Executor:
             except Exception:
                 logger.exception("status write failed task_id=%s", task_id)
 
-    async def _interrupt(self, task_id: str, run_id: str) -> None:
-        """Mark a run the drain gave up on; a write error is logged."""
+    async def _last_write(
+        self, task_id: str, write: Callable[..., None], *args: object
+    ) -> None:
+        """End a run the drain gave up on; a write error is logged."""
         try:
-            await asyncio.to_thread(
-                self._finish, task_id, run_id, TaskStatus.INTERRUPTED
-            )
+            await asyncio.to_thread(write, *args)
         except Exception:
             logger.exception("status write failed task_id=%s", task_id)
 
@@ -212,3 +260,7 @@ class Executor:
         with session_scope(self._factory) as uow:
             if uow.tasks.finish(task_id, run_id, status) and run is not None:
                 uow.results.add(run)
+
+    def _free(self, task_id: str, run_id: str) -> None:
+        with session_scope(self._factory) as uow:
+            uow.tasks.release(task_id, run_id)

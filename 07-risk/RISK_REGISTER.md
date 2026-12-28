@@ -64,7 +64,7 @@ Likelihood (L) and impact (I) are 1-5; score = L x I. HIGH >= 9, MEDIUM 5-8, LOW
 | R16 | 03-development/src/taskq_api/logging_setup.py#L22-L28 |
 | R17 | 03-development/src/taskq_api/service/metrics.py#L29-L32 |
 | R18 | 02-architecture/SAD.md#L229, #L304; 02-architecture/adr/ADR.md#L154; RELEASE_NOTES.md#L49, #L53 |
-| R19 | 03-development/src/taskq_api/config.py#L51; 03-development/src/taskq_api/service/executor.py#L110; RELEASE_NOTES.md#L54 |
+| R19 | 03-development/src/taskq_api/config.py#L51; 03-development/src/taskq_api/service/executor.py#L158; RELEASE_NOTES.md#L54 |
 | R20 | RELEASE_NOTES.md#L55 |
 | R21 | RELEASE_NOTES.md#L56 |
 | R22 | RELEASE_NOTES.md#L33, #L60-L62; .methodology/degradations.jsonl (gate:ac-deferred) |

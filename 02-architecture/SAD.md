@@ -112,7 +112,7 @@ Module names are dotted paths relative to `03-development/src/`.
 | `taskq_api.api.metrics` | `/v1/metrics` | `router` | deps, schemas, service.metrics |
 | `taskq_api.service.tasks` | Create, get, list, delete; cursor encode/decode | `create_task`, `get_task`, `list_tasks`, `delete_task` | repository, models, errors |
 | `taskq_api.service.runs` | Accept a run, list history | `run_task`, `list_runs` | service.executor, repository, models, errors |
-| `taskq_api.service.executor` | Bounded workers, state transitions, drain | `submit`, `start`, `drain` | service.runner, repository, models |
+| `taskq_api.service.executor` | Bounded workers, state transitions, drain | `submit`, `release`, `start`, `drain` | service.runner, repository, models |
 | `taskq_api.service.runner` | Spawn, capture tails, timeout, kill | `run_command(command, timeout)` | models, errors |
 | `taskq_api.service.auth` | Hash, verify, scope order, key creation | `authenticate`, `require_scope`, `create_key` | repository.key_repo, models, errors |
 | `taskq_api.service.ratelimit` | Token-bucket arithmetic | `consume_token` | repository.rate_repo, errors |
@@ -120,7 +120,7 @@ Module names are dotted paths relative to `03-development/src/`.
 | `taskq_api.service.metrics` | Counts, latency quantiles, rejections | `collect_metrics` | repository, models |
 | `taskq_api.repository.session` | Engine, pool, transaction boundary | `session_scope`, `UnitOfWork` | orm, repos, config, errors |
 | `taskq_api.repository.orm` | Table mappings | declarative classes | models |
-| `taskq_api.repository.task_repo` | Task queries, keyset pagination, atomic run reserve/claim/finish | class | orm, models, errors |
+| `taskq_api.repository.task_repo` | Task queries, keyset pagination, atomic run reserve/claim/finish/release | class | orm, models, errors |
 | `taskq_api.repository.result_repo` | Result insert, history, durations | class | orm, models |
 | `taskq_api.repository.key_repo` | Key lookup and insert | class | orm, models |
 | `taskq_api.repository.rate_repo` | Bucket row creation on demand, locked read/update | class | orm, models |
@@ -223,7 +223,7 @@ sequenceDiagram
   E->>DB: status, clear active_run_id, insert task_results (id = run_id), one transaction
 ```
 
-- **Reserve before 202.** `tasks.active_run_id` (nullable, added column) marks a queued or running run. The reservation is one conditional update, `WHERE id = :id AND active_run_id IS NULL`; if no row changes, the answer is 404 (unknown task) or 409 (run already active). It commits before `submit`, so a second `POST .../run` on a queued task gets 409.
+- **Reserve before 202.** `tasks.active_run_id` (nullable, added column) marks a queued or running run. The reservation is one conditional update, `WHERE id = :id AND active_run_id IS NULL`; if no row changes, the answer is 404 (unknown task) or 409 (run already active). It commits before `submit`, so a second `POST .../run` on a queued task gets 409. When that commit itself fails, it may have been written all the same, so the caller gets 503, the run is not queued, and the executor releases the possible reservation in the background: it marks the run `interrupted` if `active_run_id` is still this run (CR-07). The release locks the row first, because the commit may still be on its way, but skips a locked row, since a server can keep the transaction of a dead connection open for long. It tries again on any not-ready error, after a delay that doubles up to 1 s, and logs each failed attempt; any other exception is logged and ends it (OI-10). A release is one task in the `TaskGroup`; it starts no command and uses no worker, so accepted runs are not held back. There is one per reservation whose commit failed, not one per run, so FR-08's queueing of runs is unchanged.
 - **Claim and finish** are conditional on `active_run_id = run_id`. A claim starts only from `pending`. If the claim changes no row, the job is skipped; if the finishing update changes no row, the result is discarded.
 - **Delete during a run.** `DELETE` is allowed in any state. Its transaction locks the task row first, then removes results, tag links and the task. A queued job is then skipped at claim; a running command ends normally or by timeout and its result is discarded.
 - **Per-job error boundary.** A worker catches `Exception` around each job, logs it (redacted) with `task_id` and `run_id`, tries in a new unit of work to set `failed` and clear `active_run_id`, and takes the next job. While the database cannot be connected to, the claim and the final status write are not given up: the worker logs each attempt and tries again after a delay that doubles up to 1 s, until the database returns or drain cancels it (CR-06). A final write that fails with any other not-ready error (a lock, a lost connection, a pool checkout timeout) is tried 5 times; after that, or at once on any other exception, `failed` is written the same way; if that fails too, it is logged and the reservation stays (OI-10). A claim that fails with any other error is not retried, because after a lost connection it may have been written; the run ends `failed`. `CancelledError` is not caught and propagates to the `TaskGroup`.
@@ -232,9 +232,9 @@ sequenceDiagram
 - `runner` uses `asyncio.create_subprocess_exec(*shlex.split(command))` with `start_new_session=True`, keeps only bounded output tails, and applies `asyncio.wait_for`. On timeout or cancellation it kills the process group and the process, then awaits `process.wait()`. `CancelledError` is re-raised.
 - When truncation to the tail cuts inside a line, `runner` drops that leading partial line before redaction; a tail with no complete line start is stored as `[REDACTED]` (ADR-013).
 - A failure that ends one command (bad quoting, missing executable) is recorded as `failed`, so it does not end the `TaskGroup`.
-- Drain: stop accepting runs, wait for the queue up to `TASKQ_DRAIN_TIMEOUT`, then cancel the workers. Running and still-queued tasks are marked `interrupted` and their `active_run_id` is cleared, unless the database is still away (OI-10). A `submit` after drain has started is refused; `service.runs` marks that run `interrupted`, clears the reservation and returns 503.
+- Drain: stop accepting runs, wait for the queue and pending releases up to `TASKQ_DRAIN_TIMEOUT`, then cancel the workers. Running and still-queued tasks are marked `interrupted` and their `active_run_id` is cleared, unless the database is still away (OI-10). An accepted run is ended by a plain conditional update, which waits for the row if its claim still holds it. A pending release gets one last attempt. A `submit` or `release` after drain has started is refused; `service.runs` then ends that run itself, in one attempt, and returns 503.
 
-State machine: `pending -> running -> done | failed | timeout | interrupted`. A rerun is `done | failed | timeout | interrupted -> pending`, made by the reservation. `pending -> interrupted` covers queued runs at drain (OI-07), and `pending | running -> failed` covers the per-job error boundary.
+State machine: `pending -> running -> done | failed | timeout | interrupted`. A rerun is `done | failed | timeout | interrupted -> pending`, made by the reservation. `pending -> interrupted` covers queued runs at drain (OI-07) and released reservations (CR-07), and `pending | running -> failed` covers the per-job error boundary.
 
 ### 3.4 Data and Migrations
 
@@ -301,7 +301,7 @@ Cost: SPEC states no cost requirement.
 | OI-05 latency quantiles | Derived: p50, p95, p99. |
 | OI-08 rerun behaviour | Derived from run history: a finished task may run again; an active one (queued or running) returns 409. Needs confirmation. |
 | OI-09 CLI subcommands | `migrate` upgrades to head; `healthcheck` runs the readiness check and exits non-zero on failure. `seed` behaviour is undefined by SPEC. |
-| OI-10 stale reservation | Unresolved. A killed process, a shutdown before the database returns, a status write that keeps failing on a working connection, or one that fails just as drain cancels its worker, leaves `active_run_id` set, so the task answers 409 until deleted. No startup sweep is designed: it could not tell another process's live run from a dead one. Needs stakeholder decision. |
+| OI-10 stale reservation | Unresolved. A killed process, a shutdown before the database returns, a status write that keeps failing on a working connection, one that fails just as drain cancels its worker, or a release (CR-07) that ends without success (an unexpected exception, or a row still locked at shutdown) leaves `active_run_id` set, so the task answers 409 until deleted. No startup sweep is designed: it could not tell another process's live run from a dead one. Needs stakeholder decision. |
 
 ## 5. SAB Block (machine-readable)
 

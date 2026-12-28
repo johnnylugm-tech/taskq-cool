@@ -62,7 +62,7 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "d39c52a1095fe62371f6d566469393c4ed63245c889e4a46c85065e682b3fd5e",
+  "reviewed_sha256": "5c51625ffb91a9bff01d98e1b47afbcb917d0ddfbd0bb9b40f219df6d4cf7ba1",
   "change_reviews": [
     {
       "from": "1cb853115b17c874952b80de4da43843a843f1c8121572a6dc174d892f2f7e4b",
@@ -175,6 +175,37 @@
         {
           "severity": "low",
           "message": "Code observation, unchanged: the wait warnings in executor.py do not log the underlying cause, so a permanent refusal such as a wrong password looks the same as a short outage in those lines."
+        }
+      ]
+    },
+    {
+      "from": "d39c52a1095fe62371f6d566469393c4ed63245c889e4a46c85065e682b3fd5e",
+      "to": "5c51625ffb91a9bff01d98e1b47afbcb917d0ddfbd0bb9b40f219df6d4cf7ba1",
+      "reason": "I judged the whole diff since the reviewed bytes (lines 147, 170, 177, 239) against the current code and SAD.md. The text matches the code. runs._reserve raises _UnconfirmedError only when a not-ready error arrives after the reserving update succeeded, i.e. in the commit phase; run_task then answers 503 and calls executor.release, which adds one TaskGroup task and uses no worker. TaskRepository.release locks with SKIP LOCKED and raises NotReadyError for a locked row, so it is tried again. Drain waits for the queue and pending releases up to the timeout, ends accepted runs with the plain conditional update, and gives each pending release one last attempt, as SAD.md:235 says. My earlier approval did not report the regression now recorded in CR-07 (skipping a locked row for accepted runs at drain); the current code separates the two paths and a test covers it. All four earlier gaps are addressed in substance: line 170 states the TaskGroup task, its scope and why the worker queue was not used; line 177 records the interrupted status and the 409; line 239 names ADR-006; and my probe with an exhausted pool now leaves 0 pending releases, where it left 20 before. SPEC.md:147 is met: releases are in the TaskGroup, drained, then cancelled. SPEC.md:148 is met on my reading: runs still queue for a fixed pool, and a release starts no command and exists only for a failed commit. SPEC.md:202 is met: attempts are logged, paced up to 1 s and ended by drain. The rejected alternatives of ADR-005 and ADR-006 still hold, and no requirement, constraint, threat or high-risk module is dropped or weakened. test_cr07_repro.py and test_bughunt_executor.py pass (15 tests, SQLite); I did not re-run the PostgreSQL checks recorded in CR-07.",
+      "citations": [
+        "02-architecture/adr/ADR.md:144",
+        "02-architecture/adr/ADR.md:147",
+        "02-architecture/adr/ADR.md:150",
+        "02-architecture/adr/ADR.md:154",
+        "02-architecture/adr/ADR.md:158",
+        "02-architecture/adr/ADR.md:170",
+        "02-architecture/adr/ADR.md:177",
+        "02-architecture/adr/ADR.md:182",
+        "02-architecture/adr/ADR.md:239",
+        "02-architecture/adr/ADR.md:242"
+      ],
+      "gaps": [
+        {
+          "severity": "low",
+          "message": "Non-blocking. ADR.md:170 says that if the commit itself fails, the caller gets 503 and the run is released. The code does this only for errors mapped to NotReadyError (runs.py:34-36; OperationalError, InterfaceError and pool TimeoutError at session.py:121). Any other exception raised during the commit propagates as 500 with no release, so a commit that had been written would leave the task reserved. I found this by reading the code and did not reproduce it with pg8000. Either say 'fails with a not-ready error' and list the remaining case under OI-10, or cover it in the code."
+        },
+        {
+          "severity": "low",
+          "message": "Non-blocking. The causes of a task left reserved at ADR.md:154 do not include a release that ends without success (an unexpected exception, or a row still locked at shutdown). SAD.md:304 (OI-10) now lists it, and the ADR line refers to OI-10, so this is incomplete, not contradictory. ADR.md:177 'answers 409 until its release succeeds' has the same exception."
+        },
+        {
+          "severity": "low",
+          "message": "Non-blocking. The number of concurrent releases still has no fixed cap; ADR.md:170 limits them by cause (one per failed commit), not by number. I consider this compatible with SPEC.md:148 because they are not runs and need a request that passed authentication and rate limiting and reached its commit, but it is an interpretation of the SPEC wording."
         }
       ]
     }

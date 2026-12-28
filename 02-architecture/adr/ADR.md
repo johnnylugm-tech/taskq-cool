@@ -144,7 +144,7 @@ Accepted
 FR-02 returns 202 before execution. FR-08 requires `asyncio.TaskGroup`, a `TASKQ_MAX_CONCURRENT` limit, queueing without unbounded coroutine creation, graceful drain within `TASKQ_DRAIN_TIMEOUT`, and propagation of `CancelledError`.
 
 ### Decision
-`service.executor` owns an `asyncio.Queue` and exactly `TASKQ_MAX_CONCURRENT` workers inside one `TaskGroup`, started and drained by the application lifespan. Each job has its own `except Exception` boundary that logs, marks the run `failed` and continues; `CancelledError` is not caught. While the database cannot be connected to, a worker waits to claim a run or to write its final status: it logs each attempt, doubles the delay up to 1 s, and stops at drain; other failures are not waited on (SAD §3.3, CR-06). Drain stops new submissions, waits up to the timeout, cancels the workers, marks running and queued tasks `interrupted`, and refuses later submissions with 503 and `type` `/errors/not-ready` (the instance is not ready to accept runs). For a refused submission, `service.runs` marks the run `interrupted` and clears the reservation (§3.3).
+`service.executor` owns an `asyncio.Queue` and exactly `TASKQ_MAX_CONCURRENT` workers inside one `TaskGroup`, started and drained by the application lifespan. Each job has its own `except Exception` boundary that logs, marks the run `failed` and continues; `CancelledError` is not caught. While the database cannot be connected to, a worker waits to claim a run or to write its final status: it logs each attempt, doubles the delay up to 1 s, and stops at drain; other failures are not waited on (SAD §3.3, CR-06). Drain stops new submissions, waits for the queue and pending releases (ADR-006) up to the timeout, cancels the workers, marks running and queued tasks `interrupted`, and refuses later submissions with 503 and `type` `/errors/not-ready` (the instance is not ready to accept runs). For a refused submission, `service.runs` marks the run `interrupted` and clears the reservation (§3.3).
 
 ### Rationale
 A fixed set of workers reading one queue enforces `TASKQ_MAX_CONCURRENT` and queues the excess without creating a coroutine per run (FR-08). Returning after `submit` gives the 202 of FR-02, and owning the workers in one `TaskGroup` gives a single place to drain and to propagate `CancelledError` (FR-08, NFR-03).
@@ -167,14 +167,14 @@ Accepted. The rerun rule (§4.1 OI-08) needs stakeholder confirmation.
 Concurrent `POST .../run` requests, deletion during a run and drain can act on the same task.
 
 ### Decision
-`tasks.active_run_id` marks a queued or running run. Reservation is one conditional update (`active_run_id IS NULL`), committed before `submit`; a failed reservation is 404 or 409. Claim and finish are conditional on `active_run_id = run_id`, and a claim starts only from `pending`. The final status and the `task_results` insert share one transaction. Deletion is allowed in any state and locks the task row first; the orphaned job is skipped or its result discarded. States: `pending -> running -> done | failed | timeout | interrupted`; `pending -> interrupted` covers queued runs at drain, `pending | running -> failed` covers the per-job error boundary; a rerun returns a finished task to `pending` (§3.3).
+`tasks.active_run_id` marks a queued or running run. Reservation is one conditional update (`active_run_id IS NULL`), committed before `submit`; a failed reservation is 404 or 409. If that commit itself fails it may have been written all the same, so the caller gets 503 and the executor releases that run in the background, skipping a locked row and trying again (SAD §3.3, CR-07). A release is one `TaskGroup` task per failed commit, not per run: it starts no command, and in the worker queue it would hold back accepted runs while a server keeps a dead transaction open. Claim and finish are conditional on `active_run_id = run_id`, and a claim starts only from `pending`. The final status and the `task_results` insert share one transaction. Deletion is allowed in any state and locks the task row first; the orphaned job is skipped or its result discarded. States: `pending -> running -> done | failed | timeout | interrupted`; `pending -> interrupted` covers queued runs at drain and released reservations, `pending | running -> failed` covers the per-job error boundary; a rerun returns a finished task to `pending` (§3.3).
 
 ### Rationale
 The database is the only state shared by all processes, so a conditional update on it rejects a second concurrent run (409) where an in-process lock cannot. Writing status and result in one transaction keeps the history of FR-02 consistent with the task state.
 
 ### Consequences
 - Positive: at most one active run per task without in-process locks.
-- Negative: adds a column not listed in SPEC §5.2 and an `interrupted` path from `pending`; a stale reservation answers 409 until the task is deleted (OI-10).
+- Negative: adds a column not listed in SPEC §5.2 and an `interrupted` path from `pending`; a stale reservation answers 409 until the task is deleted (OI-10). A task whose reservation commit failed may end `interrupted` instead of keeping its earlier status, and answers 409 until its release succeeds.
 
 ### Alternatives considered
 - In-memory set of active task ids: rejected, not consistent across processes.
@@ -236,7 +236,7 @@ Accepted
 FR-09 requires `/readyz` to return 503 when the database is unreachable or not at the Alembic head. NFR-03 forbids silent unlimited retries. The only remote dependency is the database.
 
 ### Decision
-`/healthz` reports process liveness only. `/readyz` checks connectivity and `current revision == head` on each call and names the failed check. Stale pooled connections are handled by `pool_pre_ping`. No retry loop is added for requests or readiness, and no circuit breaker; only the executor waits for the database (ADR-005).
+`/healthz` reports process liveness only. `/readyz` checks connectivity and `current revision == head` on each call and names the failed check. Stale pooled connections are handled by `pool_pre_ping`. No retry loop is added for requests or readiness, and no circuit breaker; only the executor waits for the database (ADR-005, ADR-006).
 
 ### Rationale
 Checking the database and the revision on each `/readyz` call makes the answer fail closed as FR-09 requires. The database is the only remote dependency, requests are not retried, and the executor's wait is logged, paced and ended by drain, so it is not the silent unlimited retry NFR-03 forbids; a circuit breaker would add state without meeting a requirement.

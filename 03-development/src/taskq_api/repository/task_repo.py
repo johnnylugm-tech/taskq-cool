@@ -10,7 +10,7 @@ from sqlalchemy import CursorResult, delete, func, select, tuple_, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from taskq_api.errors import ConflictError
+from taskq_api.errors import ConflictError, NotReadyError
 from taskq_api.models.domain import Task, TaskStatus
 from taskq_api.repository.orm import TaskResultRow, TaskRow, TaskTagRow
 
@@ -141,6 +141,22 @@ class TaskRepository:
             status=status.value,
             active_run_id=None,
         )
+
+    def release(self, task_id: str, run_id: str) -> None:
+        """Interrupt a run whose reservation may exist. [FR-02] [FR-08]
+
+        The reservation may still be committing, which an update alone
+        would not see, so the row is locked first. It is not waited for: a
+        writer whose connection broke can keep it for hours. Raises
+        ``NotReadyError`` then, to be tried again.
+
+        Citations: 02-architecture/SAD.md#L226; 02-architecture/SAD.md#L235
+        """
+        row = select(TaskRow.id).where(TaskRow.id == task_id)
+        if self._session.scalar(row.with_for_update(skip_locked=True)) is not None:
+            self.finish(task_id, run_id, TaskStatus.INTERRUPTED)
+        elif self._session.scalar(row) is not None:
+            raise NotReadyError
 
     def _transition(self, task_id: str, *conditions, **values) -> bool:
         statement = update(TaskRow).where(TaskRow.id == task_id, *conditions)
