@@ -1,0 +1,11 @@
+{
+  "id": "CR-05",
+  "type": "bug",
+  "title": "Valid long task name gives 500 on PostgreSQL",
+  "description": "SPEC.md:88 allows names up to 1000 characters. On PostgreSQL 16 a name of 1000 random CJK characters or emoji gives 500; on SQLite 201. Likely cause, not yet confirmed from the server message: the unique index on tasks.name has a row size limit of about 2700 bytes. Found while verifying CR-03.",
+  "status": "OPEN",
+  "affected_frs": [],
+  "created_at": "2026-12-28T13:00:19.884058+00:00",
+  "severity": "medium",
+  "updated_at": "2026-12-28T13:00:19.884202+00:00"
+}

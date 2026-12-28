@@ -105,7 +105,7 @@ Module names are dotted paths relative to `03-development/src/`.
 | `taskq_api.api.deps` | The only authn/authz/rate-limit gate; unit of work per request | `authorize`, `get_uow` | service.auth, service.ratelimit, repository.session, models, config, errors |
 | `taskq_api.api.middleware` | `X-Correlation-Id`; CORS deny by default | pure ASGI middleware | config, logging_setup (correlation id context variable) |
 | `taskq_api.api.problems` | Map all errors to RFC 7807 | `register_handlers(app)` | errors, logging_setup, models.redaction |
-| `taskq_api.api.schemas` | `TaskCreate`, `TaskOut`, `TaskPage`, `RunAccepted`, `RunOut`, `MetricsOut` | pydantic models | models |
+| `taskq_api.api.schemas` | `TaskCreate`, `TaskOut`, `TaskPage`, `RunAccepted`, `RunOut`, `MetricsOut`; `TaskId`, a path id where NUL gives 404 | pydantic models | models, errors |
 | `taskq_api.api.tasks` | CRUD routes, each at most 40 lines | `router` | deps, schemas, service.tasks |
 | `taskq_api.api.runs` | `POST .../run`, `GET .../runs` | `router` | deps, schemas, service.runs |
 | `taskq_api.api.health` | `/healthz`, `/readyz` | `router` | service.health |
@@ -126,7 +126,7 @@ Module names are dotted paths relative to `03-development/src/`.
 | `taskq_api.repository.rate_repo` | Bucket row creation on demand, locked read/update | class | orm, models |
 | `taskq_api.repository.schema_state` | Connectivity and revision checks | `ping`, `current_revision`, `head_revision`, `upgrade_head` | config |
 | `taskq_api.models.domain` | Plain data types | dataclasses, enums | none |
-| `taskq_api.models.validation` | Non-empty, length at most 1000, forbidden characters in `command` (§4.1 OI-01) | pure functions | none |
+| `taskq_api.models.validation` | Non-empty, length at most 1000, no NUL and nothing UTF-8 cannot encode, forbidden characters in `command` (§4.1 OI-01) | pure functions | none |
 | `taskq_api.models.redaction` | NFR-04 pattern plus `postgres(ql)?\+\w+://` URLs, whole line to `[REDACTED]` | `redact(text)` | none |
 | `migrations.versions.v1_initial` | `tasks` (incl. `result_json`, `active_run_id`), `api_keys`, `rate_buckets` | `upgrade`, `downgrade` | alembic, sqlalchemy |
 | `migrations.versions.v2_tags` | `tags`, `task_tags`, unique `tasks.name` | `upgrade`, `downgrade` | alembic, sqlalchemy |
@@ -257,7 +257,7 @@ State machine: `pending -> running -> done | failed | timeout | interrupted`. A 
 | Database unavailable or not at head, or run refused during drain | 503 | `/errors/not-ready` |
 | Anything else | 500 | `/errors/internal` |
 
-`repository` translates database exceptions into `errors` classes, because `api` and `service` may not import `sqlalchemy`. `task_repo` turns an `IntegrityError` on unique `tasks.name`, raised when it flushes the insert, into the conflict error (409). `session_scope` rolls back and turns connection failures (`OperationalError`, `InterfaceError`, pool `TimeoutError`) into the not-ready error (503). Any other database exception propagates unchanged and becomes 500. Checked on PostgreSQL 16 with pg8000 1.31.8 (CR-02): a duplicate name gives 409 and a stopped server gives 503. When the server refuses the connection (connection limit, wrong password, unknown database), pg8000 raises `ProgrammingError`, the class it also uses for a wrong statement. Each transaction therefore takes its connection first, and any database error at that point gives 503 (CR-04).
+`repository` translates database exceptions into `errors` classes, because `api` and `service` may not import `sqlalchemy`. `task_repo` turns an `IntegrityError` on unique `tasks.name`, raised when it flushes the insert, into the conflict error (409). `session_scope` rolls back and turns connection failures (`OperationalError`, `InterfaceError`, pool `TimeoutError`) into the not-ready error (503). Any other database exception propagates unchanged and becomes 500. Checked on PostgreSQL 16 with pg8000 1.31.8 (CR-02): a duplicate name gives 409 and a stopped server gives 503. When the server refuses the connection (connection limit, wrong password, unknown database), pg8000 raises `ProgrammingError`, the class it also uses for a wrong statement. Each transaction therefore takes its connection first, and any database error at that point gives 503 (CR-04). When the driver itself fails instead of the server, for example on a parameter it cannot convert, the connection is discarded: pg8000 may already have sent part of the statement, and the next user of that connection would read the wrong replies (CR-03).
 
 `api.problems` also overrides the framework's default validation and HTTP exception handlers. `detail` is a fixed safe string per error class; exception text goes only to the redacted log. The 500 handler runs outside user middleware, so it sets `X-Correlation-Id` itself. `CancelledError` is never converted to a response.
 

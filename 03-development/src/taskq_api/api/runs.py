@@ -10,7 +10,7 @@ import asyncio
 from fastapi import APIRouter, Request
 
 from taskq_api.api.deps import CurrentSession, requires
-from taskq_api.api.schemas import RunAccepted, RunList
+from taskq_api.api.schemas import RunAccepted, RunList, TaskId
 from taskq_api.models.domain import Scope
 from taskq_api.service import runs as service
 
@@ -25,7 +25,7 @@ router = APIRouter(prefix="/v1/tasks", tags=["runs"])
     description="Queue the task's command. Requires the write scope.",
     dependencies=[requires(Scope.WRITE)],
 )
-async def run_task(task_id: str, request: Request, session: CurrentSession):
+async def run_task(task_id: TaskId, request: Request, session: CurrentSession):
     """Accept a run. [FR-02]
 
     Citations: SPEC.md#L95
@@ -42,7 +42,7 @@ async def run_task(task_id: str, request: Request, session: CurrentSession):
     description="Run history, newest first. Requires the read scope.",
     dependencies=[requires(Scope.READ)],
 )
-async def list_runs(task_id: str, session: CurrentSession):
+async def list_runs(task_id: TaskId, session: CurrentSession):
     """List a task's runs. [FR-02]
 
     Citations: SPEC.md#L99

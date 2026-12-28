@@ -40,7 +40,7 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "f4254e6c20a9f158fa08cc00ce510c8a4ad4a78a49c639d18b2cc416bc87c2bb",
+  "reviewed_sha256": "458a604dc16d485bac50bb42022ff226724879f373b8cb210dd4cf9c6d03fd78",
   "change_reviews": [
     {
       "from": "27a405f933abf54e88c27131f69194170fadee137f3a807b74344951e77a7c97",
@@ -81,6 +81,52 @@
         {
           "severity": "low",
           "message": "The SRS does not itself record why MIT-0 was added; the reason is only in CR-02.json and ADR-004. The owner approval is a note in the ticket, which I could not verify independently."
+        }
+      ]
+    },
+    {
+      "from": "f4254e6c20a9f158fa08cc00ce510c8a4ad4a78a49c639d18b2cc416bc87c2bb",
+      "to": "458a604dc16d485bac50bb42022ff226724879f373b8cb210dd4cf9c6d03fd78",
+      "reason": "The only change since the reviewed bytes is AC-1.6, which adds 'no NUL or characters that cannot be encoded as UTF-8' to the validation rules. It tightens the requirement and drops or weakens nothing: the other rules, the 422 result, constraints, risks and high-risk modules are unchanged. The wording matches SPEC.md:88, and CR-03 records the root cause and the project owner's approval of both texts on 2026-12-28. The code matches: validate_text rejects NUL and lone surrogates, and it runs on both name (directly) and command (through validate_command). I ran test_cr03_repro.py: 12 passed on SQLite, including 422 /errors/validation for both characters in both fields. I did not re-run the PostgreSQL 16 check recorded in the ticket. A NUL in a task id gives 404, consistent with AC-1.8. No contradiction found with SAD.md, ADR.md or TEST_SPEC.md.",
+      "citations": [
+        "01-requirements/SRS.md:114",
+        "01-requirements/SRS.md:116",
+        "01-requirements/SRS.md:95",
+        "01-requirements/SRS.md:501",
+        "SPEC.md:88",
+        "02-architecture/SAD.md:129",
+        "02-architecture/SAD.md:260",
+        "02-architecture/adr/ADR.md:261",
+        "02-architecture/TEST_SPEC.md:57",
+        "02-architecture/TEST_SPEC.md:101",
+        "03-development/src/taskq_api/models/validation.py:21",
+        "03-development/src/taskq_api/models/validation.py:23",
+        "03-development/src/taskq_api/models/validation.py:32",
+        "03-development/src/taskq_api/api/schemas.py:38",
+        "03-development/src/taskq_api/api/schemas.py:39",
+        "03-development/src/taskq_api/service/tasks.py:29",
+        "03-development/tests/test_cr03_repro.py:45"
+      ],
+      "gaps": [
+        {
+          "severity": "low",
+          "message": "TEST_SPEC.md has no case or predicate for the new AC-1.6 clause: its AC-1.6 rows (57-61, 72-77) and predicates (98-102) cover only empty, length, blacklist and media type. The clause is tested only by test_cr03_repro.py, so it is not traceable through TEST_SPEC."
+        },
+        {
+          "severity": "low",
+          "message": "SAD.md:129 still describes taskq_api.models.validation as 'Non-empty, length at most 1000, forbidden characters in command' and omits the new NUL/UTF-8 rule, although CR-03 did update SAD.md:260."
+        },
+        {
+          "severity": "low",
+          "message": "ADR.md:261 repeats the database error handling described in SAD.md:260 but lacks the CR-03 rule that a connection is discarded when the driver itself fails. This is outside the SRS change, but the two documents now differ in detail."
+        },
+        {
+          "severity": "low",
+          "message": "CR-03.json has an empty affected_frs list, although the change alters FR-01 (AC-1.6) and the fix also touches repository/session.py (FR-06) and the FR-02 routes."
+        },
+        {
+          "severity": "info",
+          "message": "The SRS does not state the result for an invalid or out-of-range cursor. The code returns 422 /errors/validation, which is compatible with section 2.5 but is not written as an acceptance criterion."
         }
       ]
     }

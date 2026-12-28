@@ -111,7 +111,7 @@ Citation: SPEC.md:79-91
 
 DERIVED: SPEC.md lines 168 — SPEC.md:88 lists 名稱唯一 under 422 while SPEC.md:168 and SPEC.md:364 give 409 for 名稱衝突; duplicate name is assigned to AC-1.7 (OI-03).
 
-- **AC-1.6** 驗證規則同第 1 輪 FR-01(非空 / ≤1000 字元 / 注入字元黑名單);違反 → **HTTP 422** + problem+json。黑名單字元集合見 OI-01。
+- **AC-1.6** 驗證規則同第 1 輪 FR-01(非空 / ≤1000 字元 / 不得含 NUL 或無法以 UTF-8 編碼的字元 / 注入字元黑名單);違反 → **HTTP 422** + problem+json。黑名單字元集合見 OI-01。
 - **AC-1.7** `POST /v1/tasks` 重複 name → **409**。 (SPEC.md:364)
 - **AC-1.8** 未知 id → **HTTP 404** + problem+json。
 - **AC-1.9** 分頁為 **cursor-based**(不得用 offset)。

@@ -11,7 +11,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 
 from taskq_api.api.deps import get_uow, requires
-from taskq_api.api.schemas import TaskCreate, TaskOut, TaskPage
+from taskq_api.api.schemas import TaskCreate, TaskId, TaskOut, TaskPage
 from taskq_api.models.domain import Scope, TaskStatus
 from taskq_api.repository.session import UnitOfWork
 from taskq_api.service import tasks as service
@@ -49,7 +49,7 @@ async def create_task(body: TaskCreate, uow: Uow):
     description="Return all fields of one task. Requires the read scope.",
     dependencies=[requires(Scope.READ)],
 )
-async def get_task(task_id: str, uow: Uow):
+async def get_task(task_id: TaskId, uow: Uow):
     """Get a task. [FR-01]
 
     Citations: 01-requirements/SRS.md#L108
@@ -84,7 +84,7 @@ async def list_tasks(
     description="Delete a task and its results. Requires the admin scope.",
     dependencies=[requires(Scope.ADMIN)],
 )
-async def delete_task(task_id: str, uow: Uow) -> None:
+async def delete_task(task_id: TaskId, uow: Uow) -> None:
     """Delete a task. [FR-01]
 
     Citations: 01-requirements/SRS.md#L110

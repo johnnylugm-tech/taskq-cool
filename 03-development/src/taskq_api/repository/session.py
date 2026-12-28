@@ -48,6 +48,18 @@ def _use_write_ahead_log(connection, record) -> None:
     cursor.close()
 
 
+def _drop_connection_left_mid_message(context) -> None:
+    """Discard the connection when the driver itself failed, not the server.
+
+    ``pg8000`` converts parameters after sending part of a statement; a failed
+    conversion leaves the connection out of step, so its next user would read
+    the wrong replies.
+    """
+    if not isinstance(context.original_exception, context.dialect.dbapi.Error):
+        context.is_disconnect = True
+        context.invalidate_pool_on_disconnect = False
+
+
 def make_session_factory(db_url: str, pool_size: int) -> SessionFactory:
     """Create the pooled engine and its session factory. [FR-01] [FR-06]
 
@@ -58,6 +70,7 @@ def make_session_factory(db_url: str, pool_size: int) -> SessionFactory:
     Citations: SPEC.md#L128; 02-architecture/SAD.md#L121
     """
     engine = create_engine(db_url, pool_size=pool_size, pool_pre_ping=True)
+    event.listen(engine, "handle_error", _drop_connection_left_mid_message)
     if engine.dialect.name == "sqlite":
         event.listen(engine, "connect", _use_write_ahead_log)
     return sessionmaker(engine)

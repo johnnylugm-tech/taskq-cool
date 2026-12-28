@@ -10,7 +10,7 @@ FORBIDDEN_COMMAND_CHARS = frozenset(";|&$><`")
 
 
 def validate_text(value: str) -> str:
-    """Require non-blank text of at most 1000 characters. [FR-01]
+    """Require storable, non-blank text of at most 1000 characters. [FR-01]
 
     Citations: 01-requirements/SRS.md#L114
     """
@@ -18,6 +18,9 @@ def validate_text(value: str) -> str:
         raise ValueError("must not be empty")
     if len(value) > MAX_TEXT_LENGTH:
         raise ValueError("is too long")
+    if "\0" in value:
+        raise ValueError("contains a NUL character")
+    value.encode()  # a lone surrogate raises UnicodeEncodeError, a ValueError
     return value
 
 

@@ -22,8 +22,11 @@ def _decode_cursor(cursor: str) -> tuple[datetime, str]:
     try:
         padded = cursor + "=" * (-len(cursor) % 4)
         created_at, task_id = json.loads(base64.urlsafe_b64decode(padded))
-        return datetime.fromisoformat(created_at), str(uuid.UUID(str(task_id)))
-    except (ValueError, TypeError) as exc:
+        instant = datetime.fromisoformat(created_at)
+        # SQLite drops the zone; every stored instant is UTC.
+        instant = instant.replace(tzinfo=instant.tzinfo or timezone.utc)
+        return instant.astimezone(timezone.utc), str(uuid.UUID(str(task_id)))
+    except (ValueError, TypeError, OverflowError) as exc:
         raise ValidationError from exc
 
 

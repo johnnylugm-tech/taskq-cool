@@ -55,7 +55,7 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "59c580b3f6f71ac4219c19c44834b1932a4ed65a82f1cffc779353a255688c3a",
+  "reviewed_sha256": "5d72963f6538bb33c097ca58448234b2939b24b343177270864c023544886040",
   "change_reviews": [
     {
       "from": "0f582ae892eb48adff0338c8b7262fafe044158955570a00056ba23de7021a1b",
@@ -133,6 +133,37 @@
         {
           "severity": "low",
           "message": "02-architecture/TEST_SPEC.md has no entry for the server-refusal case covered by test_cr04_repro.py. Its existing 503 rows (lines 295, 474, 513) use only the generic database_unreachable or connection-error faults. This is a traceability gap in TEST_SPEC.md, not an error in SAD.md."
+        }
+      ]
+    },
+    {
+      "from": "59c580b3f6f71ac4219c19c44834b1932a4ed65a82f1cffc779353a255688c3a",
+      "to": "5d72963f6538bb33c097ca58448234b2939b24b343177270864c023544886040",
+      "reason": "I judged the whole diff from the reviewed version (59c580b3) to the current bytes (5d72963f): three edited lines, nothing removed or weakened. SAD.md:108 now matches api/schemas.py, which defines TaskId, raises NotFoundError for NUL in a path id and imports taskq_api.errors. SAD.md:129 now matches validate_text and the wording of SPEC.md:88 and SRS AC-1.6. The section 3.5 sentence matches the handle_error listener in repository/session.py, the installed pg8000 1.31.8 (it sends PARSE and DESCRIBE before converting parameters) and the same sentence now in ADR.md:261. The api to errors dependency is allowed by the SAB layer rules, and import-linter reports 3 contracts kept, 0 broken. The threats, constraints, SAB block and high-risk modules are unchanged. The 12 CR-03 tests pass on SQLite. I did not rerun against a real PostgreSQL 16 server; that evidence comes only from the ticket.",
+      "citations": [
+        "02-architecture/SAD.md:108",
+        "02-architecture/SAD.md:129",
+        "02-architecture/SAD.md:260",
+        "02-architecture/SAD.md:323",
+        "02-architecture/SAD.md:474",
+        "SPEC.md:88",
+        "01-requirements/SRS.md:114",
+        "02-architecture/adr/ADR.md:261",
+        "03-development/src/taskq_api/api/schemas.py:13",
+        "03-development/src/taskq_api/api/schemas.py:25",
+        "03-development/src/taskq_api/models/validation.py:21",
+        "03-development/src/taskq_api/repository/session.py:58",
+        ".venv/lib/python3.11/site-packages/pg8000/core.py:701",
+        ".methodology/change_requests/CR-03.json:12"
+      ],
+      "gaps": [
+        {
+          "severity": "low",
+          "message": "Non-blocking: the threat model still does not record that one read-scope request could break a pooled connection and make other clients' requests fail, including a false 401 (CR-03 root_cause). The coordinator says this is being reported to the project owner because a new threat entry needs SAB and TEST_SPEC changes. That is acceptable for this change, but I found no record of it in CR-03.json, so it should be written down there."
+        },
+        {
+          "severity": "low",
+          "message": "Non-blocking, outside SAD.md: TEST_SPEC.md has no cases for NUL or lone surrogates, a NUL task id, an out-of-range cursor time or the connection discard. They exist only in test_cr03_repro.py, which runs on SQLite, so the PostgreSQL protocol failure itself has no automated regression test."
         }
       ]
     }

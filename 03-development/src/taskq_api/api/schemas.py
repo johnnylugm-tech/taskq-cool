@@ -6,11 +6,23 @@ Citations: 01-requirements/SRS.md#L106; 02-architecture/SAD.md#L108
 # pragma: no error-handling - declarations or pure logic, no I/O to recover
 
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, field_validator
 
+from taskq_api.errors import NotFoundError
 from taskq_api.models.domain import TaskStatus
 from taskq_api.models.validation import validate_command, validate_text
+
+
+def _possible_id(value: str) -> str:
+    # PostgreSQL text cannot hold NUL, so no task has such an id.
+    if "\0" in value:
+        raise NotFoundError
+    return value
+
+
+TaskId = Annotated[str, AfterValidator(_possible_id)]
 
 
 class TaskCreate(BaseModel):

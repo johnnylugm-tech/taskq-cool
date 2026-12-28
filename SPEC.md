@@ -85,7 +85,7 @@
 | `GET` | `/v1/tasks` | `read` | 分頁列表,支援 `?status=`、`?limit=`、`?cursor=` |
 | `DELETE` | `/v1/tasks/{id}` | `admin` | 刪除任務(連同結果列,同一交易) |
 
-- 驗證規則同第 1 輪 FR-01(非空 / ≤1000 字元 / 注入字元黑名單 / 名稱唯一);違反 → **HTTP 422** + problem+json(名稱重複為 **HTTP 409**)
+- 驗證規則同第 1 輪 FR-01(非空 / ≤1000 字元 / 不得含 NUL 或無法以 UTF-8 編碼的字元 / 注入字元黑名單 / 名稱唯一);違反 → **HTTP 422** + problem+json(名稱重複為 **HTTP 409**)
 - 未知 id → **HTTP 404** + problem+json
 - 分頁為 **cursor-based**(不得用 offset —— 大表 offset 掃描是 N+1 的親戚)
 - 列表端點的預設 `limit` 為 50,上限 200;超過上限 → 422

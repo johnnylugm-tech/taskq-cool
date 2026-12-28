@@ -62,7 +62,7 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "79569130bce081e28fa6d51fc1c42aaf828adf5d26be107c60aced152f41a879",
+  "reviewed_sha256": "16fa79459e19e9db58f1903b99eca3675a431ea7e7f289ea004a0241aa611dfe",
   "change_reviews": [
     {
       "from": "1cb853115b17c874952b80de4da43843a843f1c8121572a6dc174d892f2f7e4b",
@@ -113,6 +113,38 @@
         {
           "severity": "low",
           "message": "The 'Checked on PostgreSQL 16' sentence covers only the CR-02 cases (duplicate name, stopped server). The ADR does not say how the CR-04 fix was verified; the repro tests inject the driver error through a do_connect listener, not a live server."
+        }
+      ]
+    },
+    {
+      "from": "79569130bce081e28fa6d51fc1c42aaf828adf5d26be107c60aced152f41a879",
+      "to": "16fa79459e19e9db58f1903b99eca3675a431ea7e7f289ea004a0241aa611dfe",
+      "reason": "The diff against the reviewed bytes adds one CR-03 sentence at the end of the ADR-010 Decision. Nothing is removed or weakened. It matches SAD.md:260 almost word for word and does not conflict with SPEC.md:88, SRS AC-1.6 or the 500/503 mapping. It matches the code: session.py:51-60 marks the connection as disconnected when the original exception is not a DBAPI Error, and keeps the rest of the pool; session.py:73 registers the handler. It matches the installed pg8000 1.31.8: core.py:690-702 flushes DESCRIBE and SYNC before make_params and send_BIND, and the parameter is encoded at core.py:774, so a failed conversion leaves replies unread. I ran test_cr03_repro.py and all 12 tests passed, on SQLite only. I did not re-run the PostgreSQL 16 check recorded in CR-03.json.",
+      "citations": [
+        "02-architecture/adr/ADR.md:261",
+        "02-architecture/adr/ADR.md:103",
+        "02-architecture/adr/ADR.md:132",
+        "02-architecture/adr/ADR.md:239",
+        "02-architecture/SAD.md:260",
+        "03-development/src/taskq_api/repository/session.py:51",
+        "03-development/src/taskq_api/repository/session.py:58",
+        "03-development/src/taskq_api/repository/session.py:73",
+        "03-development/tests/test_cr03_repro.py:101",
+        ".venv/lib/python3.11/site-packages/pg8000/core.py:690",
+        ".venv/lib/python3.11/site-packages/pg8000/core.py:774"
+      ],
+      "gaps": [
+        {
+          "severity": "low",
+          "message": "'When the driver itself fails instead of the server' is slightly broader than the code. The handler discards the connection only for exceptions that are not DBAPI Errors. A driver-side failure raised as a pg8000 InterfaceError follows SQLAlchemy's normal disconnect detection, which covers 'network error' and 'connection is closed'."
+        },
+        {
+          "severity": "low",
+          "message": "The connection-discard rule is recorded in ADR-010 (HTTP interface), while pool behaviour is decided in ADR-003 and ADR-009, which do not mention it. This follows how CR-02 and CR-04 were recorded, but a cross-reference would make it easier to find."
+        },
+        {
+          "severity": "low",
+          "message": "TEST_SPEC.md has no case for the NUL and lone-surrogate rule in AC-1.6 or for discarding the connection. Only test_cr03_repro.py covers them, and it runs on SQLite, so the pg8000 out-of-step behaviour has no automated regression test. CR-03.json describes its PostgreSQL 16 run as a prototype of this fix, so repeating it on the final code is advisable."
         }
       ]
     }
