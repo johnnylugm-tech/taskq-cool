@@ -1,0 +1,13 @@
+{
+  "id": "CR-01",
+  "type": "bug",
+  "title": "NFR-01 GET /v1/tasks/{id} p95 intermittently exceeds 30ms in CI",
+  "description": "AC-N1.1 test test_nfr01_get_task_p95_under_30ms_with_10k_rows failed at p95 30.446ms in CI run 52242013116 (e92cb16), after the WAL change b6e011f. 1 of 15 examined post-WAL CI runs failed; product code unchanged in that span. Cause unknown at opening.",
+  "status": "IN_PROGRESS",
+  "affected_frs": [],
+  "created_at": "2026-12-28T10:02:10.589444+00:00",
+  "severity": "high",
+  "updated_at": "2026-12-28T10:48:42.103406+00:00",
+  "repro_test": "03-development/tests/test_cr01_repro.py",
+  "root_cause": "Each authenticated request commits its rate-bucket write with PRAGMA synchronous=FULL and waits for the disk sync. When the runner disk stalls the request stalls: 253 of 259 requests >=30ms spent over 80% of their time in commit (CI diagnostic run 52271869278); with sync off 0 of 512 runs exceeded the budget, with it on 9 of 576."
+}

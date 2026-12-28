@@ -6,7 +6,7 @@ Citations: 02-architecture/SAD.md#L121; 02-architecture/SAD.md#L154
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.exc import InterfaceError, OperationalError
 from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from sqlalchemy.orm import Session, sessionmaker
@@ -18,6 +18,9 @@ from taskq_api.repository.result_repo import ResultRepository
 from taskq_api.repository.task_repo import TaskRepository
 
 SessionFactory = sessionmaker[Session]
+
+_SYNC_COMMIT = text("PRAGMA synchronous=FULL")
+_NO_SYNC_COMMIT = text("PRAGMA synchronous=NORMAL")
 
 
 class UnitOfWork:
@@ -74,16 +77,19 @@ class RequestSession:
         self._session = session
 
     @contextmanager
-    def transaction(self) -> Iterator[UnitOfWork]:
+    def transaction(self, *, durable: bool = True) -> Iterator[UnitOfWork]:
         """Commit on success, roll back on any exception. [FR-01] [FR-05]
 
-        Connection failures surface as ``NotReadyError``.
+        Connection failures surface as ``NotReadyError``. With ``durable=False``
+        a SQLite commit does not wait for the disk: a power loss may drop it.
 
         Citations: 01-requirements/SRS.md#L110; 02-architecture/SAD.md#L199;
         02-architecture/SAD.md#L260
         """
         try:
             with self._session.begin():
+                if self._session.get_bind().dialect.name == "sqlite":
+                    self._session.execute(_SYNC_COMMIT if durable else _NO_SYNC_COMMIT)
                 yield UnitOfWork(self._session)
         except (OperationalError, InterfaceError, PoolTimeoutError) as exc:
             raise NotReadyError from exc

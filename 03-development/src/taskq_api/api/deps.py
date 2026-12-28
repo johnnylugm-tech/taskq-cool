@@ -37,12 +37,13 @@ CurrentSession = Annotated[RequestSession, Depends(get_session, scope="function"
 def _admit(request: Request, session: RequestSession, api_key: str | None) -> ApiKey:
     """Authenticate the key and charge its bucket in one transaction. [FR-05]
 
-    Fails closed: without the database nothing is admitted.
+    Fails closed: without the database nothing is admitted. The commit does not
+    wait for the disk (NFR-01); a power loss may refund the last tokens.
 
     Citations: SPEC.md#L117-L119; 02-architecture/SAD.md#L203
     """
     settings = request.app.state.settings
-    with session.transaction() as uow:
+    with session.transaction(durable=False) as uow:
         key = auth.authenticate(uow, api_key)
         retry_after = ratelimit.consume_token(
             uow,

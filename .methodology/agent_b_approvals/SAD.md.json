@@ -55,5 +55,28 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "0f582ae892eb48adff0338c8b7262fafe044158955570a00056ba23de7021a1b"
+  "reviewed_sha256": "5ee808a177d9c2e056374e143e3c2ddec90199bbc211ada364426c093eeac0d1",
+  "change_reviews": [
+    {
+      "from": "0f582ae892eb48adff0338c8b7262fafe044158955570a00056ba23de7021a1b",
+      "to": "5ee808a177d9c2e056374e143e3c2ddec90199bbc211ada364426c093eeac0d1",
+      "reason": "Reviewed the current bytes (sha256 5ee808a1...). The whole change is still confined to the Sessions bullet at SAD.md:154, and the new wording matches the code. make_session_factory sets journal_mode=WAL on every SQLite connection. _admit commits with durable=False (synchronous=NORMAL), which in WAL mode skips the per-commit sync, and a checkpoint can still wait for the disk, as the text now says. Token spends and rejected_count are written in that same transaction, so naming both as possible power-loss casualties is correct. All other request, executor and CLI key-creation transactions use the default durable=True (FULL), set again at the start of each transaction. Both CR-01 repro tests pass. FR-05/AC-5.3 and FR-06 still hold, and no requirement, constraint, threat or high-risk module was dropped or weakened without a stated reason. My first two earlier gaps are closed.",
+      "citations": [
+        "02-architecture/SAD.md:154",
+        "02-architecture/SAD.md:191",
+        "02-architecture/SAD.md:199",
+        "02-architecture/SAD.md:204",
+        "02-architecture/SAD.md:205",
+        "02-architecture/SAD.md:278",
+        "02-architecture/SAD.md:474",
+        "02-architecture/SAD.md:544"
+      ],
+      "gaps": [
+        {
+          "severity": "low",
+          "message": "Still open from the previous review: the durability trade-off has no ADR amendment (adr_amendments is empty). ADR-012 and ADR-003 do not contradict the change, but their Consequences omit the possible loss of token spends and rejection counts after a power loss. The reason is recorded in SAD.md:154 and the CR-01 root cause."
+        }
+      ]
+    }
+  ]
 }
