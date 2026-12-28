@@ -1,0 +1,13 @@
+ctx:
+  agent_id: cr-close
+  phase: 9
+  fr_id: FR-03,FR-04,FR-05,FR-06
+  trace_id: ce1450a6
+  timestamp: '2026-12-28T10:55:16.292555+00:00'
+decision: GATE_PASS
+reasoning: 'CR-01 (bug) closed: NFR-01 GET /v1/tasks/{id} p95 intermittently exceeds
+  30ms in CI'
+scores: {}
+metadata:
+  cr_id: CR-01
+  fix_commit: 55873def63520b3625b306547db32b547a50af37

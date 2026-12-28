@@ -1,8 +1,8 @@
 # Harness Methodology — Session Handover
 
-**Checkpoint**: `P9-entry-20261227`  
+**Checkpoint**: `P9-CR-01-closed-20261228`  
 **Phase**: P9 — Maintenance  
-**Generated**: 2026-12-27T17:52:07Z
+**Generated**: 2026-12-28T10:55:39Z
 
 > ⚠️  **開始下一個工作階段前，請先執行 `/compact` 壓縮上下文**，再從「接下來的工作」繼續。
 
@@ -31,7 +31,7 @@ git clone --recurse-submodules https://github.com/johnnylugm-tech/taskq-cool /tm
 git log --oneline -3
 
 # Confirm FSM state
-cat .methodology/state.json   # expected: phase=9 state=RUNNING last_gate=4 last_fr=FR-10
+cat .methodology/state.json   # expected: phase=9 state=RUNNING last_gate=1 last_fr=FR-04
 
 # Read active plan
 cat .methodology/phase9_plan.md
@@ -41,23 +41,23 @@ cat .methodology/phase9_plan.md
 |------|----|
 | Remote | `https://github.com/johnnylugm-tech/taskq-cool` |
 | Branch | `main` |
-| State | `phase=9 state=RUNNING last_gate=4 last_fr=FR-10` |
+| State | `phase=9 state=RUNNING last_gate=1 last_fr=FR-04` |
 | Plan | `.methodology/phase9_plan.md` |
 
 ---
 
 ## 任務背景
 
-Phase 8 complete (10/10 FRs Gate 1 PASS). Gate 4 (score=98.3). Advancing to Phase 9.
+P9 Maintenance: CR-01 closed (NFR-01 GET /v1/tasks/{id} p95 intermittently exceeds 30ms in CI).
 
 ## 目前執行狀況
 
-Phase 8: 10/10 FRs Gate 1 PASS. Gate 4 (score=98.3) — quality_complete. Ready to begin Phase 9.
+CR-01 closed with full re-entry checklist (Gate 1 + attestation + drift).
 
 ## 接下來的工作
 
-1. Follow SKILL.md §0.1 Phase 9 entry checklist
-2. Read the Phase 9 plan and execute
+1. Open the next CR when needed: cr-open --type bug|feat --title ...
+2. Check open tickets: cr-status
 
 ## 注意事項
 
