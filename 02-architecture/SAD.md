@@ -239,7 +239,7 @@ State machine: `pending -> running -> done | failed | timeout | interrupted`. A 
 ### 3.4 Data and Migrations
 
 - Pagination is keyset on `(created_at, id)` with an opaque cursor; no `OFFSET`.
-- Indexes: `tasks(created_at, id)`, `tasks(status, created_at, id)` and unique `api_keys(key_hash)` in v1; unique `tasks(name)` in v2; `task_results(task_id, finished_at)` in v3.
+- Indexes: `tasks(created_at, id)`, `tasks(status, created_at, id)` and unique `api_keys(key_hash)` in v1; unique `tasks(name)` in v2, on PostgreSQL over the SHA-256 of the name, because an index entry there holds at most 2704 bytes and a valid name takes up to 4000 (CR-05); `task_results(task_id, finished_at)` in v3.
 - A task can have several results, so `result_json` holds a JSON array. v3 downgrade writes every result, including `id` and all columns, back into it; v3 upgrade restores them unchanged.
 - Delete removes results, tag links and the task in one transaction (lock order in §3.3).
 - `env.py` runs each migration in an explicit transaction, including DDL on SQLite, so a failed step stays at the previous revision.

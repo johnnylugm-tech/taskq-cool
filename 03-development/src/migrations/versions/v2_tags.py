@@ -13,6 +13,14 @@ down_revision = "v1"
 branch_labels = None
 depends_on = None
 
+# A PostgreSQL index entry holds at most 2704 bytes; a valid name can take 4000.
+# So names are compared by SHA-256. ``decode`` returns the name's own bytes:
+# ``convert_to`` would be plainer but is not immutable, as an index requires.
+_UNIQUE_NAME = {
+    "sqlite": "name",
+    "postgresql": r"sha256(decode(replace(name, '\', '\\'), 'escape'))",
+}
+
 
 def upgrade() -> None:
     """Add ``tags``, ``task_tags`` and the unique name index. [FR-07]
@@ -29,7 +37,8 @@ def upgrade() -> None:
         sa.Column("task_id", sa.String, sa.ForeignKey("tasks.id"), primary_key=True),
         sa.Column("tag_id", sa.Integer, sa.ForeignKey("tags.id"), primary_key=True),
     )
-    op.create_index("ix_tasks_name", "tasks", ["name"], unique=True)
+    unique_name = sa.text(_UNIQUE_NAME[op.get_context().dialect.name])
+    op.create_index("ix_tasks_name", "tasks", [unique_name], unique=True)
 
 
 def downgrade() -> None:

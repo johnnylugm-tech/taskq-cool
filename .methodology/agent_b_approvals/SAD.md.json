@@ -55,7 +55,7 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "e59f8e8ea34f5b0bcc5a7b640971c06e9f1a614989660e42bb54eba076f7a777",
+  "reviewed_sha256": "be1097cb09b93471d6446a60b2524eb5c5fc018253acf4eadd00f48c5d8bdcac",
   "change_reviews": [
     {
       "from": "0f582ae892eb48adff0338c8b7262fafe044158955570a00056ba23de7021a1b",
@@ -262,6 +262,39 @@
         {
           "severity": "low",
           "message": "test_cr07_drain_waits_for_the_lock_of_an_accepted_run (test_cr07_repro.py:258) only shows that drain does not call TaskRepository.release for accepted runs. SQLite has no row locks, so the actual lock wait is covered only by the PostgreSQL check outside the test suite."
+        }
+      ]
+    },
+    {
+      "from": "e59f8e8ea34f5b0bcc5a7b640971c06e9f1a614989660e42bb54eba076f7a777",
+      "to": "be1097cb09b93471d6446a60b2524eb5c5fc018253acf4eadd00f48c5d8bdcac",
+      "reason": "The only change to SAD.md is the index bullet at line 242, and it matches the code: v2_tags.py:19-22,40-41 indexes sha256 of the name's bytes on PostgreSQL and the plain name on SQLite. I ran the final migration on a throwaway PostgreSQL 16 container. Names of 1000 random CJK characters or emoji were accepted, including one already present at v1 before the upgrade. Duplicates raised IntegrityError 23505, the exception class that SAD.md:260 maps to 409. A name differing only in its last character was accepted, names with backslashes did not collide, the indexed hash equalled the SHA-256 of the UTF-8 name, a head-&gt;v1-&gt;head round trip kept ids and names, and downgrade to base left only alembic_version. On SQLite, test_cr05_repro.py, test_fr07.py and test_fr01.py pass (44 tests). Name uniqueness (SPEC.md:88), AC-7.3 and ADR-008 still hold. No requirement, constraint, threat or high-risk module is dropped or weakened, and I found no text in SAD.md made false by the change: lines 132, 255 and 260 remain correct. Editing v2 in place complies with SPEC.md:130-143. FR-07 fixes three revisions with v2 owning the unique tasks.name index, and nothing there forbids correcting a revision. A v4 would add a fourth revision and would not help a v1 database holding a long name, because that upgrade already fails at v2. The decision, its effect on existing PostgreSQL databases and the reported owner approval are recorded in CR-05.json. The assumption that no such database exists is consistent with 08-config/CONFIG_RECORDS.md, whose deployment log says the release was not deployed to any environment, and with CR-02, which added the PostgreSQL driver only in Phase 9. I did not verify the owner approval independently.",
+      "citations": [
+        "02-architecture/SAD.md:242",
+        "02-architecture/SAD.md:132",
+        "02-architecture/SAD.md:129",
+        "02-architecture/SAD.md:145",
+        "02-architecture/SAD.md:245",
+        "02-architecture/SAD.md:255",
+        "02-architecture/SAD.md:260",
+        "02-architecture/SAD.md:471"
+      ],
+      "gaps": [
+        {
+          "severity": "low",
+          "message": "SAD.md:242 cites CR-05 but does not say that v2 was edited in place, or that a PostgreSQL database already at v2 or later keeps the old index until it is rebuilt by hand. Alembic will not detect this, and /readyz checks only the revision. The caveat is in CR-05.json; a short clause in SAD §3.4 or a release note would make it visible to operators."
+        },
+        {
+          "severity": "low",
+          "message": "No automated test runs the index on PostgreSQL. test_cr05_repro.py compares only the generated offline SQL, so it would not catch an expression PostgreSQL rejects or one that treats different names as equal. CR-05.json records this under open_points, and risk R1 already asks for a PostgreSQL migration run."
+        },
+        {
+          "severity": "low",
+          "message": "tags.name (v2_tags.py:33) still has a plain unique constraint with the same PostgreSQL size limit. No API writes tags today and CR-05.json records it, but SAD.md does not mention it for whoever adds a tag endpoint."
+        },
+        {
+          "severity": "info",
+          "message": "CR-05.json still has affected_frs empty, although the change touches FR-07 (migration) and FR-01 (task creation). Its verification entry also refers to a prototype rather than the final code. Both should be updated before the ticket is closed."
         }
       ]
     }

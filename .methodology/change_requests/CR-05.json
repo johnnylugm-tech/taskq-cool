@@ -3,9 +3,18 @@
   "type": "bug",
   "title": "Valid long task name gives 500 on PostgreSQL",
   "description": "SPEC.md:88 allows names up to 1000 characters. On PostgreSQL 16 a name of 1000 random CJK characters or emoji gives 500; on SQLite 201. Likely cause, not yet confirmed from the server message: the unique index on tasks.name has a row size limit of about 2700 bytes. Found while verifying CR-03.",
-  "status": "OPEN",
+  "status": "IN_PROGRESS",
   "affected_frs": [],
   "created_at": "2026-12-28T13:00:19.884058+00:00",
   "severity": "medium",
-  "updated_at": "2026-12-28T13:00:19.884202+00:00"
+  "updated_at": "2026-12-28T15:53:58.129128+00:00",
+  "repro_test": "03-development/tests/test_cr05_repro.py",
+  "root_cause": "The unique index on tasks.name stores the whole name, but a PostgreSQL btree entry holds at most 2704 bytes and a valid name takes up to 4000. The server answers 54000 \"index row size 3016 exceeds btree version 4 maximum 2704\", which becomes 500. For the same reason upgrading a v1 database that holds such a name fails at v2.",
+  "impact_analysis": {
+    "scope": "migrations v2_tags.py, SAD.md. On PostgreSQL the unique index stores the SHA-256 of the name; SQLite is unchanged, the index name, the 409 path and downgrade stay the same.",
+    "verification": "2026-12-28 on PostgreSQL 16 with a prototype: 1000 random CJK characters or emoji 201 and read back equal, duplicate 409, last character differs 201, 20 at once give one 201 and 19 times 409; names with backslashes are not confused; v1 with a long name upgrades, round trips keep the rows, dump and restore and the offline script work.",
+    "decision": "v2 is edited in place, no v4: v1 with a long name already fails at v2, and SPEC.md FR-07 fixes three revisions. A PostgreSQL database already at v2 or later keeps the old index until it is rebuilt by hand; the owner approved this on 2026-12-28 on the stated assumption that no such database exists.",
+    "open_points": "CI has no PostgreSQL, so the test checks only the generated SQL. tags.name has the same limit, but no API writes tags.",
+    "review": "The SAD reviewer independently ran the final v2 migration on PostgreSQL 16: long names, duplicates (23505), backslashes, v1 upgrade and round trip all correct. The committed source is identical to the prototype that was tested."
+  }
 }
