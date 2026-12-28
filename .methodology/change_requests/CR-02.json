@@ -3,11 +3,14 @@
   "type": "bug",
   "title": "PostgreSQL driver pg8000 missing from runtime requirements",
   "description": "SPEC 2 names PostgreSQL as the production database and ADR-004 (status Proposed) names pg8000 as its driver, but requirements.txt and requirements.lock do not contain it, so an install from them cannot open a PostgreSQL connection. pg8000 depends on scramp, whose current licence is MIT-0; NFR-07 lists MIT but not MIT-0. Licence decision needed before the fix.",
-  "status": "IN_PROGRESS",
-  "affected_frs": [],
+  "status": "CLOSED",
+  "affected_frs": [
+    "FR-06",
+    "FR-07"
+  ],
   "created_at": "2026-12-28T12:22:05.358062+00:00",
   "severity": "high",
-  "updated_at": "2026-12-28T12:36:02.367926+00:00",
+  "updated_at": "2026-12-28T12:39:18.578429+00:00",
   "repro_test": "03-development/tests/test_cr02_repro.py",
   "root_cause": "ADR-004 chose pg8000 but stayed Proposed pending a licence check that was never done, so the driver was never added to requirements.txt or requirements.lock. The open point was scramp, a dependency of pg8000, which is MIT-0 and was not in the NFR-07 allowlist.",
   "impact_analysis": {
@@ -16,5 +19,9 @@
     "srs": true,
     "postgresql_check": "2026-12-28, PostgreSQL 16 container, pg8000 1.31.8: migrations up/down/up on an empty database, create, read, list and run work; duplicate name 409; stopped server 503. Known gaps: NUL input (CR-03), refused connections give 500 (CR-04).",
     "known_mismatch": ".methodology/quality_manifest.json NFR-07 target still omits MIT-0: its generator (manifest --force) erases the recorded gate results. SPEC.md:238 is the current allowlist."
-  }
+  },
+  "resolution": {
+    "fix_commit": "a376f995169a367d4b20900112d8ce65c2a12aae"
+  },
+  "closed_at": "2026-12-28T12:39:18.578289+00:00"
 }

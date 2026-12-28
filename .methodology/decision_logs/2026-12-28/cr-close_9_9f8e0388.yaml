@@ -1,0 +1,12 @@
+ctx:
+  agent_id: cr-close
+  phase: 9
+  fr_id: FR-06,FR-07
+  trace_id: 8c11dcbb
+  timestamp: '2026-12-28T12:39:18.580446+00:00'
+decision: GATE_PASS
+reasoning: 'CR-02 (bug) closed: PostgreSQL driver pg8000 missing from runtime requirements'
+scores: {}
+metadata:
+  cr_id: CR-02
+  fix_commit: a376f995169a367d4b20900112d8ce65c2a12aae
