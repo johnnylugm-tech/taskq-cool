@@ -3,16 +3,22 @@
   "type": "bug",
   "title": "PostgreSQL connection refusals give 500 instead of 503",
   "description": "pg8000 raises ProgrammingError for server-sent connection errors other than SQLSTATE 28000; repository/session.py catches only OperationalError, InterfaceError and pool TimeoutError. Reproduced on PostgreSQL 16 with pg8000 1.31.8: 53300 (connection limit), 55000 (database refuses connections), 28P01 (wrong password) and 3D000 (no such database) give 500 on /v1/tasks while /readyz gives 503. SAD.md:257 requires 503. Found by the CR-02 change review.",
-  "status": "IN_PROGRESS",
-  "affected_frs": [],
+  "status": "CLOSED",
+  "affected_frs": [
+    "FR-06"
+  ],
   "created_at": "2026-12-28T12:35:22.298771+00:00",
   "severity": "high",
-  "updated_at": "2026-12-28T12:52:35.103771+00:00",
+  "updated_at": "2026-12-28T12:54:24.620566+00:00",
   "repro_test": "03-development/tests/test_cr04_repro.py",
   "root_cause": "pg8000 raises ProgrammingError both for a connection the server refuses and for a wrong statement. RequestSession.transaction maps only OperationalError, InterfaceError and pool TimeoutError to NotReadyError, so a refusal became 500.",
   "impact_analysis": {
     "sad": true,
     "adr": true,
     "verification": "2026-12-28, PostgreSQL 16 container, prototype of this fix: SQLSTATE 53300, 55000, 28P01 and 3D000 give 503; 60 concurrent requests with a role limit of 2 give only 200 and 503 and all 200 once lifted; a backend terminated during a query gives 503; a missing table still gives 500."
-  }
+  },
+  "resolution": {
+    "fix_commit": "26e3ad31f8b2e37a1e55a9daf78fda0c87922cc9"
+  },
+  "closed_at": "2026-12-28T12:54:24.620406+00:00"
 }

@@ -1,8 +1,8 @@
 # Harness Methodology — Session Handover
 
-**Checkpoint**: `P9-CR-02-closed-20261228`  
+**Checkpoint**: `P9-CR-04-closed-20261228`  
 **Phase**: P9 — Maintenance  
-**Generated**: 2026-12-28T12:39:48Z
+**Generated**: 2026-12-28T12:54:44Z
 
 > ⚠️  **開始下一個工作階段前，請先執行 `/compact` 壓縮上下文**，再從「接下來的工作」繼續。
 
@@ -31,7 +31,7 @@ git clone --recurse-submodules https://github.com/johnnylugm-tech/taskq-cool /tm
 git log --oneline -3
 
 # Confirm FSM state
-cat .methodology/state.json   # expected: phase=9 state=RUNNING last_gate=1 last_fr=FR-07
+cat .methodology/state.json   # expected: phase=9 state=RUNNING last_gate=1 last_fr=FR-06
 
 # Read active plan
 cat .methodology/phase9_plan.md
@@ -41,18 +41,18 @@ cat .methodology/phase9_plan.md
 |------|----|
 | Remote | `https://github.com/johnnylugm-tech/taskq-cool` |
 | Branch | `main` |
-| State | `phase=9 state=RUNNING last_gate=1 last_fr=FR-07` |
+| State | `phase=9 state=RUNNING last_gate=1 last_fr=FR-06` |
 | Plan | `.methodology/phase9_plan.md` |
 
 ---
 
 ## 任務背景
 
-P9 Maintenance: CR-02 closed (PostgreSQL driver pg8000 missing from runtime requirements).
+P9 Maintenance: CR-04 closed (PostgreSQL connection refusals give 500 instead of 503).
 
 ## 目前執行狀況
 
-CR-02 closed with full re-entry checklist (Gate 1 + attestation + drift).
+CR-04 closed with full re-entry checklist (Gate 1 + attestation + drift).
 
 ## 接下來的工作
 

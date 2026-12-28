@@ -1,0 +1,13 @@
+ctx:
+  agent_id: cr-close
+  phase: 9
+  fr_id: FR-06
+  trace_id: e16601a3
+  timestamp: '2026-12-28T12:54:24.622611+00:00'
+decision: GATE_PASS
+reasoning: 'CR-04 (bug) closed: PostgreSQL connection refusals give 500 instead of
+  503'
+scores: {}
+metadata:
+  cr_id: CR-04
+  fix_commit: 26e3ad31f8b2e37a1e55a9daf78fda0c87922cc9
