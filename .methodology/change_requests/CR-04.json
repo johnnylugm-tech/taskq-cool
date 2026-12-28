@@ -1,0 +1,11 @@
+{
+  "id": "CR-04",
+  "type": "bug",
+  "title": "PostgreSQL connection refusals give 500 instead of 503",
+  "description": "pg8000 raises ProgrammingError for server-sent connection errors other than SQLSTATE 28000; repository/session.py catches only OperationalError, InterfaceError and pool TimeoutError. Reproduced on PostgreSQL 16 with pg8000 1.31.8: 53300 (connection limit), 55000 (database refuses connections), 28P01 (wrong password) and 3D000 (no such database) give 500 on /v1/tasks while /readyz gives 503. SAD.md:257 requires 503. Found by the CR-02 change review.",
+  "status": "OPEN",
+  "affected_frs": [],
+  "created_at": "2026-12-28T12:35:22.298771+00:00",
+  "severity": "high",
+  "updated_at": "2026-12-28T12:35:22.298900+00:00"
+}

@@ -346,7 +346,7 @@ DERIVED: SPEC.md lines 234-240 — canonical bullets verbatim; coverage notes ar
 
 - **AC-N7.1** 全部 runtime 依賴在 `requirements.txt` 以 `==` 釘版;**transitive 依賴以 lock 檔(`requirements.lock`)完整鎖定**。
   _coverage note_: The license_compliance section runs scancode on `src/` only; it does not scan the dependency tree, lock file or SBOM.
-- **AC-N7.2** 允許的 license:MIT / BSD-2-Clause / BSD-3-Clause / Apache-2.0 / PSF;出現其他 → 該依賴不得使用。
+- **AC-N7.2** 允許的 license:MIT / MIT-0 / BSD-2-Clause / BSD-3-Clause / Apache-2.0 / PSF;出現其他 → 該依賴不得使用。
   _coverage note_: The license_compliance section runs scancode on `src/` only; it does not scan the dependency tree, lock file or SBOM.
 - **AC-N7.3** **掃描範圍必須包含完整依賴樹**(直接 + transitive),證據命令:`pip-licenses --format=json --with-system`。
   _coverage note_: The license_compliance section runs scancode on `src/` only; it does not scan the dependency tree, lock file or SBOM.

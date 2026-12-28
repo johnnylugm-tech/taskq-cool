@@ -40,7 +40,7 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "fadc6bc890311f724f918542120309319bd0ab141d33d39314771598c9f3d94d",
+  "reviewed_sha256": "f4254e6c20a9f158fa08cc00ce510c8a4ad4a78a49c639d18b2cc416bc87c2bb",
   "change_reviews": [
     {
       "from": "27a405f933abf54e88c27131f69194170fadee137f3a807b74344951e77a7c97",
@@ -52,6 +52,37 @@
         "01-requirements/SRS.md:491"
       ],
       "gaps": []
+    },
+    {
+      "from": "fadc6bc890311f724f918542120309319bd0ab141d33d39314771598c9f3d94d",
+      "to": "f4254e6c20a9f158fa08cc00ce510c8a4ad4a78a49c639d18b2cc416bc87c2bb",
+      "reason": "The diff since the reviewed bytes is one line: AC-N7.2 adds MIT-0 to the NFR-07 licence allowlist. The new text matches SPEC.md:238 and ADR-001 (ADR.md:56), and ADR-004 (ADR.md:132) records MIT-0 as allowed since CR-02. This widens a constraint, but the reason is recorded: CR-02.json says the project owner approved adding MIT-0 on 2026-12-28, because pg8000 depends on scramp, which is MIT-0. No other requirement, constraint, risk or high-risk module changed, and the unlisted-licence prohibition and full-tree scan rule remain. pg8000 1.31.8 is pinned in requirements.txt and requirements.lock. Its four transitive packages are in the lock and the SBOM. Installed package metadata agrees with the SBOM licences for all five. The NFR-07 test now matches exact licence ids against the same list as AC-N7.2. I ran the 4 NFR-07 tests and the 2 CR-02 repro tests, and all passed.",
+      "citations": [
+        "01-requirements/SRS.md:347",
+        "01-requirements/SRS.md:349",
+        "01-requirements/SRS.md:351",
+        "01-requirements/SRS.md:353",
+        "01-requirements/SRS.md:95",
+        "01-requirements/SRS.md:474",
+        "01-requirements/SRS.md:519",
+        "SPEC.md:238",
+        "02-architecture/adr/ADR.md:56",
+        "02-architecture/adr/ADR.md:132",
+        "02-architecture/SAD.md:272",
+        "02-architecture/SAD.md:408",
+        "02-architecture/TEST_SPEC.md:717",
+        "08-config/SBOM.json:102"
+      ],
+      "gaps": [
+        {
+          "severity": "medium",
+          "message": "Not an SRS defect, but should be fixed within CR-02: the NFR-07 target at 02-architecture/SAD.md:408 still reads 'MIT/BSD-2-Clause/BSD-3-Clause/Apache-2.0/PSF', without MIT-0. It contradicts SRS AC-N7.2, SPEC.md:238 and SAD.md:272, which lists MIT-0 among the pg8000 dependency licences. The same old target is in .methodology/SAB.json:226 and .methodology/quality_manifest.json:70. Correct SAD.md and bring those two copies into line."
+        },
+        {
+          "severity": "low",
+          "message": "The SRS does not itself record why MIT-0 was added; the reason is only in CR-02.json and ADR-004. The owner approval is a note in the ticket, which I could not verify independently."
+        }
+      ]
     }
   ]
 }

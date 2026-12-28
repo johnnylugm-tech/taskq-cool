@@ -7,7 +7,7 @@ Sources: `SPEC.md` v1.0.0 and `02-architecture/SAD.md`. Section references (§) 
 | ADR-001 | Python 3.11 with a pinned third-party stack | Accepted |
 | ADR-002 | Layered architecture enforced by `import-linter` | Accepted |
 | ADR-003 | Synchronous SQLAlchemy sessions behind a unit of work | Accepted |
-| ADR-004 | One relational model on SQLite and PostgreSQL, `pg8000` driver | Proposed |
+| ADR-004 | One relational model on SQLite and PostgreSQL, `pg8000` driver | Accepted |
 | ADR-005 | In-process asyncio executor with a fixed worker pool | Accepted |
 | ADR-006 | Run state held in the database with conditional updates | Accepted |
 | ADR-007 | Child processes started without a shell | Accepted |
@@ -53,7 +53,7 @@ Maps each specification requirement in the SRS (`01-requirements/SRS.md`) to the
 Accepted
 
 ### Context
-SPEC §1 and §2 require Python 3.11, FastAPI, pydantic v2, SQLAlchemy 2.x, Alembic and an ASGI server. The project interpreter (`.venv/bin/python --version`) is Python 3.11.15. NFR-07 limits runtime dependencies, including transitive ones, to MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0 and PSF.
+SPEC §1 and §2 require Python 3.11, FastAPI, pydantic v2, SQLAlchemy 2.x, Alembic and an ASGI server. The project interpreter (`.venv/bin/python --version`) is Python 3.11.15. NFR-07 limits runtime dependencies, including transitive ones, to MIT, MIT-0, BSD-2-Clause, BSD-3-Clause, Apache-2.0 and PSF.
 
 ### Decision
 Target Python 3.11. Use FastAPI and uvicorn, pydantic v2, SQLAlchemy 2.x and Alembic. Use the standard library for execution, hashing and comparison (`asyncio`, `shlex`, `hashlib`, `hmac`). Pin direct dependencies with `==` in `requirements.txt`, lock the full tree in `requirements.lock`, keep test and analysis tools in `requirements-dev.txt`, and write an SBOM to `08-config/SBOM.json`.
@@ -116,7 +116,7 @@ A unit of work gives the commit-or-rollback boundary of FR-06 while keeping `Ses
 ## ADR-004: One relational model on SQLite and PostgreSQL, `pg8000` driver
 
 ### Status
-Proposed. The driver choice depends on licence verification.
+Accepted.
 
 ### Context
 SPEC §2 requires SQLite for development and test and PostgreSQL for production with one ORM model. NFR-07 excludes LGPL.
@@ -129,7 +129,7 @@ One set of models and migrations is what SPEC §2 asks for, so development and p
 
 ### Consequences
 - Positive: `pg8000` is BSD-3-Clause.
-- Negative: licences of `pg8000` and its transitive dependencies: Requires Verification. Its `scramp` dependency may be published under MIT-0, which is not literally in the NFR-07 allowlist. Behaviour that differs between the databases (row locking, transactional DDL) needs explicit handling; the SPEC verification steps exercise SQLite only.
+- Negative: its `scramp` dependency is MIT-0, which NFR-07 allows since CR-02; the others are `asn1crypto` (MIT), `python-dateutil` (BSD-3-Clause) and `tzdata` (Apache-2.0). Behaviour that differs between the databases (row locking, transactional DDL) needs explicit handling; the SPEC verification steps exercise SQLite only.
 
 ### Alternatives considered
 - `psycopg`: rejected, LGPL.
@@ -258,7 +258,7 @@ Accepted
 FR-01, FR-02, FR-09 and FR-10 define the endpoints and error contract. NFR-01 requires a constant statement count and latency targets at 10,000 rows.
 
 ### Decision
-Resources are under `/v1`; health probes are unversioned (§3.1). Bodies are pydantic v2 models. Lists use keyset pagination on `(created_at, id)` with an opaque cursor, `limit` 50 by default and at most 200. Every non-2xx response is `application/problem+json`; `api.problems` also overrides the framework's validation and HTTP exception handlers. `detail` is a fixed string per error class; exception text goes only to the redacted log. The two readiness failures (database unavailable, migration not at head) are separate error classes, so each fixed `detail` names the failed check (FR-09). The 503 `type` `/errors/not-ready` covers both an unready database (§3.5) and a run refused during drain (ADR-005); no type outside the SPEC error table is added. Because `api` and `service` may not import `sqlalchemy`, `repository` translates database exceptions into `errors` classes: `task_repo` maps the `IntegrityError` on unique `tasks.name` to 409, `session_scope` rolls back and maps connection failures (`OperationalError`, `InterfaceError`, pool `TimeoutError`) to 503, and any other database exception becomes 500 (§3.5). The exception classes raised through `pg8000`: Requires Verification.
+Resources are under `/v1`; health probes are unversioned (§3.1). Bodies are pydantic v2 models. Lists use keyset pagination on `(created_at, id)` with an opaque cursor, `limit` 50 by default and at most 200. Every non-2xx response is `application/problem+json`; `api.problems` also overrides the framework's validation and HTTP exception handlers. `detail` is a fixed string per error class; exception text goes only to the redacted log. The two readiness failures (database unavailable, migration not at head) are separate error classes, so each fixed `detail` names the failed check (FR-09). The 503 `type` `/errors/not-ready` covers both an unready database (§3.5) and a run refused during drain (ADR-005); no type outside the SPEC error table is added. Because `api` and `service` may not import `sqlalchemy`, `repository` translates database exceptions into `errors` classes: `task_repo` maps the `IntegrityError` on unique `tasks.name` to 409, `session_scope` rolls back and maps connection failures (`OperationalError`, `InterfaceError`, pool `TimeoutError`) to 503, and any other database exception becomes 500 (§3.5). Checked on PostgreSQL 16 with `pg8000` 1.31.8 (CR-02): a duplicate name gives 409 and a stopped server gives 503. Known gap (CR-04): when the server itself refuses the connection (connection limit, wrong password, unknown database), `pg8000` raises `ProgrammingError`, which gives 500 instead of 503.
 
 ### Rationale
 Keyset pagination on an indexed `(created_at, id)` keeps the statement count constant and avoids scanning skipped rows (FR-01, NFR-01). Central exception handlers are the one place that can make every non-2xx response `application/problem+json` without internal detail (FR-10).

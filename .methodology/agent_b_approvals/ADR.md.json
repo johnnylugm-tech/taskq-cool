@@ -62,5 +62,33 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "1cb853115b17c874952b80de4da43843a843f1c8121572a6dc174d892f2f7e4b"
+  "reviewed_sha256": "30e3b88aa2fd920412e91ac3954d33a13a9eff4956442e2a4c7fce56f9b19818",
+  "change_reviews": [
+    {
+      "from": "1cb853115b17c874952b80de4da43843a843f1c8121572a6dc174d892f2f7e4b",
+      "to": "30e3b88aa2fd920412e91ac3954d33a13a9eff4956442e2a4c7fce56f9b19818",
+      "reason": "Reviewed the whole change at sha256 30e3b88a. My earlier blocking gap is closed: ADR.md:261 no longer says 'Requires Verification' and now matches SAD.md:260 on the PostgreSQL 16 result and the known gap. CR-02.json impact_analysis records the check. The gap text agrees with the installed code: pg8000 1.31.8 legacy.py maps SQLSTATE 28000 to InterfaceError, 23505 to IntegrityError and every other server error to ProgrammingError, and repository/session.py does not catch ProgrammingError. The 503 requirement is not weakened: the mapping decision is unchanged, the text says '500 instead of 503', and the defect is tracked in CR-04 (open, high). ADR-004 moving to Accepted is supported: its licence condition is resolved, the project owner's approval of MIT-0 is recorded in CR-02, and SPEC.md:238 and SRS.md:349 carry the same allowlist. The licences at ADR.md:131-132 match the SBOM and installed package metadata, and pg8000 is pinned in requirements.txt and requirements.lock. No constraint, threat or high-risk module is dropped. I did not re-run the PostgreSQL 16 checks; those results rest on the CR-02 and CR-04 records.",
+      "citations": [
+        "02-architecture/adr/ADR.md:10",
+        "02-architecture/adr/ADR.md:56",
+        "02-architecture/adr/ADR.md:119",
+        "02-architecture/adr/ADR.md:125",
+        "02-architecture/adr/ADR.md:128",
+        "02-architecture/adr/ADR.md:131",
+        "02-architecture/adr/ADR.md:132",
+        "02-architecture/adr/ADR.md:239",
+        "02-architecture/adr/ADR.md:261"
+      ],
+      "gaps": [
+        {
+          "severity": "medium",
+          "message": "Non-blocking for this document: the CR-04 defect is still in the code. On PostgreSQL, a connection refused by the server gives 500 on /v1 routes, while SPEC.md:343 and SAD.md:257 require 503. When CR-04 is fixed, the known-gap sentences in ADR.md:261 and SAD.md:260 must be removed."
+        },
+        {
+          "severity": "low",
+          "message": "ADR.md:261 does not say which routes the known gap affects. CR-04 reports 500 on /v1/tasks while /readyz still gives 503, and schema_state.py catches SQLAlchemyError, which is consistent with that. Adding 'on /v1 routes; /readyz still gives 503' would prevent a reading that conflicts with ADR-009 (ADR.md:239)."
+        }
+      ]
+    }
+  ]
 }

@@ -1,0 +1,11 @@
+{
+  "id": "CR-03",
+  "type": "bug",
+  "title": "NUL character in task name or command gives 500 on PostgreSQL",
+  "description": "POST /v1/tasks with \\x00 in name or command returns 500 on PostgreSQL 16 (SQLSTATE 22021) and 201 on SQLite, where a command with NUL then fails when run. SPEC.md:88 does not list NUL in the character blacklist. Found while verifying CR-02.",
+  "status": "OPEN",
+  "affected_frs": [],
+  "created_at": "2026-12-28T12:35:22.218748+00:00",
+  "severity": "medium",
+  "updated_at": "2026-12-28T12:35:22.218868+00:00"
+}

@@ -55,7 +55,7 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "5ee808a177d9c2e056374e143e3c2ddec90199bbc211ada364426c093eeac0d1",
+  "reviewed_sha256": "46a56170dd0a303d6342a829d3cee34e0e36e5cdfb0c0753c54ef010715a22c2",
   "change_reviews": [
     {
       "from": "0f582ae892eb48adff0338c8b7262fafe044158955570a00056ba23de7021a1b",
@@ -75,6 +75,40 @@
         {
           "severity": "low",
           "message": "Still open from the previous review: the durability trade-off has no ADR amendment (adr_amendments is empty). ADR-012 and ADR-003 do not contradict the change, but their Consequences omit the possible loss of token spends and rejection counts after a power loss. The reason is recorded in SAD.md:154 and the CR-01 root cause."
+        }
+      ]
+    },
+    {
+      "from": "5ee808a177d9c2e056374e143e3c2ddec90199bbc211ada364426c093eeac0d1",
+      "to": "46a56170dd0a303d6342a829d3cee34e0e36e5cdfb0c0753c54ef010715a22c2",
+      "reason": "Both blocking gaps from my earlier REJECT are closed. SAD.md:408 now lists MIT-0, matching SAD.md:272, SPEC.md:238, SRS.md:349, ADR.md:56 and the regenerated SAB.json:226. SAD.md:260 now discloses that server-refused connections give 500 instead of 503. That matches pg8000 legacy.py:455-469 and session.py:94, agrees with my earlier live run for the connection-limit case, and is tracked in CR-04. The full diff since the reviewed version is three lines. It removes no threat, constraint or high-risk module, and the only requirement it relaxes is the licence allowlist, with the owner's approval recorded in CR-02.json.",
+      "citations": [
+        "02-architecture/SAD.md:257",
+        "02-architecture/SAD.md:260",
+        "02-architecture/SAD.md:272",
+        "02-architecture/SAD.md:408",
+        "02-architecture/SAD.md:471",
+        "SPEC.md:238",
+        "SPEC.md:343",
+        "01-requirements/SRS.md:349",
+        "02-architecture/adr/ADR.md:56",
+        "02-architecture/adr/ADR.md:132",
+        ".methodology/SAB.json:226",
+        "03-development/src/taskq_api/repository/session.py:94",
+        ".venv/lib/python3.11/site-packages/pg8000/legacy.py:455"
+      ],
+      "gaps": [
+        {
+          "severity": "medium",
+          "message": "Non-blocking for this document change: CR-04 is still OPEN with severity high. Until it is fixed, the code does not meet SPEC.md:343 and SAD.md:257 (database unavailable gives 503) when PostgreSQL itself refuses the connection. The SAD discloses this as a defect and does not relax the requirement. When CR-04 closes, update the 'Known gap' sentence in SAD.md:260."
+        },
+        {
+          "severity": "low",
+          "message": "Non-blocking: .methodology/quality_manifest.json:70 was reported as keeping the old NFR-07 target without MIT-0. The stated reason is that its only generator erases the recorded gate results; I did not verify that. Record this known mismatch in CR-02 so that it is not mistaken for the current allowlist."
+        },
+        {
+          "severity": "info",
+          "message": "Scope of my checks: in my first review I reproduced the duplicate name (409), the stopped server (503), and 500 for the connection limit and for a database set to refuse connections. I did not run the wrong-password and unknown-database cases named in SAD.md:260; they follow from the pg8000 code and are reported as reproduced in CR-04.json. I did not review CR-03 (NUL input), which CR-02.json mentions."
         }
       ]
     }

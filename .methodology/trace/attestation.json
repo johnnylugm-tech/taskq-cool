@@ -1,7 +1,7 @@
 {
   "schema": "harness/traceability/attestation/v1",
-  "git_sha": "5b2dc7a755159bec239036a8d4f404fc07c55cbe",
-  "content_sha256": "1308286f2555bfdc3f8a4f607d41f5463987e67ae50ea4f68a33ce780ae34a4d",
+  "git_sha": "d89bf1b96356f39b7439fdf0cf0de9e2eeee6a17",
+  "content_sha256": "29c7c6be6238db5a0587aac1818b4bba56333b96b0ad61ab837562ebc03dc58e",
   "tool": "scripts/build_trace_attestation.py",
   "overlay_used": null,
   "overlay_errors": [],
@@ -14,7 +14,7 @@
       "code_coverage": "100.0%",
       "test_coverage": "100.0%",
       "verification_rate": "100.0%",
-      "total_links": 115,
+      "total_links": 117,
       "missing_mappings": {
         "fr_without_srs": [],
         "fr_without_code": [],
@@ -154,6 +154,7 @@
           "03-development/src/taskq_api/config.py",
           "03-development/src/taskq_api/repository/session.py",
           "03-development/tests/test_cr01_repro.py",
+          "03-development/tests/test_cr02_repro.py",
           "03-development/tests/test_fr06.py"
         ],
         "test_files": [
@@ -175,6 +176,7 @@
           "03-development/src/migrations/versions/v3_split_results.py",
           "03-development/src/taskq_api/__main__.py",
           "03-development/src/taskq_api/repository/schema_state.py",
+          "03-development/tests/test_cr02_repro.py",
           "03-development/tests/test_fr07.py"
         ],
         "test_files": [

@@ -34,7 +34,15 @@ ROOT = Path(__file__).resolve().parents[2]
 TESTS = ROOT / "03-development" / "tests"
 SRC = ROOT / "03-development" / "src"
 PACKAGE = SRC / "taskq_api"
-ALLOWED_LICENSES = re.compile(r"MIT|BSD-[23]-Clause|BSD License|Apache|PSF")
+ALLOWED_LICENSES = {
+    "MIT",
+    "MIT-0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "Apache-2.0",
+    "PSF-2.0",
+}
+SPDX_ID = {"BSD 3-Clause License": "BSD-3-Clause"}  # pg8000 has no SPDX id
 
 
 def _trees(root=SRC):
@@ -365,8 +373,7 @@ def test_nfr07_dependency_licenses_within_allowlist():
     result_disallowed = [
         name
         for name in _runtime_closure()
-        if not ALLOWED_LICENSES.search(license_of(name))
-        or re.search(r"GPL|MPL", license_of(name))
+        if SPDX_ID.get(license_of(name), license_of(name)) not in ALLOWED_LICENSES
     ]
 
     assert len(result_disallowed) == int(disallowed_licenses), result_disallowed

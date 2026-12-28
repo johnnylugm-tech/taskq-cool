@@ -20,6 +20,7 @@ alembic==1.20.1
 annotated-doc==0.0.7
 annotated-types==0.8.0
 anyio==4.16.0
+asn1crypto==1.5.1
 click==8.5.1
 fastapi==0.168.4
 h11==0.16.0
@@ -27,12 +28,16 @@ idna==3.22
 mako==1.4.3
 markupsafe==3.0.4
 opentelemetry-api==1.46.2
+pg8000==1.31.8
 pydantic==2.14.4
 pydantic-core==2.50.5
+python-dateutil==4.0.0
+scramp==1.5.0
 sqlalchemy==2.1.10
 starlette==1.11.2
 typing-extensions==4.16.0
 typing-inspection==0.4.5
+tzdata==2026.6
 uvicorn==0.58.0
 ```
 
@@ -61,6 +66,7 @@ uvicorn==0.58.0
 | Phase | Change | Rationale |
 |-------|--------|----------|
 | Phase 8 | No runtime configuration value changed; configuration records completed | First release; no prior configuration to differ from |
+| Phase 9 (CR-02) | `pg8000` 1.31.8 and its four dependencies added to the runtime dependencies; section 3 lists the current lock file | SPEC 2 production database had no driver |
 
 ## 7. Rollback SOP
 **Trigger Condition**: After a deployment, `/readyz` returns 503, `python -m taskq_api healthcheck` exits non-zero, a migration fails, or migrated data does not match the pre-upgrade data (risk R1)

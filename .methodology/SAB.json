@@ -223,7 +223,7 @@
     "NFR-07": {
       "type": "licensing",
       "dimension": "license_compliance",
-      "target": "full dependency tree within MIT/BSD-2-Clause/BSD-3-Clause/Apache-2.0/PSF; pinned and locked; SBOM produced",
+      "target": "full dependency tree within MIT/MIT-0/BSD-2-Clause/BSD-3-Clause/Apache-2.0/PSF; pinned and locked; SBOM produced",
       "module": "taskq_api.app"
     },
     "NFR-08": {

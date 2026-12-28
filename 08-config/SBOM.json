@@ -25,6 +25,12 @@
       "dependency": "transitive"
     },
     {
+      "name": "asn1crypto",
+      "version": "1.5.1",
+      "license": "MIT",
+      "dependency": "transitive"
+    },
+    {
       "name": "click",
       "version": "8.5.1",
       "license": "BSD-3-Clause",
@@ -67,6 +73,12 @@
       "dependency": "transitive"
     },
     {
+      "name": "pg8000",
+      "version": "1.31.8",
+      "license": "BSD-3-Clause",
+      "dependency": "direct"
+    },
+    {
       "name": "pydantic",
       "version": "2.14.4",
       "license": "MIT",
@@ -76,6 +88,18 @@
       "name": "pydantic-core",
       "version": "2.50.5",
       "license": "MIT",
+      "dependency": "transitive"
+    },
+    {
+      "name": "python-dateutil",
+      "version": "4.0.0",
+      "license": "BSD-3-Clause",
+      "dependency": "transitive"
+    },
+    {
+      "name": "scramp",
+      "version": "1.5.0",
+      "license": "MIT-0",
       "dependency": "transitive"
     },
     {
@@ -100,6 +124,12 @@
       "name": "typing-inspection",
       "version": "0.4.5",
       "license": "MIT",
+      "dependency": "transitive"
+    },
+    {
+      "name": "tzdata",
+      "version": "2026.6",
+      "license": "Apache-2.0",
       "dependency": "transitive"
     },
     {
