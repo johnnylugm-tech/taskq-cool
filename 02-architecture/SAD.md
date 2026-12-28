@@ -89,7 +89,7 @@ The target sets `TASKQ_DB_URL` to a temporary SQLite file, so step 4 never touch
         └── v3_split_results.py
 ```
 
-No directory exceeds 15 files. Project-root files: `alembic.ini` (`script_location = 03-development/src/migrations`), `.importlinter`, `requirements.txt`, `requirements.lock`, `requirements-dev.txt`, `.env.example`, `Makefile`.
+No directory exceeds 15 files. Project-root files: `alembic.ini` (`script_location = 03-development/src/migrations`), `.importlinter`, `requirements.txt`, `requirements.lock`, `requirements-dev.txt`, `.env.example`, `Makefile`. Tests: `03-development/tests` (SQLite) and `03-development/tests_postgres` (needs a PostgreSQL server in `TASKQ_TEST_PG_URL` and fails without one; run by `.github/workflows/postgres.yml` on each push to `main`).
 
 ### 2.2 Modules
 
@@ -283,7 +283,7 @@ State machine: `pending -> running -> done | failed | timeout | interrupted`. A 
 | NFR-06 layering | §1 layers, §2.4 contracts | `lint-imports` exit 0; test that a `sqlalchemy` import in `service` is rejected |
 | NFR-07 licences | `==` pins, `requirements.lock`, SBOM at `08-config/SBOM.json` | `pip-licenses --format=json --with-system` over the full tree |
 | NFR-08 mutation | `service/` and `repository/` scope, reason recorded in `.methodology/harness_config.json` | mutmut score >= 70 |
-| NFR-09 verification | Real SQLite files for migrations; no skip/xfail/deselect | skipped = 0, zero-assert = 0, line coverage 100% |
+| NFR-09 verification | Real SQLite files for migrations, and a real PostgreSQL 16 server in a separate CI job; no skip/xfail/deselect | skipped = 0, zero-assert = 0, line coverage 100% |
 | NFR-10 integration | `tests/integration/` drives the app with `httpx.ASGITransport`; app factory takes `Settings` | integration line coverage >= 80% |
 | NFR-11 readability | One responsibility per module, files <= 400 lines, CC <= 10, handlers <= 40 lines | radon and size checks, MI >= 80 |
 | NFR-12 system verification | §1.1 | `make verify-system` exit 0 and `verify-system: PASS` |

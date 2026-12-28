@@ -1,7 +1,7 @@
 {
   "schema": "harness/traceability/attestation/v1",
-  "git_sha": "c7fcdfe12dd0bc70f72d661a1873a254bc7769a8",
-  "content_sha256": "63d803e08167adc1ea286c5b589eead0aa84b4aed5c202c59f9bd866c74d8258",
+  "git_sha": "0f8b630f8548039825226087d17603f3c59a4c8d",
+  "content_sha256": "ea247db2ac175fb4adb21a2b36674bba6193dea8e85154fbb2eb5f57105ce928",
   "tool": "scripts/build_trace_attestation.py",
   "overlay_used": null,
   "overlay_errors": [],
@@ -14,7 +14,7 @@
       "code_coverage": "100.0%",
       "test_coverage": "100.0%",
       "verification_rate": "100.0%",
-      "total_links": 121,
+      "total_links": 127,
       "missing_mappings": {
         "fr_without_srs": [],
         "fr_without_code": [],
@@ -53,7 +53,8 @@
           "03-development/src/taskq_api/service/__init__.py",
           "03-development/src/taskq_api/service/tasks.py",
           "03-development/tests/test_cr03_repro.py",
-          "03-development/tests/test_fr01.py"
+          "03-development/tests/test_fr01.py",
+          "03-development/tests_postgres/test_postgres_requests.py"
         ],
         "test_files": [
           "03-development/tests/test_fr01.py"
@@ -80,7 +81,8 @@
           "03-development/src/taskq_api/service/executor.py",
           "03-development/src/taskq_api/service/runner.py",
           "03-development/src/taskq_api/service/runs.py",
-          "03-development/tests/test_fr02.py"
+          "03-development/tests/test_fr02.py",
+          "03-development/tests_postgres/test_postgres_runs.py"
         ],
         "test_files": [
           "03-development/tests/test_fr02.py"
@@ -138,7 +140,8 @@
           "03-development/src/taskq_api/repository/session.py",
           "03-development/src/taskq_api/service/ratelimit.py",
           "03-development/tests/test_cr01_repro.py",
-          "03-development/tests/test_fr05.py"
+          "03-development/tests/test_fr05.py",
+          "03-development/tests_postgres/test_postgres_requests.py"
         ],
         "test_files": [
           "03-development/tests/test_fr05.py"
@@ -158,7 +161,8 @@
           "03-development/tests/test_cr02_repro.py",
           "03-development/tests/test_cr03_repro.py",
           "03-development/tests/test_cr04_repro.py",
-          "03-development/tests/test_fr06.py"
+          "03-development/tests/test_fr06.py",
+          "03-development/tests_postgres/test_postgres_requests.py"
         ],
         "test_files": [
           "03-development/tests/test_fr06.py"
@@ -180,7 +184,8 @@
           "03-development/src/taskq_api/__main__.py",
           "03-development/src/taskq_api/repository/schema_state.py",
           "03-development/tests/test_cr02_repro.py",
-          "03-development/tests/test_fr07.py"
+          "03-development/tests/test_fr07.py",
+          "03-development/tests_postgres/test_postgres_migrations.py"
         ],
         "test_files": [
           "03-development/tests/test_fr07.py"
@@ -199,7 +204,8 @@
           "03-development/src/taskq_api/service/executor.py",
           "03-development/src/taskq_api/service/runner.py",
           "03-development/src/taskq_api/service/runs.py",
-          "03-development/tests/test_fr08.py"
+          "03-development/tests/test_fr08.py",
+          "03-development/tests_postgres/test_postgres_runs.py"
         ],
         "test_files": [
           "03-development/tests/test_fr08.py"

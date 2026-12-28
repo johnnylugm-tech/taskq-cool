@@ -1,0 +1,41 @@
+# Project-owned: the framework redeploys only harness_quality_gate.yml.
+name: PostgreSQL
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-tests:
+    name: Tests on PostgreSQL 16
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install the locked runtime and the test tools
+        run: pip install -r requirements.lock -r requirements-dev.txt
+
+      - name: Run the PostgreSQL tests
+        env:
+          TASKQ_TEST_PG_URL: postgresql+pg8000://postgres:ci-only@127.0.0.1:5432/postgres
+        run: python -m pytest 03-development/tests_postgres -q --maxfail=99

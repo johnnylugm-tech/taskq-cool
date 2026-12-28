@@ -55,7 +55,7 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "be1097cb09b93471d6446a60b2524eb5c5fc018253acf4eadd00f48c5d8bdcac",
+  "reviewed_sha256": "8d6303e2a1dd4376905dddd20115870d7c131cbac3a6db40aa1d002fed1d3062",
   "change_reviews": [
     {
       "from": "0f582ae892eb48adff0338c8b7262fafe044158955570a00056ba23de7021a1b",
@@ -295,6 +295,49 @@
         {
           "severity": "info",
           "message": "CR-05.json still has affected_frs empty, although the change touches FR-07 (migration) and FR-01 (task creation). Its verification entry also refers to a prototype rather than the final code. Both should be updated before the ticket is closed."
+        }
+      ]
+    },
+    {
+      "from": "be1097cb09b93471d6446a60b2524eb5c5fc018253acf4eadd00f48c5d8bdcac",
+      "to": "8d6303e2a1dd4376905dddd20115870d7c131cbac3a6db40aa1d002fed1d3062",
+      "reason": "The two changed SAD.md passages match the implementation. tests_postgres reads TASKQ_TEST_PG_URL and errors without it (14 errors, 0 skips). postgres.yml runs it on postgres:16 on each push to main, in a workflow separate from the harness gate. The change adds to the NFR-09 row and removes nothing: the SQLite-file migration tests, the no-skip rule, the thresholds, the threats, the constraints and the high-risk modules are all unchanged. It agrees with SPEC.md (SQLite for dev/test, PostgreSQL for production) and with ADR-004. I ran the new tests 5 times on my own PostgreSQL 16.16 container, with 14 passed and 0 skipped each time. In a scratch copy I broke the product code in 12 targeted ways: driver-failure discard, refusal mapping, all database errors as 503, plain name index, unescaped hash, outage wait, release after a lost commit, skip-locked finish, unconditional reserve, bucket lock, v3 merge and v2 downgrade. Each time the test named for that behaviour failed. I did not mutate the 422/404 input checks or the concurrent equal-name insert; I only read those tests and saw them pass. Every test has an assert, and there is no skip, xfail, deselect or ignore. setup.cfg testpaths is unchanged, and 03-development/tests still gives 272 passed and 0 skipped with the new folder present. Leaving SRS.md unchanged is acceptable because no requirement changes: AC-N9.2, AC-N9.5 and AC-N9.7 name 03-development/tests and SQLite files, and those still hold. Leaving the TEST_SPEC.md case table unchanged is acceptable because spec_coverage.py uses 03-development/tests as its canonical test folder. CR-08 impact_analysis records both reasons, and its approval text records the owner's consent to no TEST_SPEC.md rows.",
+      "citations": [
+        "02-architecture/SAD.md:7",
+        "02-architecture/SAD.md:29",
+        "02-architecture/SAD.md:34",
+        "02-architecture/SAD.md:92",
+        "02-architecture/SAD.md:204",
+        "02-architecture/SAD.md:226",
+        "02-architecture/SAD.md:229",
+        "02-architecture/SAD.md:235",
+        "02-architecture/SAD.md:242",
+        "02-architecture/SAD.md:243",
+        "02-architecture/SAD.md:260",
+        "02-architecture/SAD.md:286",
+        "02-architecture/SAD.md:419",
+        "02-architecture/SAD.md:471"
+      ],
+      "gaps": [
+        {
+          "severity": "low",
+          "message": "Stale text outside SAD.md: the docstring at 03-development/tests/test_cr05_repro.py:3 says 'CI has no PostgreSQL, so the DDL is checked as generated offline'. The first half is false once postgres.yml is on main. Reword it, for example to say that this suite has no PostgreSQL."
+        },
+        {
+          "severity": "low",
+          "message": "Stale text outside SAD.md: the R1 citations in 07-risk/RISK_REGISTER.md:49 and 07-risk/RISK_MITIGATION_PLANS.md:18 say the PostgreSQL statements of v3_split_results.py are not exercised. test_pg_v3_round_trip_keeps_every_column now exercises them and performs the planned R1 action of a round trip on PostgreSQL. Update R1 or record a follow-up. R21 (performance on PostgreSQL) stays open and is not covered by CR-08."
+        },
+        {
+          "severity": "low",
+          "message": "The PostgreSQL job runs only after a push to main, and neither the harness gates nor make verify-system runs these tests. A PostgreSQL regression is therefore reported after it reaches main, not blocked before. SAD.md:92 states the trigger correctly, so this is a limit of the design and not an error in the text."
+        },
+        {
+          "severity": "low",
+          "message": "SAD.md:92 says only that a PostgreSQL server is needed. conftest.py also requires the URL to name a superuser on a disposable server, because the fixtures create and drop roles and databases and terminate sessions. The conftest.py docstring says so, but a reader of SAD.md alone would not know not to point it at a shared server."
+        },
+        {
+          "severity": "info",
+          "message": "I did not run the GitHub Actions workflow itself. I ran its pytest command locally on macOS against postgres:16, and confirmed that requirements.lock plus requirements-dev.txt resolve together for Python 3.11 on Linux, with pytest 9.2.0 and httpx 0.29.0 included. The first real CI run is still unverified."
         }
       ]
     }

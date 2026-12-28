@@ -1,6 +1,6 @@
 """CR-05 repro: a valid long name did not fit PostgreSQL's unique index.
 
-CI has no PostgreSQL, so the DDL is checked as generated offline.
+this suite has no PostgreSQL, so the DDL is checked as generated offline.
 """
 
 import contextlib
