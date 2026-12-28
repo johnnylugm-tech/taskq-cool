@@ -1,7 +1,7 @@
 {
   "gate": 1,
   "phase": 9,
-  "fr_id": "FR-08",
+  "fr_id": "FR-01",
   "quality_complete": true,
   "overall_score": null,
   "rounds_used": 1,
@@ -19,7 +19,7 @@
       "score": 100.0,
       "threshold": 100,
       "tool_output": ".methodology/gate_evidence/gate1/type_safety.txt",
-      "tool_evidence": "{\"filesAnalyzed\": 42, \"errorCount\": 0, \"warningCount\": 0, \"informationCount\": 0, \"timeInSec\": 1.289}",
+      "tool_evidence": "{\"filesAnalyzed\": 42, \"errorCount\": 0, \"warningCount\": 0, \"informationCount\": 0, \"timeInSec\": 1.295}",
       "score_source": "framework",
       "effective_threshold": 100.0,
       "passed": true
@@ -27,11 +27,11 @@
     "test_coverage": {
       "score": 100.0,
       "threshold": 100,
-      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-08.txt",
-      "tool_outputs": ".sessi-work/coverage_FR-08.json",
-      "tool_evidence": "tclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 39 passed, 1 warning in 7.40s =========================\nWrote JSON report to .sessi-work/coverage_FR-08.json\nName                                               Stmts   Miss  Cover\n----------------------------------------------------------------------\n03-development/src/taskq_api/app.py                   31      0   100%\n03-development/src/taskq_api/service/executor.py     138     36    74%\n03-development/src/taskq_api/service/runner.py        50      3    94%\n----------------------------------------------------------------------\nTOTAL                                                219     39    82%\n",
+      "tool_output": ".methodology/gate_evidence/harness_verification/test_coverage_harness_per_fr_FR-01.txt",
+      "tool_outputs": ".sessi-work/coverage_FR-01.json",
+      "tool_evidence": "estClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 53 passed, 1 warning in 5.46s =========================\nWrote JSON report to .sessi-work/coverage_FR-01.json\nName                                                   Stmts   Miss  Cover\n--------------------------------------------------------------------------\n03-development/src/taskq_api/api/schemas.py               47      1    98%\n03-development/src/taskq_api/api/tasks.py                 25      0   100%\n03-development/src/taskq_api/models/validation.py         16      1    94%\n03-development/src/taskq_api/repository/task_repo.py      60      7    88%\n03-development/src/taskq_api/service/tasks.py             37      0   100%\n--------------------------------------------------------------------------\nTOTAL                                                    185      9    95%\n",
       "coverage_scope": "per_fr",
-      "coverage_scope_fr": "FR-08",
+      "coverage_scope_fr": "FR-01",
       "score_source": "framework",
       "tests_failed": 0,
       "effective_threshold": 100.0,
@@ -86,16 +86,16 @@
     "type_safety": {
       "source": ".methodology/gate_evidence/gate1/type_safety.txt",
       "kind": "file",
-      "sha256": "43a9888b7f2bc2ebf16ffdd50823879cbc95c1e36c38fdbeade08967ecc20e79",
+      "sha256": "5c54a443d3ed711aea4e868f6fbd09b92ec9e7ca5144ee392221ee1237fb4941",
       "bytes": 252,
-      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798466087319\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.289\n    }\n}\n"
+      "head": "{\n    \"version\": \"1.1.409\",\n    \"time\": \"1798473265073\",\n    \"generalDiagnostics\": [],\n    \"summary\": {\n        \"filesAnalyzed\": 42,\n        \"errorCount\": 0,\n        \"warningCount\": 0,\n        \"informationCount\": 0,\n        \"timeInSec\": 1.295\n    }\n}\n"
     },
     "test_coverage": {
       "source": ".methodology/gate_evidence/gate1/test_coverage.txt",
       "kind": "file",
-      "sha256": "a2109c65be82d90a9b7b0447de92f5453fe457589f9b8ec1ec6056c2846ac4af",
-      "bytes": 1779,
-      "head": "============================= test session starts ==============================\nplatform darwin -- Python 3.11.15, pytest-8.4.2, pluggy-1.6.0\nbenchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)\nrootdir: /Users/johnny/projects/taskq-cool\nconfigfile: setup.cfg\nplugins: benchmark-5.2.3, platformdirs-4.16.0, cov-7.1.0, hypothesis-6.179.0, anyio-4.16.0\ncollected 39 items\n\n03-development/tests/test_fr08.py ..............                         [ 35%]\n03-development/tests/test_fr02.py .........................              [100%]\n\n=============================== warnings summary ===============================\n.venv/lib/python3.11/site-packages/fastapi/testclient.py:1\n  /Users/johnny/projects/taskq-cool/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 39 passed, 1 warning in 7.40s =========================\nWrote JSON report to .sessi-work/coverage_FR-08.json\nName                                               Stmts   Miss  Cover"
+      "sha256": "9c1fa81b32531ab5f8cafc62455156e720d47284f0bebbe564361a823bbfbdbb",
+      "bytes": 1957,
+      "head": "============================= test session starts ==============================\nplatform darwin -- Python 3.11.15, pytest-8.4.2, pluggy-1.6.0\nbenchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)\nrootdir: /Users/johnny/projects/taskq-cool\nconfigfile: setup.cfg\nplugins: benchmark-5.2.3, platformdirs-4.16.0, cov-7.1.0, hypothesis-6.179.0, anyio-4.16.0\ncollected 53 items\n\n03-development/tests/test_fr01.py ............................           [ 52%]\n03-development/tests/test_fr02.py .........................              [100%]\n\n=============================== warnings summary ===============================\n.venv/lib/python3.11/site-packages/fastapi/testclient.py:1\n  /Users/johnny/projects/taskq-cool/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 53 passed, 1 warning in 5.46s =========================\nWrote JSON report to .sessi-work/coverage_FR-01.json\nName                                                   Stmts   Miss  Cover"
     },
     "architecture_constraints": {
       "source": ".methodology/gate_evidence/gate1/architecture_constraints.txt",

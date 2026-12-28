@@ -4,9 +4,9 @@ benchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=
 rootdir: /Users/johnny/projects/taskq-cool
 configfile: setup.cfg
 plugins: benchmark-5.2.3, platformdirs-4.16.0, cov-7.1.0, hypothesis-6.179.0, anyio-4.16.0
-collected 39 items
+collected 53 items
 
-03-development/tests/test_fr08.py ..............                         [ 35%]
+03-development/tests/test_fr01.py ............................           [ 52%]
 03-development/tests/test_fr02.py .........................              [100%]
 
 =============================== warnings summary ===============================
@@ -15,12 +15,14 @@ collected 39 items
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 39 passed, 1 warning in 7.40s =========================
-Wrote JSON report to .sessi-work/coverage_FR-08.json
-Name                                               Stmts   Miss  Cover
-----------------------------------------------------------------------
-03-development/src/taskq_api/app.py                   31      0   100%
-03-development/src/taskq_api/service/executor.py     138     36    74%
-03-development/src/taskq_api/service/runner.py        50      3    94%
-----------------------------------------------------------------------
-TOTAL                                                219     39    82%
+======================== 53 passed, 1 warning in 5.46s =========================
+Wrote JSON report to .sessi-work/coverage_FR-01.json
+Name                                                   Stmts   Miss  Cover
+--------------------------------------------------------------------------
+03-development/src/taskq_api/api/schemas.py               47      1    98%
+03-development/src/taskq_api/api/tasks.py                 25      0   100%
+03-development/src/taskq_api/models/validation.py         16      1    94%
+03-development/src/taskq_api/repository/task_repo.py      60      7    88%
+03-development/src/taskq_api/service/tasks.py             37      0   100%
+--------------------------------------------------------------------------
+TOTAL                                                    185      9    95%
