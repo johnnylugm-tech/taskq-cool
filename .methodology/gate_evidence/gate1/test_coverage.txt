@@ -6,8 +6,8 @@ configfile: setup.cfg
 plugins: benchmark-5.2.3, platformdirs-4.16.0, cov-7.1.0, hypothesis-6.179.0, anyio-4.16.0
 collected 37 items
 
-03-development/tests/test_fr03.py ...........                            [ 29%]
-03-development/tests/test_fr04.py ................                       [ 72%]
+03-development/tests/test_fr04.py ................                       [ 43%]
+03-development/tests/test_fr03.py ...........                            [ 72%]
 03-development/tests/test_fr05.py ..........                             [100%]
 
 =============================== warnings summary ===============================
@@ -16,13 +16,11 @@ collected 37 items
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 37 passed, 1 warning in 2.14s =========================
-Wrote JSON report to .sessi-work/coverage_FR-03.json
-Name                                                  Stmts   Miss  Cover
--------------------------------------------------------------------------
-03-development/src/taskq_api/__main__.py                 45      9    80%
-03-development/src/taskq_api/api/deps.py                 33      0   100%
-03-development/src/taskq_api/repository/key_repo.py      16      0   100%
-03-development/src/taskq_api/service/auth.py             28      0   100%
--------------------------------------------------------------------------
-TOTAL                                                   122      9    93%
+======================== 37 passed, 1 warning in 2.16s =========================
+Wrote JSON report to .sessi-work/coverage_FR-04.json
+Name                                           Stmts   Miss  Cover
+------------------------------------------------------------------
+03-development/src/taskq_api/api/deps.py          33      0   100%
+03-development/src/taskq_api/service/auth.py      28      0   100%
+------------------------------------------------------------------
+TOTAL                                             61      0   100%
