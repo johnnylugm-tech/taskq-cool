@@ -62,7 +62,7 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "16fa79459e19e9db58f1903b99eca3675a431ea7e7f289ea004a0241aa611dfe",
+  "reviewed_sha256": "d39c52a1095fe62371f6d566469393c4ed63245c889e4a46c85065e682b3fd5e",
   "change_reviews": [
     {
       "from": "1cb853115b17c874952b80de4da43843a843f1c8121572a6dc174d892f2f7e4b",
@@ -145,6 +145,36 @@
         {
           "severity": "low",
           "message": "TEST_SPEC.md has no case for the NUL and lone-surrogate rule in AC-1.6 or for discarding the connection. Only test_cr03_repro.py covers them, and it runs on SQLite, so the pg8000 out-of-step behaviour has no automated regression test. CR-03.json describes its PostgreSQL 16 run as a prototype of this fix, so repeating it on the final code is advisable."
+        }
+      ]
+    },
+    {
+      "from": "16fa79459e19e9db58f1903b99eca3675a431ea7e7f289ea004a0241aa611dfe",
+      "to": "d39c52a1095fe62371f6d566469393c4ed63245c889e4a46c85065e682b3fd5e",
+      "reason": "I reviewed the current bytes (sha256 d39c52a1...) and the whole diff since the reviewed version against the code and SAD.md. ADR.md:147 now limits the wait to 'the database cannot be connected to'. That matches session.py:100-103 and the DatabaseUnavailableError branches in executor.py, and it no longer covers a pool checkout timeout. It also says other failures are not waited on and points to SAD §3.3. SAD.md:229 gives the exact rules there: 5 tries for other not-ready errors on the final write, an immediate move to the failed write on any other exception, and no claim retry. ADR.md:154 now names the third cause, a status write that keeps failing, in line with R18 and OI-10 (SAD.md:304). This closes my earlier gaps 1 to 3. ADR-009 is unchanged since my last verdict. My judgement on SPEC.md:202 also stands: the wait has no time limit while the process runs, but it is logged, paced and ended by drain, so it is not a silent endless retry. No requirement, constraint, threat or high-risk module was dropped. The executor differs from the version I tested only in a comment and a docstring, so I did not rerun the tests; all 12 CR-06 tests passed on that version.",
+      "citations": [
+        "02-architecture/adr/ADR.md:147",
+        "02-architecture/adr/ADR.md:154",
+        "02-architecture/adr/ADR.md:239",
+        "02-architecture/adr/ADR.md:242",
+        "02-architecture/adr/ADR.md:250"
+      ],
+      "gaps": [
+        {
+          "severity": "low",
+          "message": "ADR.md:147 'other failures are not waited on' is slightly compressed: a final write that hits another not-ready error is still retried up to 5 times with 0.05 s pauses, and the code logs those retries as 'final status waits for the database'. The referenced SAD.md:229 states this exactly, so it is not blocking."
+        },
+        {
+          "severity": "low",
+          "message": "SAD.md:304 now lists a fourth cause of a stale reservation, a status write that fails just as drain cancels its worker. ADR.md:154 does not name it, but refers to OI-10, where it is recorded."
+        },
+        {
+          "severity": "low",
+          "message": "ADR.md:250 is unchanged. I agree it does not contradict ADR-005, because its reason concerns readiness only, but my earlier note did suggest adding 'for requests and readiness'. ADR-005 still records no alternative considered for the new wait, such as a bounded retry. Both are optional."
+        },
+        {
+          "severity": "low",
+          "message": "Code observation, unchanged: the wait warnings in executor.py do not log the underlying cause, so a permanent refusal such as a wrong password looks the same as a short outage in those lines."
         }
       ]
     }

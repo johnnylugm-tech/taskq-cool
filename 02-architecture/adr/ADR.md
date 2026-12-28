@@ -144,14 +144,14 @@ Accepted
 FR-02 returns 202 before execution. FR-08 requires `asyncio.TaskGroup`, a `TASKQ_MAX_CONCURRENT` limit, queueing without unbounded coroutine creation, graceful drain within `TASKQ_DRAIN_TIMEOUT`, and propagation of `CancelledError`.
 
 ### Decision
-`service.executor` owns an `asyncio.Queue` and exactly `TASKQ_MAX_CONCURRENT` workers inside one `TaskGroup`, started and drained by the application lifespan. Each job has its own `except Exception` boundary that logs, marks the run `failed` and continues; `CancelledError` is not caught. Drain stops new submissions, waits up to the timeout, cancels the workers, marks running and queued tasks `interrupted`, and refuses later submissions with 503 and `type` `/errors/not-ready` (the instance is not ready to accept runs). For a refused submission, `service.runs` marks the run `interrupted` and clears the reservation (§3.3).
+`service.executor` owns an `asyncio.Queue` and exactly `TASKQ_MAX_CONCURRENT` workers inside one `TaskGroup`, started and drained by the application lifespan. Each job has its own `except Exception` boundary that logs, marks the run `failed` and continues; `CancelledError` is not caught. While the database cannot be connected to, a worker waits to claim a run or to write its final status: it logs each attempt, doubles the delay up to 1 s, and stops at drain; other failures are not waited on (SAD §3.3, CR-06). Drain stops new submissions, waits up to the timeout, cancels the workers, marks running and queued tasks `interrupted`, and refuses later submissions with 503 and `type` `/errors/not-ready` (the instance is not ready to accept runs). For a refused submission, `service.runs` marks the run `interrupted` and clears the reservation (§3.3).
 
 ### Rationale
 A fixed set of workers reading one queue enforces `TASKQ_MAX_CONCURRENT` and queues the excess without creating a coroutine per run (FR-08). Returning after `submit` gives the 202 of FR-02, and owning the workers in one `TaskGroup` gives a single place to drain and to propagate `CancelledError` (FR-08, NFR-03).
 
 ### Consequences
 - Positive: concurrency is bounded; no broker is needed; one failing job does not end the `TaskGroup`.
-- Negative: the queue is in memory and per process, so the concurrency limit applies per process and queued work is not resumed after a restart. A killed process can leave a task reserved (§4.1 OI-10).
+- Negative: the queue is in memory and per process, so the concurrency limit applies per process and queued work is not resumed after a restart. A killed process, a shutdown while the database is away, or a status write that keeps failing can leave a task reserved (§4.1 OI-10).
 
 ### Alternatives considered
 - `concurrent.futures.ThreadPoolExecutor` running `subprocess`: rejected, FR-02 and FR-08 require asyncio subprocesses, `TaskGroup` and `wait_for`.
@@ -236,10 +236,10 @@ Accepted
 FR-09 requires `/readyz` to return 503 when the database is unreachable or not at the Alembic head. NFR-03 forbids silent unlimited retries. The only remote dependency is the database.
 
 ### Decision
-`/healthz` reports process liveness only. `/readyz` checks connectivity and `current revision == head` on each call and names the failed check. Stale pooled connections are handled by `pool_pre_ping`. No retry loop and no circuit breaker is added.
+`/healthz` reports process liveness only. `/readyz` checks connectivity and `current revision == head` on each call and names the failed check. Stale pooled connections are handled by `pool_pre_ping`. No retry loop is added for requests or readiness, and no circuit breaker; only the executor waits for the database (ADR-005).
 
 ### Rationale
-Checking the database and the revision on each `/readyz` call makes the answer fail closed as FR-09 requires. With the database as the only remote dependency and no retry loop, there is no unlimited retry to bound (NFR-03), so a circuit breaker would add state without meeting a requirement.
+Checking the database and the revision on each `/readyz` call makes the answer fail closed as FR-09 requires. The database is the only remote dependency, requests are not retried, and the executor's wait is logged, paced and ended by drain, so it is not the silent unlimited retry NFR-03 forbids; a circuit breaker would add state without meeting a requirement.
 
 ### Consequences
 - Positive: an unmigrated or disconnected instance can be removed from traffic by its orchestrator.

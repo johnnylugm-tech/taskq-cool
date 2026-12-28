@@ -55,7 +55,7 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "5d72963f6538bb33c097ca58448234b2939b24b343177270864c023544886040",
+  "reviewed_sha256": "2f6e48c214a2652078cdb51bad6efb02348e2c60917370b31cc3833efcb6e550",
   "change_reviews": [
     {
       "from": "0f582ae892eb48adff0338c8b7262fafe044158955570a00056ba23de7021a1b",
@@ -164,6 +164,56 @@
         {
           "severity": "low",
           "message": "Non-blocking, outside SAD.md: TEST_SPEC.md has no cases for NUL or lone surrogates, a NUL task id, an out-of-range cursor time or the connection discard. They exist only in test_cr03_repro.py, which runs on SQLite, so the PostgreSQL protocol failure itself has no automated regression test."
+        }
+      ]
+    },
+    {
+      "from": "5d72963f6538bb33c097ca58448234b2939b24b343177270864c023544886040",
+      "to": "2f6e48c214a2652078cdb51bad6efb02348e2c60917370b31cc3833efcb6e550",
+      "reason": "I re-reviewed the current SAD.md (sha256 2f6e48c2...) as a whole diff against the code, and the sentences reworded for my earlier gaps 1 to 3 are now exact. Line 229: only DatabaseUnavailableError is waited on without a limit. Any other NotReadyError on the final write (lock, lost connection, pool checkout timeout) gets 5 tries. After that, or at once on any other exception, 'failed' is written through the same _finish_when_ready path. A claim is retried only when the database cannot be connected to. Line 304 now lists the write that fails just as drain cancels its worker, matching the pop before the write in executor.py:185. The wait still complies with SPEC.md:202: it is not silent, because each failed attempt is logged with task_id and run_id, it is paced up to 1 s, and drain ends it, while readiness has no retry loop. No requirement, constraint, threat or high-risk module is dropped or weakened, and OI-10 stays open. test_cr06_repro.py was rerun: 12 passed. The PostgreSQL outage runs in CR-06.json were not rerun.",
+      "citations": [
+        "02-architecture/SAD.md:227",
+        "02-architecture/SAD.md:229",
+        "02-architecture/SAD.md:235",
+        "02-architecture/SAD.md:237",
+        "02-architecture/SAD.md:260",
+        "02-architecture/SAD.md:280",
+        "02-architecture/SAD.md:304",
+        "SPEC.md:147",
+        "SPEC.md:202",
+        "01-requirements/SRS.md:286",
+        "02-architecture/adr/ADR.md:147",
+        "02-architecture/adr/ADR.md:154",
+        "03-development/src/taskq_api/service/executor.py:93",
+        "03-development/src/taskq_api/service/executor.py:129",
+        "03-development/src/taskq_api/service/executor.py:161",
+        "03-development/src/taskq_api/service/executor.py:185",
+        "03-development/src/taskq_api/service/executor.py:189",
+        "03-development/src/taskq_api/service/executor.py:191",
+        "03-development/src/taskq_api/service/executor.py:195",
+        "03-development/src/taskq_api/repository/session.py:102",
+        "03-development/src/taskq_api/repository/session.py:121"
+      ],
+      "gaps": [
+        {
+          "severity": "low",
+          "message": "ADR.md:147 still says 'While no connection can be had, a worker waits', the wording SAD.md:229 replaced because a pool checkout timeout is not waited on. Use the SAD wording there too."
+        },
+        {
+          "severity": "low",
+          "message": "SAD.md:235 names only 'unless the database is still away' as the exception to marking tasks interrupted at drain. The second exception, a write failing just as drain cancels its worker, is stated only in OI-10 (SAD.md:304). The line already refers to OI-10, so this is a matter of completeness."
+        },
+        {
+          "severity": "low",
+          "message": "Carried over, reported to the project owner: TEST_SPEC.md:38 still says retry-backoff case shapes do not apply, although SAD.md:229 now specifies a retry with backoff."
+        },
+        {
+          "severity": "info",
+          "message": "Carried over, reported to the project owner: TASKQ_LOG_LEVEL=ERROR (SPEC.md:299) suppresses the WARNING lines that make the wait non-silent."
+        },
+        {
+          "severity": "info",
+          "message": "Carried over, reported to the project owner, and not caused by this change: SAD.md:115 omits errors from the dependencies of taskq_api.service.executor."
         }
       ]
     }

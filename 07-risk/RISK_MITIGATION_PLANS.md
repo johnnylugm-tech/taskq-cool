@@ -116,7 +116,7 @@ Owner is the role "Project owner"; no individual has been assigned in the reposi
 - Deadline: Implemented 2026-12-27; re-verify at each release
 - Citations: SPEC.md#L401; 03-development/tests/test_nfr.py#L354, #L375
 
-### R18: Task stays reserved (409) after a process kill or failed terminal writes; queued work is lost on restart
+### R18: Task stays reserved (409) after a process kill, a shutdown while the database is away, or terminal writes that keep failing; queued work is lost on restart
 
 - Score: 3 x 3 = 9 (HIGH); residual 3 x 3 = 9; status Open
 - Strategy: Decide on OI-10, then mitigate or formally accept

@@ -36,7 +36,7 @@ Likelihood (L) and impact (I) are 1-5; score = L x I. HIGH >= 9, MEDIUM 5-8, LOW
 | R15 | 500 logs carry correlation_id "-" | Observability | 3 | 2 | 6 | MEDIUM | 3 x 2 = 6 | Open | Mitigate: set the context variable in the 500 handler. Finding: api/middleware.py#1. The id is still in the message text |
 | R16 | Log redaction leaves record.stack_info | Security | 1 | 3 | 3 | LOW | 1 x 3 = 3 | Open | Mitigate: fold stack_info into the redacted message and clear it. Finding: logging_setup#1. No caller passes stack_info today |
 | R17 | Metrics loads every result duration into memory | Performance | 3 | 2 | 6 | MEDIUM | 3 x 2 = 6 | Open | Mitigate: compute percentiles in SQL. Finding: service/metrics.py#1. Endpoint needs admin scope |
-| R18 | Task stays reserved (409) after a process kill or failed terminal writes; queued work is lost on restart | Reliability | 3 | 3 | 9 | HIGH | 3 x 3 = 9 | Open | Decide on OI-10, then mitigate or formally accept |
+| R18 | Task stays reserved (409) after a process kill, a shutdown while the database is away, or terminal writes that keep failing; queued work is lost on restart | Reliability | 3 | 3 | 9 | HIGH | 3 x 3 = 9 | Open | Decide on OI-10, then mitigate or formally accept |
 | R19 | TASKQ_MAX_CONCURRENT=0 is accepted and starts no workers | Availability | 2 | 3 | 6 | MEDIUM | 2 x 3 = 6 | Open | Mitigate: reject values < 1 at startup |
 | R20 | GET /v1/tasks/{id}/runs is not paginated | Capacity | 3 | 2 | 6 | MEDIUM | 3 x 2 = 6 | Open | Mitigate: add a limit or cursor after a specification decision |
 | R21 | No concurrency or PostgreSQL performance measurement | Performance | 3 | 3 | 9 | HIGH | 3 x 3 = 9 | Open | Mitigate: load and integration run on PostgreSQL |
@@ -64,7 +64,7 @@ Likelihood (L) and impact (I) are 1-5; score = L x I. HIGH >= 9, MEDIUM 5-8, LOW
 | R16 | 03-development/src/taskq_api/logging_setup.py#L22-L28 |
 | R17 | 03-development/src/taskq_api/service/metrics.py#L29-L32 |
 | R18 | 02-architecture/SAD.md#L229, #L304; 02-architecture/adr/ADR.md#L154; RELEASE_NOTES.md#L49, #L53 |
-| R19 | 03-development/src/taskq_api/config.py#L51; 03-development/src/taskq_api/service/executor.py#L108; RELEASE_NOTES.md#L54 |
+| R19 | 03-development/src/taskq_api/config.py#L51; 03-development/src/taskq_api/service/executor.py#L110; RELEASE_NOTES.md#L54 |
 | R20 | RELEASE_NOTES.md#L55 |
 | R21 | RELEASE_NOTES.md#L56 |
 | R22 | RELEASE_NOTES.md#L33, #L60-L62; .methodology/degradations.jsonl (gate:ac-deferred) |

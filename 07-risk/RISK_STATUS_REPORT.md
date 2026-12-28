@@ -31,7 +31,7 @@ Date: 2026-12-27. Commit: 8262fd0.
 | R15 | 500 logs carry correlation_id "-" | MEDIUM | Open | Project owner | 2027-02-15 (proposed) |
 | R16 | Log redaction leaves record.stack_info | LOW | Open | Project owner | 2027-02-15 (proposed) |
 | R17 | Metrics loads every result duration into memory | MEDIUM | Open | Project owner | 2027-02-15 (proposed) |
-| R18 | Task stays reserved (409) after a process kill or failed terminal writes; queued work is lost on restart | HIGH | Open | Project owner | 2027-01-15 (proposed) |
+| R18 | Task stays reserved (409) after a process kill, a shutdown while the database is away, or terminal writes that keep failing; queued work is lost on restart | HIGH | Open | Project owner | 2027-01-15 (proposed) |
 | R19 | TASKQ_MAX_CONCURRENT=0 is accepted and starts no workers | MEDIUM | Open | Project owner | 2027-01-15 (proposed) |
 | R20 | GET /v1/tasks/{id}/runs is not paginated | MEDIUM | Open | Project owner | 2027-02-15 (proposed) |
 | R21 | No concurrency or PostgreSQL performance measurement | HIGH | Open | Project owner | 2027-01-15 (proposed) |

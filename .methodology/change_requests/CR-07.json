@@ -1,0 +1,11 @@
+{
+  "id": "CR-07",
+  "type": "bug",
+  "title": "Task stays reserved when the acknowledgement of its reservation is lost",
+  "description": "service/runs.py run_task commits the reservation before it queues the run. If the commit is written but its acknowledgement is lost, the API answers 503, the run is never queued and active_run_id stays set, so every later POST /run gives 409 until the task is deleted. Reproduced on PostgreSQL 16 by raising the driver network error right after a real commit; it also happened before CR-06. One task stuck in pending during 440 runs under random outages fits this, but its requests were not recorded, so that link is not proven. Found while verifying CR-06.",
+  "status": "OPEN",
+  "affected_frs": [],
+  "created_at": "2026-12-28T13:23:12.357954+00:00",
+  "severity": "high",
+  "updated_at": "2026-12-28T13:23:12.358086+00:00"
+}

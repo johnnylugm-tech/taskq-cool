@@ -11,7 +11,7 @@ from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError
 from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from sqlalchemy.orm import Session, sessionmaker
 
-from taskq_api.errors import NotReadyError
+from taskq_api.errors import DatabaseUnavailableError, NotReadyError
 from taskq_api.repository.key_repo import KeyRepository
 from taskq_api.repository.rate_repo import RateRepository
 from taskq_api.repository.result_repo import ResultRepository
@@ -100,7 +100,7 @@ class RequestSession:
         try:
             self._session.connection()
         except DBAPIError as exc:
-            raise NotReadyError from exc
+            raise DatabaseUnavailableError from exc
 
     @contextmanager
     def transaction(self, *, durable: bool = True) -> Iterator[UnitOfWork]:
