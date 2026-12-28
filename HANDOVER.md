@@ -1,8 +1,8 @@
 # Harness Methodology — Session Handover
 
-**Checkpoint**: `P9-CR-05-closed-20261228`  
+**Checkpoint**: `P9-CR-08-closed-20261228`  
 **Phase**: P9 — Maintenance  
-**Generated**: 2026-12-28T15:57:43Z
+**Generated**: 2026-12-28T17:40:47Z
 
 > ⚠️  **開始下一個工作階段前，請先執行 `/compact` 壓縮上下文**，再從「接下來的工作」繼續。
 
@@ -48,11 +48,11 @@ cat .methodology/phase9_plan.md
 
 ## 任務背景
 
-P9 Maintenance: CR-05 closed (Valid long task name gives 500 on PostgreSQL).
+P9 Maintenance: CR-08 closed (Run the PostgreSQL behaviour tests in CI).
 
 ## 目前執行狀況
 
-CR-05 closed with full re-entry checklist (Gate 1 + attestation + drift).
+CR-08 closed with full re-entry checklist (Gate 1 + attestation + drift).
 
 ## 接下來的工作
 
