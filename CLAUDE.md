@@ -8,7 +8,7 @@
 <!-- harness:auto-start -->
 ## Harness Status _(auto-generated — do not edit this block)_
 
-> Phase: **9 — Maintenance** | Last Gate: **Gate 1** | Last FR: FR-06 | Updated: 2026-12-28
+> Phase: **9 — Maintenance** | Last Gate: **Gate 1** | Last FR: FR-02 | Updated: 2026-12-28
 
 ### Gate Progress
 | Gate | Score / FRs | Status |
