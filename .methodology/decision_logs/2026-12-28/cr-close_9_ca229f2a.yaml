@@ -1,0 +1,12 @@
+ctx:
+  agent_id: cr-close
+  phase: 9
+  fr_id: FR-01,FR-07
+  trace_id: 5f70a80e
+  timestamp: '2026-12-28T15:57:14.347973+00:00'
+decision: GATE_PASS
+reasoning: 'CR-05 (bug) closed: Valid long task name gives 500 on PostgreSQL'
+scores: {}
+metadata:
+  cr_id: CR-05
+  fix_commit: 3a6dd7a933727f280493bd73f0abdca4f605ef1f

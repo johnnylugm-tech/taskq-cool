@@ -12,3 +12,4 @@
 | CR-03 | CR-BUG | NUL character in task name or command gives 500 on PostgreSQL | CLOSED | FR-01, FR-02, FR-06 | 3effb45bc7b690e016a869fe9a9a6e3c21277d6c | 2026-12-28T13:03:46.892824+00:00 |
 | CR-06 | CR-BUG | Task stays running for ever when the database is away as it ends | CLOSED | FR-02, FR-06, FR-08 | d7a10ab65b0dc5827a4c267fcc816bad2847433f | 2026-12-28T13:27:31.069516+00:00 |
 | CR-07 | CR-BUG | Task stays reserved when the acknowledgement of its reservation is lost | CLOSED | FR-02, FR-06, FR-08 | 3220f8cad0ac351173f0e06d0dcb544b2f3bda06 | 2026-12-28T13:58:28.482607+00:00 |
+| CR-05 | CR-BUG | Valid long task name gives 500 on PostgreSQL | CLOSED | FR-01, FR-07 | 3a6dd7a933727f280493bd73f0abdca4f605ef1f | 2026-12-28T15:57:14.346209+00:00 |
