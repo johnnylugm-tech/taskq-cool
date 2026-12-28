@@ -2,8 +2,8 @@
   "state": "RUNNING",
   "current_phase": 9,
   "last_gate": 1,
-  "last_fr": "FR-07",
-  "last_update": "2026-12-28T12:38:38.294485+00:00",
+  "last_fr": "FR-06",
+  "last_update": "2026-12-28T12:53:43.296910+00:00",
   "language": "python",
   "phase_completed": {
     "1": {
@@ -114,6 +114,6 @@
     "p5-baseline": "cc76fe7ee336f9642e5b54c2d7f2429f32396d93",
     "p7": "c26863cf5cd8f677d6cc11dbac380f5c6001cc64",
     "p8": "c21c8839c54d67819cf4db0ea0efb72370125378",
-    "cr-close": "bdbedbfff77bc457c66f832feab3ffce2c8d6f09"
+    "cr-close": "15dae186ec8845238fde534f4adedec26281fd56"
   }
 }

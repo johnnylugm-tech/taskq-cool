@@ -1,11 +1,11 @@
 # Harness-executed: pytest-cov
 # returncode: 0
-# agent_score: 100.0 | threshold: 80.0
+# agent_score: 97.0 | threshold: 80.0
 
-........................................................................ [ 31%]
-........................................................................ [ 62%]
-........................................................................ [ 94%]
-.............                                                            [100%]
+........................................................................ [ 30%]
+........................................................................ [ 61%]
+........................................................................ [ 92%]
+..................                                                       [100%]
 =============================== warnings summary ===============================
 .venv/lib/python3.11/site-packages/fastapi/testclient.py:1
   /Users/johnny/projects/taskq-cool/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
@@ -51,7 +51,7 @@ Name                                                         Stmts   Miss  Cover
 03-development/src/taskq_api/repository/rate_repo.py            20      0   100%
 03-development/src/taskq_api/repository/result_repo.py          18      0   100%
 03-development/src/taskq_api/repository/schema_state.py         23      0   100%
-03-development/src/taskq_api/repository/session.py              50      0   100%
+03-development/src/taskq_api/repository/session.py              56      0   100%
 03-development/src/taskq_api/repository/task_repo.py            54      0   100%
 03-development/src/taskq_api/service/__init__.py                 0      0   100%
 03-development/src/taskq_api/service/auth.py                    28      0   100%
@@ -63,16 +63,16 @@ Name                                                         Stmts   Miss  Cover
 03-development/src/taskq_api/service/runs.py                    31      0   100%
 03-development/src/taskq_api/service/tasks.py                   35      0   100%
 ------------------------------------------------------------------------------------------
-TOTAL                                                          997      0   100%
+TOTAL                                                         1003      0   100%
 
------------------------------------------------------------------------------------------------- benchmark: 2 tests -----------------------------------------------------------------------------------------------
-Name (time in ms)                                         Min               Max              Mean            StdDev            Median               IQR            Outliers       OPS            Rounds  Iterations
--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-test_nfr01_get_task_p95_under_30ms_with_10k_rows       2.0305 (1.0)      6.3145 (1.80)     2.1636 (1.0)      0.4262 (3.88)     2.1025 (1.0)      0.0687 (1.00)          1;7  462.1914 (1.0)         100           1
-test_nfr01_list_tasks_p95_under_80ms_with_10k_rows     2.4852 (1.22)     3.5151 (1.0)      2.5734 (1.19)     0.1098 (1.0)      2.5547 (1.22)     0.0685 (1.0)           4;3  388.5897 (0.84)        100           1
--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------ benchmark: 2 tests ------------------------------------------------------------------------------------------------
+Name (time in ms)                                         Min                Max              Mean            StdDev            Median               IQR            Outliers       OPS            Rounds  Iterations
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+test_nfr01_get_task_p95_under_30ms_with_10k_rows       2.0856 (1.0)       6.8299 (1.0)      2.6236 (1.0)      0.7188 (1.0)      2.3796 (1.0)      0.4840 (1.51)        12;11  381.1503 (1.0)         100           1
+test_nfr01_list_tasks_p95_under_80ms_with_10k_rows     2.6851 (1.29)     31.9890 (4.68)     3.7131 (1.42)     2.8708 (3.99)     3.4294 (1.44)     0.3212 (1.0)           1;7  269.3182 (0.71)        100           1
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Legend:
   Outliers: 1 Standard Deviation from Mean; 1.5 IQR (InterQuartile Range) from 1st Quartile and 3rd Quartile.
   OPS: Operations Per Second, computed as 1 / Mean
-229 passed, 2 warnings in 18.51s
+234 passed, 2 warnings in 19.13s
