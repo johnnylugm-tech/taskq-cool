@@ -15,7 +15,7 @@ Owner is the role "Project owner"; no individual has been assigned in the reposi
 - Contingency: Restore the backup
 - Owner: Project owner
 - Deadline: 2027-01-15 (proposed)
-- Citations: SPEC.md#L391; 03-development/src/migrations/versions/v3_split_results.py#L75-L106; 03-development/tests/test_fr07.py#L331. The tests use a SQLite file (test_fr07.py#L101), so the PostgreSQL statements (v3_split_results.py#L32-L43, #L60-L71) are not exercised
+- Citations: SPEC.md#L391; 03-development/src/migrations/versions/v3_split_results.py#L75-L106; 03-development/tests/test_fr07.py#L331. The tests in test_fr07.py use a SQLite file (test_fr07.py#L101). Since CR-08 the PostgreSQL statements (v3_split_results.py#L32-L43, #L60-L71) are exercised too: 03-development/tests_postgres/test_postgres_migrations.py#L53 compares every column after a round trip and passed on PostgreSQL 16 in CI run 52349152549 (2026-12-28, commit 171e647)
 
 ### R3: API key disclosure
 

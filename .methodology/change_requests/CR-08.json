@@ -3,21 +3,25 @@
   "type": "feat",
   "title": "Run the PostgreSQL behaviour tests in CI",
   "description": "",
-  "status": "IN_PROGRESS",
+  "status": "VERIFIED",
   "affected_frs": [
     "FR-07"
   ],
   "created_at": "2026-12-28T17:27:51.882710+00:00",
-  "updated_at": "2026-12-28T17:34:00.955470+00:00",
+  "updated_at": "2026-12-28T17:39:00.336645+00:00",
   "impact_analysis": {
     "srs": false,
     "sad": true,
     "test_spec": false,
     "scope": "CI and tests only, no product code: new .github/workflows/postgres.yml and 03-development/tests_postgres. SRS.md is unchanged because no requirement changes. The tests are described in SAD.md, not in the TEST_SPEC.md case table, because the D4 check looks for cases under 03-development/tests. A separate folder keeps NFR-09 at zero skips: without a server these tests fail instead of skipping.",
-    "review": "SAD.md approved by an independent reviewer, who ran the 14 tests 5 times on PostgreSQL 16 and saw 12 deliberate faults caught by the test named for them. Open: the job runs after a push to main, so it reports a regression but does not block it; the test URL must name a superuser on a disposable server."
+    "review": "SAD.md approved by an independent reviewer, who ran the 14 tests 5 times on PostgreSQL 16 and saw 12 deliberate faults caught by the test named for them. Open: the job runs after a push to main, so it reports a regression but does not block it; the test URL must name a superuser on a disposable server.",
+    "verification": "2026-12-28 CI on commit 171e647: PostgreSQL workflow run 52349152549 with 14 passed, Harness Quality Gate run 52349152622 with 11 of 11 jobs successful. Risk R1 now cites this evidence and stays Open until the owner decides."
   },
   "approval": {
     "approved_by": "johnnylugm",
     "justification": "CR-02 to CR-07 were all PostgreSQL problems that the SQLite-only CI could not show. Approved by the owner on 2026-12-29, including type feat, FR-07 and no TEST_SPEC.md rows."
+  },
+  "resolution": {
+    "fix_commit": "01e4a0177655a2f99b9a3914f97037ddffd0004c"
   }
 }
