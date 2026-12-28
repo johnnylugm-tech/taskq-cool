@@ -1,0 +1,13 @@
+ctx:
+  agent_id: cr-close
+  phase: 9
+  fr_id: FR-01,FR-02,FR-06
+  trace_id: 3687639b
+  timestamp: '2026-12-28T13:03:46.894923+00:00'
+decision: GATE_PASS
+reasoning: 'CR-03 (bug) closed: NUL character in task name or command gives 500 on
+  PostgreSQL'
+scores: {}
+metadata:
+  cr_id: CR-03
+  fix_commit: 3effb45bc7b690e016a869fe9a9a6e3c21277d6c

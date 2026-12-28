@@ -3,11 +3,15 @@
   "type": "bug",
   "title": "NUL character in task name or command gives 500 on PostgreSQL",
   "description": "POST /v1/tasks with \\x00 in name or command returns 500 on PostgreSQL 16 (SQLSTATE 22021) and 201 on SQLite, where a command with NUL then fails when run. SPEC.md:88 does not list NUL in the character blacklist. Found while verifying CR-02.",
-  "status": "IN_PROGRESS",
-  "affected_frs": [],
+  "status": "CLOSED",
+  "affected_frs": [
+    "FR-01",
+    "FR-02",
+    "FR-06"
+  ],
   "created_at": "2026-12-28T12:35:22.218748+00:00",
   "severity": "high",
-  "updated_at": "2026-12-28T13:00:19.801568+00:00",
+  "updated_at": "2026-12-28T13:03:46.892984+00:00",
   "repro_test": "03-development/tests/test_cr03_repro.py",
   "root_cause": "Input validation let through text the database cannot hold (NUL, lone surrogates) and cursor times outside the UTC range. pg8000 converts parameters after sending part of a statement, so a failed conversion left the pooled connection out of step and the next requests on it failed too (3 each on PostgreSQL 16, once as a false 401). A read-scope key was enough, through the cursor.",
   "impact_analysis": {
@@ -16,5 +20,9 @@
     "note": "Project owner approved the SPEC.md:88 and SRS AC-1.6 wording on 2026-12-28. Severity raised from medium to high for the effect on other requests.",
     "verification": "2026-12-28, PostgreSQL 16 container, final code of CR-03 and CR-04: NUL and lone surrogates 422, NUL in a task id 404, overflowing cursor 422, and the 12 requests after each all 200; 409 and 404 keep the connection. With only the connection handling (prototype) the bad request gave 500 and the next 12 all 200.",
     "open_points": "The threat model has no entry for one request breaking a pooled connection for others, and TEST_SPEC has no cases for these inputs; both reported to the project owner. The PostgreSQL protocol failure has no automated regression test, because CI runs on SQLite only."
-  }
+  },
+  "resolution": {
+    "fix_commit": "3effb45bc7b690e016a869fe9a9a6e3c21277d6c"
+  },
+  "closed_at": "2026-12-28T13:03:46.892824+00:00"
 }

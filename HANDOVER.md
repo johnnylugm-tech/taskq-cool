@@ -1,8 +1,8 @@
 # Harness Methodology — Session Handover
 
-**Checkpoint**: `P9-CR-04-closed-20261228`  
+**Checkpoint**: `P9-CR-03-closed-20261228`  
 **Phase**: P9 — Maintenance  
-**Generated**: 2026-12-28T12:54:44Z
+**Generated**: 2026-12-28T13:04:11Z
 
 > ⚠️  **開始下一個工作階段前，請先執行 `/compact` 壓縮上下文**，再從「接下來的工作」繼續。
 
@@ -48,11 +48,11 @@ cat .methodology/phase9_plan.md
 
 ## 任務背景
 
-P9 Maintenance: CR-04 closed (PostgreSQL connection refusals give 500 instead of 503).
+P9 Maintenance: CR-03 closed (NUL character in task name or command gives 500 on PostgreSQL).
 
 ## 目前執行狀況
 
-CR-04 closed with full re-entry checklist (Gate 1 + attestation + drift).
+CR-03 closed with full re-entry checklist (Gate 1 + attestation + drift).
 
 ## 接下來的工作
 

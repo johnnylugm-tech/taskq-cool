@@ -9,3 +9,4 @@
 | CR-01 | CR-BUG | NFR-01 GET /v1/tasks/{id} p95 intermittently exceeds 30ms in CI | CLOSED | FR-03, FR-04, FR-05, FR-06 | 55873def63520b3625b306547db32b547a50af37 | 2026-12-28T10:55:16.289784+00:00 |
 | CR-02 | CR-BUG | PostgreSQL driver pg8000 missing from runtime requirements | CLOSED | FR-06, FR-07 | a376f995169a367d4b20900112d8ce65c2a12aae | 2026-12-28T12:39:18.578289+00:00 |
 | CR-04 | CR-BUG | PostgreSQL connection refusals give 500 instead of 503 | CLOSED | FR-06 | 26e3ad31f8b2e37a1e55a9daf78fda0c87922cc9 | 2026-12-28T12:54:24.620406+00:00 |
+| CR-03 | CR-BUG | NUL character in task name or command gives 500 on PostgreSQL | CLOSED | FR-01, FR-02, FR-06 | 3effb45bc7b690e016a869fe9a9a6e3c21277d6c | 2026-12-28T13:03:46.892824+00:00 |
