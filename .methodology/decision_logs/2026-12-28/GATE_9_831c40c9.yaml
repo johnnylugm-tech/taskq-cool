@@ -1,0 +1,12 @@
+ctx:
+  agent_id: GATE
+  phase: 9
+  fr_id: FR-02
+  trace_id: 11c627b2
+  timestamp: '2026-12-28T13:55:52.403528+00:00'
+decision: GATE_VARIANCE_LOW
+reasoning: Per-dimension scores cluster tightly (n=4, stddev=0.000, scores=[100.0,
+  100.0, 100.0, 100.0]). Forensic flag — manually verify evidence trail.
+scores:
+  dim_stddev: 0.0
+metadata: {}
