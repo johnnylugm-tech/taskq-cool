@@ -1,0 +1,12 @@
+ctx:
+  agent_id: cr-close
+  phase: 9
+  fr_id: FR-07
+  trace_id: e2b16fa2
+  timestamp: '2026-12-28T17:39:50.918370+00:00'
+decision: GATE_PASS
+reasoning: 'CR-08 (feat) closed: Run the PostgreSQL behaviour tests in CI'
+scores: {}
+metadata:
+  cr_id: CR-08
+  fix_commit: 01e4a0177655a2f99b9a3914f97037ddffd0004c
