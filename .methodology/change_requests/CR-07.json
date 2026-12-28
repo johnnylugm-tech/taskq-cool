@@ -3,11 +3,15 @@
   "type": "bug",
   "title": "Task stays reserved when the acknowledgement of its reservation is lost",
   "description": "service/runs.py run_task commits the reservation before it queues the run. If the commit is written but its acknowledgement is lost, the API answers 503, the run is never queued and active_run_id stays set, so every later POST /run gives 409 until the task is deleted. Reproduced on PostgreSQL 16 by raising the driver network error right after a real commit; it also happened before CR-06. One task stuck in pending during 440 runs under random outages fits this, but its requests were not recorded, so that link is not proven. Found while verifying CR-06.",
-  "status": "IN_PROGRESS",
-  "affected_frs": [],
+  "status": "CLOSED",
+  "affected_frs": [
+    "FR-02",
+    "FR-06",
+    "FR-08"
+  ],
   "created_at": "2026-12-28T13:23:12.357954+00:00",
   "severity": "high",
-  "updated_at": "2026-12-28T13:54:21.240600+00:00",
+  "updated_at": "2026-12-28T13:58:28.482743+00:00",
   "repro_test": "03-development/tests/test_cr07_repro.py",
   "root_cause": "run_task commits the reservation before it queues the run and treats any database error as \"not reserved\". When the commit is written but its answer is lost, the caller gets 503 and nobody releases active_run_id.",
   "impact_analysis": {
@@ -15,5 +19,9 @@
     "verification": "2026-12-28 on PostgreSQL 16 with a prototype and a proxy that cuts the connection at the executed COMMIT: answer lost, late COMMIT, lost COMMIT, outage, shutdown and a server link that stays half-open for 12 s all recover; 360 tasks under random cuts leave none reserved, against 11 of 120 before.",
     "open_points": "A process killed before the release still leaves the task reserved (OI-10, R18). While a server keeps a dead transaction open the task answers 409. A commit that was written but fails with an error other than a not-ready one gives 500 and no release (found by reading, not reproduced).",
     "review": "The first SAD review found a regression, reproduced on PostgreSQL 16: skipping a locked row also for accepted runs left one reserved when drain met its claim. Accepted runs keep the plain update; only releases skip. A release now needs a failed commit, not any not-ready error."
-  }
+  },
+  "resolution": {
+    "fix_commit": "3220f8cad0ac351173f0e06d0dcb544b2f3bda06"
+  },
+  "closed_at": "2026-12-28T13:58:28.482607+00:00"
 }

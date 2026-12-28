@@ -1,0 +1,13 @@
+ctx:
+  agent_id: cr-close
+  phase: 9
+  fr_id: FR-02,FR-06,FR-08
+  trace_id: a5b922a8
+  timestamp: '2026-12-28T13:58:28.485074+00:00'
+decision: GATE_PASS
+reasoning: 'CR-07 (bug) closed: Task stays reserved when the acknowledgement of its
+  reservation is lost'
+scores: {}
+metadata:
+  cr_id: CR-07
+  fix_commit: 3220f8cad0ac351173f0e06d0dcb544b2f3bda06

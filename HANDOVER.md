@@ -1,8 +1,8 @@
 # Harness Methodology — Session Handover
 
-**Checkpoint**: `P9-CR-06-closed-20261228`  
+**Checkpoint**: `P9-CR-07-closed-20261228`  
 **Phase**: P9 — Maintenance  
-**Generated**: 2026-12-28T13:27:58Z
+**Generated**: 2026-12-28T13:59:00Z
 
 > ⚠️  **開始下一個工作階段前，請先執行 `/compact` 壓縮上下文**，再從「接下來的工作」繼續。
 
@@ -48,11 +48,11 @@ cat .methodology/phase9_plan.md
 
 ## 任務背景
 
-P9 Maintenance: CR-06 closed (Task stays running for ever when the database is away as it ends).
+P9 Maintenance: CR-07 closed (Task stays reserved when the acknowledgement of its reservation is lost).
 
 ## 目前執行狀況
 
-CR-06 closed with full re-entry checklist (Gate 1 + attestation + drift).
+CR-07 closed with full re-entry checklist (Gate 1 + attestation + drift).
 
 ## 接下來的工作
 
