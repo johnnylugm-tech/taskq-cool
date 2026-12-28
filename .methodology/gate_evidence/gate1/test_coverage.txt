@@ -4,9 +4,10 @@ benchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=
 rootdir: /Users/johnny/projects/taskq-cool
 configfile: setup.cfg
 plugins: benchmark-5.2.3, platformdirs-4.16.0, cov-7.1.0, hypothesis-6.179.0, anyio-4.16.0
-collected 16 items
+collected 39 items
 
-03-development/tests/test_fr06.py ................                       [100%]
+03-development/tests/test_fr08.py ..............                         [ 35%]
+03-development/tests/test_fr02.py .........................              [100%]
 
 =============================== warnings summary ===============================
 .venv/lib/python3.11/site-packages/fastapi/testclient.py:1
@@ -14,11 +15,12 @@ collected 16 items
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 16 passed, 1 warning in 0.91s =========================
-Wrote JSON report to .sessi-work/coverage_FR-06.json
-Name                                                 Stmts   Miss  Cover
-------------------------------------------------------------------------
-03-development/src/taskq_api/repository/orm.py          43      0   100%
-03-development/src/taskq_api/repository/session.py      61      6    90%
-------------------------------------------------------------------------
-TOTAL                                                  104      6    94%
+======================== 39 passed, 1 warning in 7.40s =========================
+Wrote JSON report to .sessi-work/coverage_FR-08.json
+Name                                               Stmts   Miss  Cover
+----------------------------------------------------------------------
+03-development/src/taskq_api/app.py                   31      0   100%
+03-development/src/taskq_api/service/executor.py     138     36    74%
+03-development/src/taskq_api/service/runner.py        50      3    94%
+----------------------------------------------------------------------
+TOTAL                                                219     39    82%
