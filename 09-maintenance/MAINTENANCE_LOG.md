@@ -14,3 +14,4 @@
 | CR-07 | CR-BUG | Task stays reserved when the acknowledgement of its reservation is lost | CLOSED | FR-02, FR-06, FR-08 | 3220f8cad0ac351173f0e06d0dcb544b2f3bda06 | 2026-12-28T13:58:28.482607+00:00 |
 | CR-05 | CR-BUG | Valid long task name gives 500 on PostgreSQL | CLOSED | FR-01, FR-07 | 3a6dd7a933727f280493bd73f0abdca4f605ef1f | 2026-12-28T15:57:14.346209+00:00 |
 | CR-08 | CR-FEAT | Run the PostgreSQL behaviour tests in CI | CLOSED | FR-07 | 01e4a0177655a2f99b9a3914f97037ddffd0004c | 2026-12-28T17:39:50.916424+00:00 |
+| CR-09 | CR-FEAT | Reservations expire with their owner; commands end with their server (OI-10, R18) | CLOSED | FR-02, FR-07, FR-08 | 59afb57 | 2026-12-29T14:56:34.119526+00:00 |

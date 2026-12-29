@@ -1,0 +1,13 @@
+ctx:
+  agent_id: cr-close
+  phase: 9
+  fr_id: FR-02,FR-07,FR-08
+  trace_id: 8181c564
+  timestamp: '2026-12-29T14:56:34.122218+00:00'
+decision: GATE_PASS
+reasoning: 'CR-09 (feat) closed: Reservations expire with their owner; commands end
+  with their server (OI-10, R18)'
+scores: {}
+metadata:
+  cr_id: CR-09
+  fix_commit: 59afb57

@@ -3,7 +3,7 @@
   "type": "feat",
   "title": "Reservations expire with their owner; commands end with their server (OI-10, R18)",
   "description": "A lease on tasks.active_run_id, renewed by the owning process, and one watchdog process per server that kills command groups when the server dies or stops renewing.",
-  "status": "IN_PROGRESS",
+  "status": "CLOSED",
   "affected_frs": [
     "FR-02",
     "FR-07",
@@ -11,12 +11,17 @@
   ],
   "created_at": "2026-12-29T13:24:29.387042+00:00",
   "severity": "high",
-  "updated_at": "2026-12-29T13:24:38.405901+00:00",
+  "updated_at": "2026-12-29T14:56:34.119675+00:00",
   "impact_analysis": {
-    "scope": "SPEC.md (FR-02, FR-07, FR-08, 5.2, 5.3, 8 #12), SRS.md, SAD.md, ADR.md, TEST_SPEC.md; migration v4 (tasks.lease_until); new service/lease.py and service/watchdog.py; executor, runner, task_repo, app."
+    "scope": "SPEC.md (FR-02, FR-07, FR-08, 5.2, 5.3, 8 #12), SRS.md, SAD.md, ADR.md, TEST_SPEC.md; migration v4 (tasks.lease_until); new service/lease.py and service/watchdog.py; executor, runner, task_repo, app.",
+    "verification": "2026-12-29: 298 tests, coverage 100 percent, D4 223 of 223, 18 PostgreSQL 16 tests, Gate 1 passed for FR-02, FR-07 and FR-08. Limits: an outage over 25 s stops running commands; no watchdog means commands run unguarded; the application pool has no network time limit (as before)."
   },
   "approval": {
     "justification": "Owner chose option D for OI-10 and approved the SPEC.md changes and four behaviour changes on 2026-12-29: a database outage over about 25 s stops running commands; lease times are fixed (30/10/25 s), not configurable; an upgrade to v4 needs every server stopped; one more database connection per process.",
     "approved_by": "johnnylugm"
-  }
+  },
+  "resolution": {
+    "fix_commit": "59afb57"
+  },
+  "closed_at": "2026-12-29T14:56:34.119526+00:00"
 }
