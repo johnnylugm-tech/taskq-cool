@@ -17,6 +17,7 @@ Sources: `SPEC.md` v1.0.0 and `02-architecture/SAD.md`. Section references (§) 
 | ADR-011 | Hashed API keys and a single authorization dependency | Accepted |
 | ADR-012 | Database-backed token bucket | Accepted |
 | ADR-013 | Redaction and correlation id at every output boundary | Accepted |
+| ADR-014 | Expiring reservations and a command watchdog per server | Accepted |
 
 ## Traceability matrix
 
@@ -25,13 +26,13 @@ Maps each specification requirement in the SRS (`01-requirements/SRS.md`) to the
 | Requirement | Subject | Decisions |
 |-------------|---------|-----------|
 | FR-01 | Task CRUD API | ADR-010 |
-| FR-02 | Task execution | ADR-005, ADR-006, ADR-007 |
+| FR-02 | Task execution | ADR-005, ADR-006, ADR-007, ADR-014 |
 | FR-03 | API key authentication | ADR-011 |
 | FR-04 | Scope authorization | ADR-011 |
 | FR-05 | Rate limiting | ADR-012 |
 | FR-06 | Persistence and transaction boundary | ADR-003, ADR-008 |
-| FR-07 | Schema migration | ADR-004, ADR-008 |
-| FR-08 | Asynchronous executor | ADR-005, ADR-007 |
+| FR-07 | Schema migration | ADR-004, ADR-008, ADR-014 |
+| FR-08 | Asynchronous executor | ADR-005, ADR-007, ADR-014 |
 | FR-09 | Health and observability | ADR-009 |
 | FR-10 | RFC 7807 error contract | ADR-010, ADR-013 |
 | NFR-01 | Performance and query efficiency | ADR-003, ADR-010 |
@@ -151,7 +152,7 @@ A fixed set of workers reading one queue enforces `TASKQ_MAX_CONCURRENT` and que
 
 ### Consequences
 - Positive: concurrency is bounded; no broker is needed; one failing job does not end the `TaskGroup`.
-- Negative: the queue is in memory and per process, so the concurrency limit applies per process and queued work is not resumed after a restart. A killed process, a shutdown while the database is away, or a status write that keeps failing can leave a task reserved (§4.1 OI-10).
+- Negative: the queue is in memory and per process, so the concurrency limit applies per process and queued work is not resumed after a restart. A killed process, a shutdown while the database is away, or a status write that keeps failing leaves a task reserved until its lease runs out (ADR-014).
 
 ### Alternatives considered
 - `concurrent.futures.ThreadPoolExecutor` running `subprocess`: rejected, FR-02 and FR-08 require asyncio subprocesses, `TaskGroup` and `wait_for`.
@@ -167,14 +168,14 @@ Accepted. The rerun rule (§4.1 OI-08) needs stakeholder confirmation.
 Concurrent `POST .../run` requests, deletion during a run and drain can act on the same task.
 
 ### Decision
-`tasks.active_run_id` marks a queued or running run. Reservation is one conditional update (`active_run_id IS NULL`), committed before `submit`; a failed reservation is 404 or 409. If that commit itself fails it may have been written all the same, so the caller gets 503 and the executor releases that run in the background, skipping a locked row and trying again (SAD §3.3, CR-07). A release is one `TaskGroup` task per failed commit, not per run: it starts no command, and in the worker queue it would hold back accepted runs while a server keeps a dead transaction open. Claim and finish are conditional on `active_run_id = run_id`, and a claim starts only from `pending`. The final status and the `task_results` insert share one transaction. Deletion is allowed in any state and locks the task row first; the orphaned job is skipped or its result discarded. States: `pending -> running -> done | failed | timeout | interrupted`; `pending -> interrupted` covers queued runs at drain and released reservations, `pending | running -> failed` covers the per-job error boundary; a rerun returns a finished task to `pending` (§3.3).
+`tasks.active_run_id` marks a queued or running run. Reservation is one conditional update (`active_run_id IS NULL`, or an expired lease, ADR-014), committed before `submit`; a failed reservation is 404 or 409. If that commit itself fails it may have been written all the same, so the caller gets 503 and the executor releases that run in the background, skipping a locked row and trying again (SAD §3.3, CR-07). A release is one `TaskGroup` task per failed commit, not per run: it starts no command, and in the worker queue it would hold back accepted runs while a server keeps a dead transaction open. Claim and finish are conditional on `active_run_id = run_id`, and a claim starts only from `pending`. The final status and the `task_results` insert share one transaction. Deletion is allowed in any state and locks the task row first; the orphaned job is skipped or its result discarded. States: `pending -> running -> done | failed | timeout | interrupted`; `pending -> interrupted` covers queued runs at drain and released reservations, `pending | running -> failed` covers the per-job error boundary; a rerun returns a finished task to `pending` (§3.3).
 
 ### Rationale
 The database is the only state shared by all processes, so a conditional update on it rejects a second concurrent run (409) where an in-process lock cannot. Writing status and result in one transaction keeps the history of FR-02 consistent with the task state.
 
 ### Consequences
 - Positive: at most one active run per task without in-process locks.
-- Negative: adds a column not listed in SPEC §5.2 and an `interrupted` path from `pending`; a stale reservation answers 409 until the task is deleted (OI-10). A task whose reservation commit failed may end `interrupted` instead of keeping its earlier status, and answers 409 until its release succeeds.
+- Negative: adds a column not listed in SPEC §5.2 and an `interrupted` path from `pending`; a stale reservation answers 409 until its lease runs out, at most 30 s (ADR-014). A task whose reservation commit failed may end `interrupted` instead of keeping its earlier status, and answers 409 until its release succeeds or its lease runs out.
 
 ### Alternatives considered
 - In-memory set of active task ids: rejected, not consistent across processes.
@@ -210,10 +211,10 @@ Passing an argument vector to `exec` leaves no shell to interpret metacharacters
 Accepted
 
 ### Context
-State is in a relational database. FR-07 requires three reversible revisions, the third moving `tasks.result_json` into `task_results` without data loss. NFR-03 requires a failed migration to stay at the previous revision.
+State is in a relational database. FR-07 requires four reversible revisions, the third moving `tasks.result_json` into `task_results` without data loss. NFR-03 requires a failed migration to stay at the previous revision.
 
 ### Decision
-Multi-row changes (finish plus result insert, delete with results and tag links) run in one transaction. Migrations are Alembic revisions `v1_initial`, `v2_tags` and `v3_split_results`; `env.py` runs each in an explicit transaction, including DDL on SQLite. `result_json` holds a JSON array of all results; downgrade writes every column including `id`, and upgrade restores them unchanged (§3.4).
+Multi-row changes (finish plus result insert, delete with results and tag links) run in one transaction. Migrations are Alembic revisions `v1_initial`, `v2_tags`, `v3_split_results` and `v4_leases`; `env.py` runs each in an explicit transaction, including DDL on SQLite. `result_json` holds a JSON array of all results; downgrade writes every column including `id`, and upgrade restores them unchanged (§3.4).
 
 ### Rationale
 The data is relational (FR-06), so the database transaction provides atomicity without a second mechanism. Alembic provides the reversible revisions of FR-07, and running each revision in a transaction keeps a failed one at the previous revision (NFR-03).
@@ -341,3 +342,27 @@ A single pure function gives output tails, logs and error bodies the same whole-
 - Masking only the matched substring: rejected, NFR-04 requires the whole line.
 - Redaction only in the log formatter: rejected, persisted output and error bodies would be uncovered.
 - Redacting every line before truncating: rejected, a line without a newline would have to be buffered without bound.
+
+## ADR-014: Expiring reservations and a command watchdog per server
+
+### Status
+Accepted (owner decision on OI-10, 2026-12-29, CR-09).
+
+### Context
+`tasks.active_run_id` said which run held a task, not whether its server was still alive, so a killed server left the task answering 409 for good. Its command also kept running, with nobody to apply the timeout. Freeing the reservation alone would let the same command run twice.
+
+### Decision
+A reservation carries a lease: `tasks.lease_until`, 30 s ahead on the database clock, renewed every 10 s by the owning server over a connection of its own. Renewal is set-based, in batches of 1000 with running commands first, skips a locked row, bounds each socket wait to 5 s and retries after 1 s. Each server starts one watchdog process that kills a command's process group 25 s after the last renewal, or as soon as the server's end of its pipe closes. Deleting a task does not stop its command. An expired reservation can be replaced by a new run. The times are fixed, not configurable. Migration `v4_leases` adds the column and marks existing reservations expired; every server is stopped for that upgrade.
+
+### Rationale
+The database is the only state shared by all servers (ADR-006), so expiry is judged by its clock. The command must be gone before the lease ends, and a server that is dead or paused cannot do that itself, so a second process holds the deadline. The command is still spawned as FR-02 words it; only its process group is reported to the watchdog.
+
+### Consequences
+- Positive: a task held by a dead server can be run again within 30 s without deleting it; its command is stopped first.
+- Negative: commands without a successful renewal for 25 s are stopped and end `interrupted`; a database outage longer than 25 s always does that, one shorter than about 9 s never (14 s when connections fail at once). The application's own connections keep no network time limit. Each server process has one more child process and one more database connection. A command that leaves its process group, or a suspended host, is outside the watchdog's reach; while no watchdog can be started, commands run unguarded; a group id freed and reused before the runner forgets it could be killed by mistake (accepted, SAD §6).
+
+### Alternatives considered
+- Startup sweep of reservations: rejected, it frees runs other servers are still executing.
+- A manual release command: rejected, it rests on the operator knowing that no server still runs the task.
+- Lease without a watchdog: rejected, a dead or paused server's command keeps running beside its replacement.
+- A wrapper process around every command: rejected, the argv would no longer be the one FR-02 requires.

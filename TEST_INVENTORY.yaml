@@ -142,6 +142,26 @@ test_inventory:
       ac: AC-2.6
       layer: integration
       test_function: test_fr02_timed_out_task_reads_200_with_status_timeout
+    - tc_id: TC-FR02-10
+      fr: FR-02
+      ac: AC-2.7
+      layer: unit
+      test_function: test_fr02_lease_times_come_from_the_database_clock
+    - tc_id: TC-FR02-11
+      fr: FR-02
+      ac: AC-2.7
+      layer: integration
+      test_function: test_fr02_expired_reservation_can_be_run_again
+    - tc_id: TC-FR02-12
+      fr: FR-02
+      ac: AC-2.7
+      layer: integration
+      test_function: test_fr02_unexpired_reservation_still_conflicts
+    - tc_id: TC-FR02-13
+      fr: FR-02
+      ac: AC-2.7
+      layer: integration
+      test_function: test_fr02_lease_is_renewed_while_the_run_lasts
     - tc_id: TC-FR03-01
       fr: FR-03
       ac: AC-3.1
@@ -319,6 +339,16 @@ test_inventory:
       ac: AC-7.9
       layer: unit
       test_function: test_fr07_migration_offline_sql_generation
+    - tc_id: TC-FR07-10
+      fr: FR-07
+      ac: AC-7.10
+      layer: integration
+      test_function: test_fr07_v4_upgrade_expires_existing_reservations
+    - tc_id: TC-FR07-11
+      fr: FR-07
+      ac: AC-7.10
+      layer: integration
+      test_function: test_fr07_v4_downgrade_drops_lease_until
     - tc_id: TC-FR08-01
       fr: FR-08
       ac: AC-8.1
@@ -346,6 +376,106 @@ test_inventory:
       layer: unit
       test_function: test_fr08_cancelled_error_propagates_from_runner
       cross_ref_nfrs: [NFR-03]
+    - tc_id: TC-FR08-06
+      fr: FR-08
+      ac: AC-8.5
+      layer: unit
+      test_function: test_fr08_watchdog_kills_group_at_its_deadline
+    - tc_id: TC-FR08-07
+      fr: FR-08
+      ac: AC-8.5
+      layer: unit
+      test_function: test_fr08_watchdog_kills_every_group_when_its_pipe_closes
+    - tc_id: TC-FR08-08
+      fr: FR-08
+      ac: AC-8.5
+      layer: unit
+      test_function: test_fr08_watchdog_leaves_a_forgotten_group_alone
+    - tc_id: TC-FR08-09
+      fr: FR-08
+      ac: AC-8.5
+      layer: unit
+      test_function: test_fr08_watchdog_ignores_a_group_that_already_ended
+    - tc_id: TC-FR08-10
+      fr: FR-08
+      ac: AC-8.5
+      layer: unit
+      test_function: test_fr08_watchdog_program_outlives_interrupts_until_its_pipe_closes
+    - tc_id: TC-FR08-11
+      fr: FR-08
+      ac: AC-8.5
+      layer: unit
+      test_function: test_fr08_replacement_watchdog_is_told_every_group
+    - tc_id: TC-FR08-12
+      fr: FR-08
+      ac: AC-8.5
+      layer: unit
+      test_function: test_fr08_renewal_connection_is_bounded_on_postgresql
+    - tc_id: TC-FR08-13
+      fr: FR-08
+      ac: AC-8.5
+      layer: integration
+      test_function: test_fr08_killed_server_leaves_no_command
+    - tc_id: TC-FR08-14
+      fr: FR-08
+      ac: AC-8.5
+      layer: integration
+      test_function: test_fr08_unrenewed_command_is_stopped_and_marked_interrupted
+    - tc_id: TC-FR08-15
+      fr: FR-08
+      ac: AC-8.5
+      layer: integration
+      test_function: test_fr08_superseded_run_is_stopped_and_discarded
+    - tc_id: TC-FR08-16
+      fr: FR-08
+      ac: AC-8.5
+      layer: integration
+      test_function: test_fr08_claim_after_a_database_wait_gets_its_full_deadline
+    - tc_id: TC-FR08-17
+      fr: FR-08
+      ac: AC-8.5
+      layer: integration
+      test_function: test_fr08_dead_watchdog_is_replaced
+    - tc_id: TC-FR08-18
+      fr: FR-08
+      ac: AC-8.5
+      layer: integration
+      test_function: test_fr08_watchdog_that_dies_during_an_outage_is_replaced
+    - tc_id: TC-FR08-19
+      fr: FR-08
+      ac: AC-8.5
+      layer: integration
+      test_function: test_fr08_shipped_lease_times_and_own_renewal_connection
+    - tc_id: TC-FR08-20
+      fr: FR-08
+      ac: AC-8.5
+      layer: integration
+      test_function: test_fr08_deleted_task_leaves_its_command_running
+    - tc_id: TC-FR08-21
+      fr: FR-08
+      ac: AC-8.5
+      layer: integration
+      test_function: test_fr08_renewal_that_failed_is_retried_before_the_deadline
+    - tc_id: TC-FR08-22
+      fr: FR-08
+      ac: AC-8.5
+      layer: integration
+      test_function: test_fr08_renewal_cost_does_not_grow_with_the_backlog
+    - tc_id: TC-FR08-23
+      fr: FR-08
+      ac: AC-8.5
+      layer: integration
+      test_function: test_fr08_backlog_is_renewed_in_batches_running_commands_first
+    - tc_id: TC-FR08-24
+      fr: FR-08
+      ac: AC-8.5
+      layer: integration
+      test_function: test_fr08_renewal_goes_on_when_no_watchdog_can_be_started
+    - tc_id: TC-FR08-25
+      fr: FR-08
+      ac: AC-8.5
+      layer: integration
+      test_function: test_fr08_command_keeps_its_result_without_a_watchdog
     - tc_id: TC-FR09-01
       fr: FR-09
       ac: AC-9.1
@@ -699,16 +829,16 @@ test_inventory:
       layer: static
       test_function: test_nfr12_env_example_declares_12_taskq_vars_with_comments
   coverage_summary:
-    total_test_cases: 126
+    total_test_cases: 152
     by_fr:
       FR-01: {tc_count: 16}
-      FR-02: {tc_count: 9}
+      FR-02: {tc_count: 13}
       FR-03: {tc_count: 7}
       FR-04: {tc_count: 4}
       FR-05: {tc_count: 6}
       FR-06: {tc_count: 6}
-      FR-07: {tc_count: 9}
-      FR-08: {tc_count: 5}
+      FR-07: {tc_count: 11}
+      FR-08: {tc_count: 25}
       FR-09: {tc_count: 6}
       FR-10: {tc_count: 6}
       NFR-01: {tc_count: 3}
@@ -724,9 +854,9 @@ test_inventory:
       NFR-11: {tc_count: 4}
       NFR-12: {tc_count: 5}
     by_layer:
-      unit: {count: 18}
+      unit: {count: 26}
       static: {count: 30}
-      integration: {count: 78}
+      integration: {count: 96}
 
 fr_tests:
   FR-01:
@@ -751,6 +881,7 @@ fr_tests:
   FR-02:
     unit:
       - test_fr02_runner_uses_create_subprocess_exec_with_shlex_args_no_shell
+      - test_fr02_lease_times_come_from_the_database_clock
     integration:
       - test_fr02_run_returns_202_with_run_id
       - test_fr02_runner_applies_task_timeout_setting
@@ -760,6 +891,9 @@ fr_tests:
       - test_fr02_run_result_persisted_to_task_results
       - test_fr02_list_runs_returns_history_newest_first
       - test_fr02_timed_out_task_reads_200_with_status_timeout
+      - test_fr02_expired_reservation_can_be_run_again
+      - test_fr02_unexpired_reservation_still_conflicts
+      - test_fr02_lease_is_renewed_while_the_run_lasts
   FR-03:
     unit:
       - test_fr03_key_comparison_uses_hmac_compare_digest
@@ -809,14 +943,36 @@ fr_tests:
       - test_fr07_v3_downgrade_restores_result_json_without_loss
       - test_fr07_upgrade_head_and_downgrade_base_leave_no_tables
       - test_fr07_round_trip_preserves_sample_data_column_by_column
+      - test_fr07_v4_upgrade_expires_existing_reservations
+      - test_fr07_v4_downgrade_drops_lease_until
   FR-08:
     unit:
       - test_fr08_cancelled_error_propagates_from_runner
+      - test_fr08_watchdog_kills_group_at_its_deadline
+      - test_fr08_watchdog_kills_every_group_when_its_pipe_closes
+      - test_fr08_watchdog_leaves_a_forgotten_group_alone
+      - test_fr08_watchdog_ignores_a_group_that_already_ended
+      - test_fr08_watchdog_program_outlives_interrupts_until_its_pipe_closes
+      - test_fr08_replacement_watchdog_is_told_every_group
+      - test_fr08_renewal_connection_is_bounded_on_postgresql
     integration:
       - test_fr08_shutdown_drains_running_tasks_within_timeout
       - test_fr08_drain_timeout_marks_task_interrupted
       - test_fr08_concurrency_capped_and_excess_tasks_queued
       - test_fr08_timeout_kills_and_reaps_subprocess
+      - test_fr08_killed_server_leaves_no_command
+      - test_fr08_unrenewed_command_is_stopped_and_marked_interrupted
+      - test_fr08_superseded_run_is_stopped_and_discarded
+      - test_fr08_claim_after_a_database_wait_gets_its_full_deadline
+      - test_fr08_dead_watchdog_is_replaced
+      - test_fr08_watchdog_that_dies_during_an_outage_is_replaced
+      - test_fr08_shipped_lease_times_and_own_renewal_connection
+      - test_fr08_deleted_task_leaves_its_command_running
+      - test_fr08_renewal_that_failed_is_retried_before_the_deadline
+      - test_fr08_renewal_cost_does_not_grow_with_the_backlog
+      - test_fr08_backlog_is_renewed_in_batches_running_commands_first
+      - test_fr08_renewal_goes_on_when_no_watchdog_can_be_started
+      - test_fr08_command_keeps_its_result_without_a_watchdog
   FR-09:
     integration:
       - test_fr09_healthz_returns_200_ok

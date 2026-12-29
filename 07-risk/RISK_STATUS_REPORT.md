@@ -42,7 +42,7 @@ Date: 2026-12-27. Commit: 8262fd0.
 ## Decisions needed
 
 - Approve or change the proposed target dates and name an individual owner.
-- R18: decide OI-10 (02-architecture/SAD.md#L304).
+- R18: decide OI-10 (02-architecture/SAD.md#L318).
 - R20: decide whether run history is paginated (RELEASE_NOTES.md#L55).
 - None for R1 or R21. A PostgreSQL deployment should follow the conditions in the R21 plan.
 

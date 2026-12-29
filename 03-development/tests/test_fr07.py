@@ -1,4 +1,4 @@
-"""[FR-07] Schema migration, Alembic v1 -> v2 -> v3 (TDD-RED).
+"""[FR-07] Schema migration, Alembic v1 -> v2 -> v3 -> v4 (TDD-RED).
 
 Every test runs against its own SQLite file under ``tmp_path``. Rows are
 seeded and inspected with ``sqlite3`` so the checks do not depend on the ORM.
@@ -6,7 +6,7 @@ seeded and inspected with ``sqlite3`` so the checks do not depend on the ORM.
 Contract GREEN must satisfy:
 
 * ``alembic.ini`` sits at the project root; revision ids are ``v1``, ``v2``,
-  ``v3``.
+  ``v3``, ``v4``.
 * ``migrations/env.py`` takes the database URL from ``TASKQ_DB_URL`` and runs
   each migration in a transaction, DDL included (SAD 3.4).
 * ``tasks.result_json`` holds a JSON array of objects with the keys ``id``,
@@ -330,7 +330,7 @@ def test_fr07_upgrade_head_and_downgrade_base_leave_no_tables(db, tmp_path):
 
 def test_fr07_round_trip_preserves_sample_data_column_by_column(db):
     sample_tasks = "3"
-    downgrade_step = "-1"
+    downgrade_step = "v2"
     seeded_result_rows = "3"
     unicode_tail = "結果 ok"
     db.upgrade("head")
@@ -448,7 +448,7 @@ def test_fr07_cli_migrate_upgrades_to_head(db, tmp_path, monkeypatch):
     result_head_revision = ScriptDirectory.from_config(
         Config(str(ALEMBIC_INI))
     ).get_current_head()
-    assert result_head_revision == "v3"
+    assert result_head_revision == "v4"
 
     # Out of process: the real ``python -m taskq_api`` entry point.
     done = _run_module(_child_env(db.url, tmp_path), "taskq_api", argv)
@@ -548,3 +548,33 @@ def test_fr07_round_trip_property(db, generated):
 
     result_rows_after = db.rows("task_results")
     assert result_rows_after == result_rows_before  # PROP-FR07-round-trip
+
+
+def test_fr07_v4_upgrade_expires_existing_reservations(db):
+    start_revision = "v3"
+    expected_lease = "0"
+    db.upgrade(start_revision)
+    _add_task(db, "held", "held", active_run_id="run-1")
+    _add_task(db, "idle", "idle")
+
+    db.upgrade("v4")
+    leases = dict(db.query("SELECT id, lease_until FROM tasks"))
+    result_held_lease, result_idle_lease = leases["held"], leases["idle"]
+
+    assert result_held_lease == float(expected_lease)  # AC-7.10-expired
+    assert result_idle_lease is None  # AC-7.10-idle
+
+
+def test_fr07_v4_downgrade_drops_lease_until(db):
+    from_revision = "v4"
+    to_revision = "v3"
+    db.upgrade(from_revision)
+    _add_task(db, "kept", "kept", lease_until=12.5)
+
+    db.downgrade(to_revision)
+    result_current_revision = db.revision()
+    result_task_columns = db.columns("tasks")
+
+    assert result_current_revision == to_revision  # AC-7.1-revision
+    assert "lease_until" not in result_task_columns  # AC-7.10-dropped
+    assert [row["id"] for row in db.rows("tasks")] == ["kept"]

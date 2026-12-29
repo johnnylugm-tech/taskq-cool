@@ -2,7 +2,7 @@
 
 The data moves are set-based SQL, so offline scripts carry them too.
 
-Citations: SPEC.md#L138; SPEC.md#L141; 02-architecture/SAD.md#L244
+Citations: SPEC.md#L138; SPEC.md#L141; 02-architecture/SAD.md#L258
 """
 
 # pragma: no error-handling - a failed step must raise so Alembic rolls it back
@@ -75,7 +75,7 @@ WHERE id IN (SELECT task_id FROM task_results)
 def upgrade() -> None:
     """Create ``task_results``, move the data, drop the column. [FR-07]
 
-    Citations: SPEC.md#L138; 02-architecture/SAD.md#L244
+    Citations: SPEC.md#L138; 02-architecture/SAD.md#L258
     """
     op.create_table(
         "task_results",
@@ -99,7 +99,7 @@ def upgrade() -> None:
 def downgrade() -> None:
     """Fold every result back into ``result_json``, then drop. [FR-07]
 
-    Citations: SPEC.md#L138; 02-architecture/SAD.md#L244
+    Citations: SPEC.md#L138; 02-architecture/SAD.md#L258
     """
     op.add_column("tasks", sa.Column("result_json", sa.Text))
     op.execute(_MERGE[op.get_context().dialect.name])

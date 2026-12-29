@@ -125,7 +125,7 @@ Owner is the role "Project owner"; no individual has been assigned in the reposi
 - Contingency: Delete the stuck task and create it again
 - Owner: Project owner
 - Deadline: 2027-01-15 (proposed)
-- Citations: 02-architecture/SAD.md#L229, #L304; 02-architecture/adr/ADR.md#L154; RELEASE_NOTES.md#L49, #L53
+- Citations: 02-architecture/SAD.md#L242, #L318; 02-architecture/adr/ADR.md#L155; RELEASE_NOTES.md#L49, #L53
 
 ### R21: No concurrency or PostgreSQL performance measurement
 

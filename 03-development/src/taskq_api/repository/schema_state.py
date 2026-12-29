@@ -1,6 +1,6 @@
 """Connectivity and schema revision checks. [FR-07] [FR-09]
 
-Citations: SPEC.md#L152-L160; 02-architecture/SAD.md#L127; 02-architecture/SAD.md#L303
+Citations: SPEC.md#L152-L160; 02-architecture/SAD.md#L136; 02-architecture/SAD.md#L317
 """
 
 from pathlib import Path
@@ -50,6 +50,6 @@ def head_revision() -> str | None:
 def upgrade_head() -> None:
     """Upgrade the ``TASKQ_DB_URL`` database to the newest revision. [FR-07]
 
-    Citations: SPEC.md#L140; 02-architecture/SAD.md#L303
+    Citations: SPEC.md#L140; 02-architecture/SAD.md#L317
     """
     command.upgrade(_alembic_config(), "head")

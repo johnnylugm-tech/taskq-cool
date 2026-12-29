@@ -37,16 +37,18 @@ from fastapi.security import SecurityScopes
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event, insert, select
 from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session
 
 from taskq_api.api.deps import authorize
 from taskq_api.app import create_app
 from taskq_api.config import load_settings
 from taskq_api.errors import ConflictError
 from taskq_api.models.domain import Task, TaskStatus
+from taskq_api.repository.lease_repo import database_now
+from taskq_api.repository.task_repo import TaskRepository
 from taskq_api.repository.orm import Base
 from taskq_api.repository.session import session_scope
-from taskq_api.repository.task_repo import TaskRepository
-from taskq_api.service import runner
+from taskq_api.service import lease, runner
 
 TERMINAL_STATES = {"done", "failed", "timeout", "interrupted"}
 WAIT_SECONDS = 15.0
@@ -618,3 +620,86 @@ def test_fr02_nul_bytes_in_output_are_replaced():
 
     assert result.stdout_tail == "ab\ufffdcd"
     assert result.stderr_tail == "\ufffd"
+
+
+def _reserve_for_another_process(harness, task_id, lease_until):
+    """Leave the task held by a run no executor here knows."""
+    tasks = Base.metadata.tables["tasks"]
+    with harness.engine.begin() as connection:
+        connection.execute(
+            tasks.update()
+            .where(tasks.c.id == task_id)
+            .values(status="running", active_run_id="gone", lease_until=lease_until)
+        )
+
+
+def _lease_of(harness, task_id):
+    tasks = Base.metadata.tables["tasks"]
+    statement = select(tasks.c.lease_until).where(tasks.c.id == task_id)
+    with harness.engine.connect() as connection:
+        return connection.execute(statement).scalar_one()
+
+
+def test_fr02_expired_reservation_can_be_run_again(harness):
+    command = "true"
+    lease_until = "0"
+    expected_status = "202"
+    expected_state = "done"
+    task_id = harness.seed(command)
+    _reserve_for_another_process(harness, task_id, float(lease_until))
+
+    response = harness.start(task_id)
+    result_status_code = response.status_code
+    result_task_status = harness.wait(task_id)
+
+    assert result_status_code == int(expected_status)  # status-matches
+    assert result_task_status == expected_state  # AC-2.7-state
+    assert [row["id"] for row in harness.results(task_id)] == [
+        response.json()["run_id"]
+    ]
+
+
+def test_fr02_unexpired_reservation_still_conflicts(harness, spawns):
+    command = "true"
+    lease_seconds_left = "3600"
+    expected_status = "409"
+    task_id = harness.seed(command)
+    _reserve_for_another_process(
+        harness, task_id, time.time() + float(lease_seconds_left)
+    )
+
+    result_status_code = harness.start(task_id).status_code
+    result_spawn_count = len(spawns["exec"])
+
+    assert result_status_code == int(expected_status)  # status-matches
+    assert result_spawn_count == 0  # AC-2.7-no-spawn
+
+
+def test_fr02_lease_is_renewed_while_the_run_lasts(make_harness, monkeypatch):
+    command = "sleep 1"
+    renew_every = "0.05"
+    monkeypatch.setattr(lease, "RENEW_EVERY", float(renew_every))
+    harness = make_harness()
+    task_id = harness.seed(command)
+
+    assert harness.start(task_id).status_code == 202
+    time.sleep(0.2)
+    result_first_lease = _lease_of(harness, task_id)
+    time.sleep(0.3)
+    result_second_lease = _lease_of(harness, task_id)
+    assert harness.wait(task_id) == "done"
+    result_final_lease = _lease_of(harness, task_id)
+
+    assert result_second_lease > result_first_lease  # AC-2.7-renewed
+    assert result_final_lease is None  # AC-2.7-cleared
+
+
+def test_fr02_lease_times_come_from_the_database_clock():
+    db_url = "postgresql+pg8000://u:p@db.invalid/taskq"
+    clock_call = "clock_timestamp()"
+    with Session(create_engine(db_url)) as session:
+        statement = select(database_now(session))
+
+        result_sql = str(statement.compile(session.get_bind()))
+
+    assert clock_call in result_sql  # AC-2.7-db-clock

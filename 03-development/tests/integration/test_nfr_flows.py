@@ -119,7 +119,7 @@ def test_nfr10_each_error_code_503(env):
 
 
 def test_nfr10_migration_round_trip(env):
-    downgrade_step = "-1"
+    downgrade_step = "v2"
     app = env.app()
     headers = env.headers(app)
 

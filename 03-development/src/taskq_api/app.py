@@ -1,6 +1,6 @@
 """Application factory. [FR-01]
 
-Citations: 02-architecture/SAD.md#L100
+Citations: 02-architecture/SAD.md#L105
 """
 
 # pragma: no error-handling - wiring only; a startup failure must propagate
@@ -17,6 +17,7 @@ from taskq_api.api.problems import register_handlers
 from taskq_api.config import Settings, load_settings
 from taskq_api.repository.session import make_session_factory
 from taskq_api.service.executor import Executor
+from taskq_api.service.lease import RENEW_TIMEOUT
 
 
 @asynccontextmanager
@@ -31,8 +32,8 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app(settings: Settings) -> FastAPI:
     """Wire routers, handlers, logging, database and executor. [FR-01] [FR-02] [FR-08] [FR-09] [FR-10]
 
-    Citations: SPEC.md#L147-L148; SPEC.md#L152-L168; 02-architecture/SAD.md#L100;
-    02-architecture/SAD.md#L157
+    Citations: SPEC.md#L147-L148; SPEC.md#L152-L168; 02-architecture/SAD.md#L105;
+    02-architecture/SAD.md#L167
     """
     logging_setup.configure(settings.log_level, settings.log_format)
     app = FastAPI(title="taskq-api", lifespan=_lifespan)
@@ -45,6 +46,8 @@ def create_app(settings: Settings) -> FastAPI:
         settings.task_timeout,
         settings.max_concurrent,
         settings.drain_timeout,
+        # Renewal has its own connection: a busy pool must not expire leases.
+        make_session_factory(settings.db_url, 1, RENEW_TIMEOUT),
     )
     app.include_router(tasks.router)
     app.include_router(runs.router)

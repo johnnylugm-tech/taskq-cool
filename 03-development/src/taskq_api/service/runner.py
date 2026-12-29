@@ -1,6 +1,6 @@
 """Run one command and keep bounded, redacted output tails. [FR-02] [FR-08]
 
-Citations: SPEC.md#L96; SPEC.md#L149-L150; 02-architecture/SAD.md#L232-L233
+Citations: SPEC.md#L96; SPEC.md#L149-L150; 02-architecture/SAD.md#L245-L246
 """
 
 import asyncio
@@ -13,6 +13,7 @@ from typing import cast
 
 from taskq_api.models.domain import RunResult
 from taskq_api.models.redaction import REDACTED, redact
+from taskq_api.service.fence import Fence
 
 TAIL_LIMIT = 4096
 _CHUNK_SIZE = 65536
@@ -69,13 +70,15 @@ async def _spawn(command: str) -> asyncio.subprocess.Process:
     )
 
 
-async def run_command(command: str, timeout: float) -> RunResult:
+async def run_command(
+    command: str, timeout: float, fence: Fence | None = None
+) -> RunResult:
     """Execute ``command`` without a shell, bounded by ``timeout``. [FR-02] [FR-08]
 
     On timeout or cancellation the process group is killed and reaped;
-    cancellation propagates.
+    cancellation propagates. ``fence`` puts the group under the watchdog.
 
-    Citations: SPEC.md#L96; SPEC.md#L149-L150; 02-architecture/SAD.md#L232-L233
+    Citations: SPEC.md#L96; SPEC.md#L149-L150; 02-architecture/SAD.md#L245-L246
     """
     started = time.monotonic()
     process = await _spawn(command)
@@ -87,6 +90,8 @@ async def run_command(command: str, timeout: float) -> RunResult:
     )
     timed_out = False
     try:
+        if fence:
+            fence.attach(process.pid)
         # Shielded so the readers keep draining the pipes after a timeout.
         await asyncio.wait_for(asyncio.shield(completion), timeout)
     except asyncio.TimeoutError:
@@ -94,6 +99,8 @@ async def run_command(command: str, timeout: float) -> RunResult:
     finally:
         if not completion.done():
             _kill(process)
+        if fence:
+            fence.detach()  # the group has ended or was just killed
         # Bound the reap: ``asyncio.wait`` (not ``wait_for``) so the task
         # timeout stays the only ``wait_for``. If an escaped descendant keeps a
         # pipe open past the bound, cancel the readers instead of hanging.

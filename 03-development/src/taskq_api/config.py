@@ -1,6 +1,6 @@
 """Environment configuration. [FR-01]
 
-Citations: 02-architecture/SAD.md#L102
+Citations: 02-architecture/SAD.md#L107
 """
 
 # pragma: no error-handling - an invalid setting must stop startup
@@ -14,7 +14,7 @@ class Settings:
     """Values read from the environment. [FR-01] [FR-02] [FR-05] [FR-06] [FR-08]
 
     Citations: SPEC.md#L96; SPEC.md#L128; SPEC.md#L294-L295; SPEC.md#L292; SPEC.md#L296-L297;
-    02-architecture/SAD.md#L102
+    02-architecture/SAD.md#L107
     """
 
     db_url: str
@@ -40,7 +40,7 @@ def load_settings() -> Settings:
     """Build settings from ``TASKQ_*`` variables. [FR-01] [FR-02] [FR-05] [FR-06] [FR-08]
 
     Citations: SPEC.md#L96; SPEC.md#L128; SPEC.md#L294-L295; SPEC.md#L292; SPEC.md#L296-L297;
-    02-architecture/SAD.md#L102
+    02-architecture/SAD.md#L107
     """
     return Settings(
         db_url=os.environ.get("TASKQ_DB_URL", "sqlite:///./taskq.db"),

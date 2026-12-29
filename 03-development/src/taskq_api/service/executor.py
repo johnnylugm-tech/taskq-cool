@@ -1,26 +1,23 @@
 """Queue and fixed worker pool that carries out accepted runs. [FR-02] [FR-08]
 
-Citations: SPEC.md#L145-L150; 02-architecture/SAD.md#L226-L235
+Citations: SPEC.md#L145-L150; 02-architecture/SAD.md#L237-L248
 """
 
 import asyncio
 import logging
+import signal
 from collections.abc import Callable
 from datetime import datetime, timezone
 
-from taskq_api.errors import DatabaseUnavailableError, NotReadyError
+from taskq_api.errors import NotReadyError
 from taskq_api.models.domain import Run, RunResult, TaskStatus
-from taskq_api.repository.session import SessionFactory, session_scope
+from taskq_api.repository.session import SessionFactory
+from taskq_api.service import job_writes
+from taskq_api.service.job_writes import JobWrites
+from taskq_api.service.lease import Leases
 from taskq_api.service.runner import run_command
 
 logger = logging.getLogger(__name__)
-
-# A transient database lock must not lose a finished run's result, so the
-# terminal write is retried a few times before it gives up.
-_FINISH_ATTEMPTS = 5
-_RETRY_DELAY = 0.05
-# While the database cannot be connected to, the delay doubles up to this many seconds.
-_RETRY_MAX_DELAY = 1.0
 
 
 def _to_run(task_id: str, run_id: str, result: RunResult) -> Run:
@@ -42,10 +39,10 @@ def _status_of(result: RunResult) -> TaskStatus:
     return TaskStatus.DONE if result.exit_code == 0 else TaskStatus.FAILED
 
 
-class Executor:
+class Executor(JobWrites):
     """Bounded workers inside one task group. [FR-02] [FR-08]
 
-    Citations: SPEC.md#L147-L148; 02-architecture/SAD.md#L231
+    Citations: SPEC.md#L147-L148; 02-architecture/SAD.md#L244
     """
 
     def __init__(
@@ -54,20 +51,22 @@ class Executor:
         task_timeout: float,
         max_concurrent: int,
         drain_timeout: float,
+        renew_factory: SessionFactory | None = None,
     ) -> None:
         """Remember the settings; nothing runs until ``start``. [FR-02] [FR-08]
 
-        Citations: 02-architecture/SAD.md#L157
+        Citations: 02-architecture/SAD.md#L167
         """
         self._factory = session_factory
         self._timeout = task_timeout
         self._max_concurrent = max_concurrent
         self._drain_timeout = drain_timeout
+        self._leases = Leases(renew_factory or session_factory)
 
     async def start(self) -> None:
         """Create the queue and workers on the running loop. [FR-02] [FR-08]
 
-        Citations: 02-architecture/SAD.md#L231
+        Citations: 02-architecture/SAD.md#L244
         """
         self._queue: asyncio.Queue[tuple[str, str]] = asyncio.Queue()
         # Accepted runs that have not finished, as run id -> task id.
@@ -76,6 +75,7 @@ class Executor:
         self._unconfirmed: dict[str, str] = {}
         self._releases: set[asyncio.Task[None]] = set()
         self._draining = False
+        self._leases.start()
         self._serving = asyncio.create_task(self._serve())
 
     async def drain(self) -> None:
@@ -85,7 +85,7 @@ class Executor:
         their children) and marks what is left ``interrupted``. Calling it
         again after it has finished does nothing.
 
-        Citations: SPEC.md#L147; 02-architecture/SAD.md#L235
+        Citations: SPEC.md#L147; 02-architecture/SAD.md#L248
         """
         self._draining = True
         if self._serving.done():
@@ -98,6 +98,7 @@ class Executor:
             logger.warning("drain timed out unfinished=%d", len(self._unfinished))
         self._serving.cancel()
         await asyncio.wait([self._serving])
+        await self._leases.stop()
         for run_id, task_id in self._unfinished.items():
             await self._last_write(
                 task_id, self._finish, task_id, run_id, TaskStatus.INTERRUPTED
@@ -108,11 +109,12 @@ class Executor:
     def submit(self, task_id: str, run_id: str) -> None:
         """Queue a reserved run; refused once draining. [FR-02] [FR-08]
 
-        Citations: 02-architecture/SAD.md#L231; 02-architecture/SAD.md#L235
+        Citations: 02-architecture/SAD.md#L244; 02-architecture/SAD.md#L248
         """
         if self._draining:
             raise NotReadyError
         self._unfinished[run_id] = task_id
+        self._leases.held[run_id] = task_id
         self._queue.put_nowait((task_id, run_id))
 
     def release(self, task_id: str, run_id: str) -> None:
@@ -123,7 +125,7 @@ class Executor:
         needs no worker, so accepted runs are not held back. Refused once
         draining.
 
-        Citations: 02-architecture/SAD.md#L226
+        Citations: 02-architecture/SAD.md#L237
         """
         if self._draining:
             raise NotReadyError
@@ -134,7 +136,7 @@ class Executor:
 
     async def _release(self, task_id: str, run_id: str) -> None:
         """Interrupt the run, trying until the database takes the write."""
-        delay = _RETRY_DELAY
+        delay = job_writes._RETRY_DELAY
         try:
             while True:
                 try:
@@ -147,7 +149,7 @@ class Executor:
                         run_id,
                     )
                 await asyncio.sleep(delay)
-                delay = min(delay * 2, _RETRY_MAX_DELAY)
+                delay = min(delay * 2, job_writes._RETRY_MAX_DELAY)
         except Exception:
             logger.exception("release failed task_id=%s run_id=%s", task_id, run_id)
         self._unconfirmed.pop(run_id, None)
@@ -165,6 +167,7 @@ class Executor:
             # Usually already dropped as the run finished; a run cancelled
             # before it wrote a result is left for ``drain`` to interrupt.
             self._unfinished.pop(run_id, None)
+            self._leases.forget(run_id)
             self._queue.task_done()
 
     async def _run_job(self, task_id: str, run_id: str) -> None:
@@ -188,79 +191,13 @@ class Executor:
             logger.exception("status write failed task_id=%s", task_id)
 
     async def _execute(self, task_id: str, run_id: str) -> None:
-        command = await self._claim_when_ready(task_id, run_id)
-        if command is None:
+        claimed = await self._claim_when_ready(task_id, run_id)
+        if claimed is None:
             return
-        result = await run_command(command, self._timeout)
+        command, started = claimed
+        fence = self._leases.fence(run_id, started)
+        result = await run_command(command, self._timeout, fence)
         run = _to_run(task_id, run_id, result)
-        await self._finish_when_ready(task_id, run_id, _status_of(result), run)
-
-    async def _claim_when_ready(self, task_id: str, run_id: str) -> str | None:
-        """Start the run, waiting while the database cannot be reached.
-
-        Only a refused connection is retried: the claim was certainly not
-        written. After a lost connection it may have been, and a second claim
-        would then skip the run.
-        """
-        delay = _RETRY_DELAY
-        while True:
-            try:
-                return await asyncio.to_thread(self._claim, task_id, run_id)
-            except DatabaseUnavailableError:
-                logger.warning(
-                    "start waits for the database task_id=%s run_id=%s",
-                    task_id,
-                    run_id,
-                )
-            await asyncio.sleep(delay)
-            delay = min(delay * 2, _RETRY_MAX_DELAY)
-
-    async def _finish_when_ready(
-        self, task_id: str, run_id: str, status: TaskStatus, run: Run | None = None
-    ) -> None:
-        """Persist the final status, waiting while the database is away.
-
-        No other run can be claimed meanwhile, so the wait holds back nothing.
-        Every failed attempt is logged and ``drain`` ends the wait. A write
-        that fails on a working connection is tried a few times only: it may
-        never succeed, and other runs need the worker.
-        """
-        failures, delay = 0, _RETRY_DELAY
-        while True:
-            # Off the drain's list during the write only: a drain that cancels
-            # this worker mid-write must not also mark the run interrupted and
-            # clobber the result the detached write still commits.
-            self._unfinished.pop(run_id, None)
-            try:
-                await asyncio.to_thread(self._finish, task_id, run_id, status, run)
-                return
-            except NotReadyError as exc:
-                self._unfinished[run_id] = task_id
-                if isinstance(exc, DatabaseUnavailableError):
-                    delay = min(delay * 2, _RETRY_MAX_DELAY)
-                else:
-                    failures, delay = failures + 1, _RETRY_DELAY
-                if failures == _FINISH_ATTEMPTS:
-                    raise
-                logger.warning(
-                    "final status waits for the database task_id=%s run_id=%s",
-                    task_id,
-                    run_id,
-                )
-            await asyncio.sleep(delay)
-
-    def _claim(self, task_id: str, run_id: str) -> str | None:
-        with session_scope(self._factory) as uow:
-            return uow.tasks.claim(task_id, run_id)
-
-    def _finish(
-        self, task_id: str, run_id: str, status: TaskStatus, run: Run | None = None
-    ) -> None:
-        """Write status and result together; a lost reservation writes neither."""
-        with session_scope(self._factory) as uow:
-            if uow.tasks.finish(task_id, run_id, status) and run is not None:
-                uow.results.add(run)
-
-    def _free(self, task_id: str, run_id: str) -> None:
-        with session_scope(self._factory) as uow:
-            uow.tasks.release(task_id, run_id)
+        stopped = result.exit_code == -signal.SIGKILL and fence.expired()
+        status = TaskStatus.INTERRUPTED if stopped else _status_of(result)
+        await self._finish_when_ready(task_id, run_id, status, run)

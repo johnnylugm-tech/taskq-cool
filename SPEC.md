@@ -33,7 +33,7 @@
 |---|---|---|
 | 無 HTTP 層 → `security` 只掃得到 subprocess,authn/authz/輸入邊界零觸發 | REST API + API key 認證 + per-token scope 授權 + rate limit | FR-03/04/05、NFR-02 |
 | 無資料庫 → ORM、交易、連線池、N+1 全零 | SQLAlchemy ORM + 明確交易邊界 + N+1 防護斷言 | FR-06、NFR-01 |
-| 「schema migration」是自製 JSON `version` 欄位,且測試全 skip | **Alembic 三步真實演進 + 含資料搬遷 + downgrade 可逆** | FR-07、NFR-03 |
+| 「schema migration」是自製 JSON `version` 欄位,且測試全 skip | **Alembic 四步真實演進 + 含資料搬遷 + downgrade 可逆** | FR-07、NFR-03 |
 | 無 async → Python 的 `async def` 路徑從未被框架的掃描器處理過 | async 端點 + asyncio 背景執行器 | FR-08、NFR-03 |
 | 依賴樹淺(2 個直接依賴) | fastapi / sqlalchemy / alembic / uvicorn + 其 transitive deps | NFR-07 |
 | 整合測試只有 CLI 子進程 | `httpx.ASGITransport` 端到端,涵蓋認證與錯誤契約 | NFR-10 |
@@ -63,7 +63,7 @@
 | 資料驗證 | `pydantic` v2 request/response 模型 |
 | ORM | SQLAlchemy 2.x(declarative + `Session` 明確交易邊界) |
 | 資料庫 | SQLite(開發/測試)、PostgreSQL(生產)——同一份 ORM 模型 |
-| Migration | **Alembic**(v1 → v2 → v3,每步都有 `downgrade`) |
+| Migration | **Alembic**(v1 → v2 → v3 → v4,每步都有 `downgrade`) |
 | 非同步 | `async def` 端點 + `asyncio.TaskGroup` 背景執行器 |
 | 認證 | `X-API-Key` header,金鑰雜湊後比對(不存明文) |
 | 授權 | per-token scope:`read` / `write` / `admin` |
@@ -94,7 +94,7 @@
 
 - `POST /v1/tasks/{id}/run`(scope `write`)→ **HTTP 202 Accepted**,body 含 `run_id`
 - 實際執行以 `asyncio.create_subprocess_exec(*shlex.split(command))` 進行,**禁 `shell=True`**,timeout 為 `TASKQ_TASK_TIMEOUT`
-- 狀態機:`pending → running → done | failed | timeout`
+- 狀態機:`pending → running → done | failed | timeout`。**占用租約**:接受 `/run` 後任務即被該次執行占用;占用附 30 秒租約,持有它的伺服器程序每 10 秒以資料庫時鐘續約,租約過期後任務可再次 `/run`;秒數固定,不由環境變數設定
 - 執行結果寫入 `task_results` 表(FR-07 的 v3 schema),欄位:`exit_code` / `stdout_tail` / `stderr_tail` / `duration_ms` / `finished_at`
 - `GET /v1/tasks/{id}/runs`(scope `read`)→ 該任務的歷史執行紀錄,新到舊排序
 
@@ -127,24 +127,24 @@
 - 關聯查詢必須用 `selectinload` / `joinedload` 顯式預載 —— **N+1 為驗收失敗條件**(NFR-01)
 - 連線池:`pool_size=TASKQ_DB_POOL_SIZE`,`pool_pre_ping=True`
 
-### FR-07: Schema Migration(Alembic 三步演進)
+### FR-07: Schema Migration(Alembic 四步演進)
 
-三個 revision,每一步都必須有可運作的 `downgrade`:
+四個 revision,每一步都必須有可運作的 `downgrade`:
 
 | revision | upgrade 內容 | downgrade 要求 |
 |---|---|---|
 | **v1** | 建立 `tasks`、`api_keys` 兩表 | drop 兩表 |
 | **v2** | 新增 `tags`、`task_tags`(多對多)+ `tasks.name` 唯一索引 | drop 新表與索引,不影響 v1 資料 |
 | **v3** | **含資料搬遷**:把 `tasks.result_json` 拆為獨立的 `task_results` 表,搬遷既有資料後移除原欄位 | 反向搬遷回 `tasks.result_json` 後 drop `task_results`,**資料不得遺失** |
-
+| **v4** | 新增 `tasks.lease_until`(占用租約到期時間);升級時既有的占用視為已過期 | drop 該欄位 |
 - `alembic upgrade head` 與 `alembic downgrade base` 必須都成功
-- **往返可逆性驗收**:`upgrade head` → 寫入樣本資料 → `downgrade -1` → `upgrade head`,樣本資料的欄位值必須逐欄相同(v3 的資料搬遷是本條的重點)
+- **往返可逆性驗收**:`upgrade head` → 寫入樣本資料 → `downgrade v2` → `upgrade head`,樣本資料的欄位值必須逐欄相同(v3 的資料搬遷是本條的重點)
 - 禁止以 `op.execute("DROP TABLE ...")` 之類的破壞性捷徑取代真正的 downgrade
 - migration 檔本身納入測試覆蓋(以 `alembic` 的 offline SQL 產生 + 斷言)
 
 ### FR-08: 非同步執行器
 
-- 背景執行以 `asyncio.TaskGroup` 管理;服務關閉時必須 **graceful drain**(等待進行中的任務至 `TASKQ_DRAIN_TIMEOUT`,逾時則標記 `interrupted`)
+- 背景執行以 `asyncio.TaskGroup` 管理;服務關閉時必須 **graceful drain**(等待進行中的任務至 `TASKQ_DRAIN_TIMEOUT`,逾時則標記 `interrupted`)。**指令不得超出其租約**:每個伺服器程序配一個看守程序;伺服器程序結束,或指令超過 25 秒未獲續約(含資料庫中斷),看守程序終止該指令的 process group,伺服器仍在時任務標記 `interrupted`;升級至 v4 前必須停止所有伺服器程序
 - 併發上限 `TASKQ_MAX_CONCURRENT`;超過時新任務排隊,不得無限制生成 coroutine
 - 任務 timeout 以 `asyncio.wait_for` 實作;逾時必須**確實終止子進程**(`process.kill()` 後 `await process.wait()`),不得留下孤兒進程
 - 取消語意:`asyncio.CancelledError` 必須向上傳播,**不得被 `except Exception` 吞掉**(NFR-03)
@@ -253,7 +253,7 @@
 - `pytest 03-development/tests -q` 的 **skipped 計數必須為 0**
 - 每個測試函式至少一個 `assert`(`zero_assert == 0`)
 - **反造假條款**:不得以 `--ignore` / `-k` / `--deselect` / `collect_ignore` / 從 `testpaths` 移除目錄的方式排除測試
-- **本輪特別條款**:`FR-07` 的三步 migration 必須以**真實資料庫**測試(SQLite 檔案,非 in-memory mock),往返可逆性以實際資料比對驗證。**不得**以「migration 邏輯太難測」為由降級為 skip —— 這正是前兩輪失敗的形態
+- **本輪特別條款**:`FR-07` 的四步 migration 必須以**真實資料庫**測試(SQLite 檔案,非 in-memory mock),往返可逆性以實際資料比對驗證。**不得**以「migration 邏輯太難測」為由降級為 skip —— 這正是前兩輪失敗的形態
 - `TRACEABILITY_MATRIX.md` 的 `VERIFIED` 只能在測試實際執行並通過時給出
 
 ### NFR-10: 整合覆蓋
@@ -305,7 +305,7 @@
 
 | 表 | revision | 主要欄位 |
 |---|---|---|
-| `tasks` | v1 | `id`(uuid)、`command`、`name`、`status`、`created_at` |
+| `tasks` | v1 | `id`(uuid)、`command`、`name`、`status`、`created_at`;`lease_until`(v4) |
 | `api_keys` | v1 | `id`、`key_hash`(sha256)、`scope`、`created_at`、`revoked_at` |
 | `tags` | v2 | `id`、`label` |
 | `task_tags` | v2 | `task_id`、`tag_id`(複合主鍵) |
@@ -321,7 +321,7 @@
 | `.importlinter` | 分層契約 + `sqlalchemy` 禁令 | NFR-06 |
 | `requirements.txt` + `requirements.lock` | 釘版 + transitive 鎖定 | NFR-07 |
 | `requirements-dev.txt` | `import-linter` / `pip-licenses` / `mutmut` / `pytest-benchmark` / `httpx` | NFR-06/07/08/10 |
-| `alembic.ini` + `migrations/versions/` | 三個 revision(FR-07) | FR-07 |
+| `alembic.ini` + `migrations/versions/` | 四個 revision(FR-07) | FR-07 |
 | `.env.example` | 全部 12 個 `TASKQ_*` 逐一宣告並附註解 | §5.1 |
 | `.methodology/harness_config.json` | `features.mutation_testing: true`;不得調降 `crg_cohesion_healthy` | NFR-08 |
 | `Makefile` | `verify-system`(含 migration 往返) | NFR-12 |
@@ -365,7 +365,7 @@
 | 9 | 連續請求超過 `TASKQ_RATE_BURST` | **429** + `Retry-After` header |
 | 10 | 停掉 DB 後 `GET /readyz` | **503**,detail 指明 DB 不可用 |
 | 11 | `alembic downgrade -1` 後 `GET /readyz` | **503**,detail 指明 migration 未到 head |
-| 12 | `alembic upgrade head` → 寫樣本 → `downgrade -1` → `upgrade head` | 樣本資料逐欄相同(**v3 資料搬遷可逆** — FR-07) |
+| 12 | `alembic upgrade head` → 寫樣本 → `downgrade v2` → `upgrade head` | 樣本資料逐欄相同(**v3 資料搬遷可逆** — FR-07) |
 | 13 | `alembic downgrade base` | exit 0,無殘留表 |
 | 14 | `GET /v1/tasks?limit=50`(10,000 筆)的 SQL 陳述計數 | **常數**(與筆數無關 — N+1 防護,NFR-01) |
 | 15 | `GET /v1/tasks/{id}` p95(10,000 筆) | **< 30ms**(NFR-01) |

@@ -7,7 +7,10 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from conftest import wait_until
-from sqlalchemy import event
+from sqlalchemy import create_engine, event, text
+from sqlalchemy.pool import NullPool
+
+from taskq_api.service import lease
 
 EXECUTE_UNNAMED = b"E\x00\x00\x00\x09\x00\x00\x00\x00\x00"
 
@@ -138,3 +141,125 @@ def test_pg_shutdown_waits_for_the_row_its_own_claim_holds(service):
     service.stop(client)
 
     wait_until(lambda: service.state(task) == ("interrupted", False, 0))
+
+
+def _lease_left(service, task_id):
+    """Seconds left on the task's lease, by the database clock."""
+    ((left,),) = service.db.query(
+        "SELECT lease_until - extract(epoch FROM clock_timestamp())"
+        " FROM tasks WHERE id = :id",
+        id=task_id,
+    )
+    return left
+
+
+def test_pg_lease_is_renewed_and_only_an_expired_one_is_taken(service, monkeypatch):
+    """CR-09: a task held by a server that is gone stayed held for ever."""
+    monkeypatch.setattr(lease, "RENEW_EVERY", 0.2)
+    client = service.start()
+    task = service.task(client, "t", "sleep 1.5")
+    assert _run(client, task) == 202
+    time.sleep(0.8)
+    assert 29.0 < _lease_left(service, task) <= 30.0
+    assert _run(client, task) == 409
+    wait_until(lambda: service.state(task) == ("done", False, 1))
+
+    service.db.query(
+        "UPDATE tasks SET status = 'running', active_run_id = 'gone',"
+        " lease_until = 0 WHERE id = :id",
+        id=task,
+    )
+
+    assert _run(client, task) == 202
+    wait_until(lambda: service.state(task) == ("done", False, 2))
+
+
+def _short_times(monkeypatch):
+    monkeypatch.setattr(lease, "RENEW_EVERY", 0.3)
+    monkeypatch.setattr(lease, "FENCE_AFTER", 2.0)
+
+
+def test_pg_one_locked_row_does_not_stop_other_commands(service, monkeypatch):
+    _short_times(monkeypatch)
+    client = service.start()
+    locked = service.task(client, "locked", "sleep 30")
+    other = service.task(client, "other", "sleep 4")
+    assert (_run(client, locked), _run(client, other)) == (202, 202)
+    wait_until(lambda: service.state(other)[0] == "running")
+
+    with create_engine(service.db.url, poolclass=NullPool).begin() as holder:
+        holder.execute(
+            text("SELECT 1 FROM tasks WHERE id = :id FOR UPDATE"), {"id": locked}
+        )
+        wait_until(lambda: service.state(other) == ("done", False, 1))
+
+
+class Silencer:
+    """TCP proxy that can stop answering the renewal connections it carries.
+
+    Only those: the application's own pool has no network bound to test.
+    """
+
+    def __init__(self, host, port):
+        self._server = (host, port)
+        self._renewals = []
+        self._listener = socket.create_server(("127.0.0.1", 0))
+        self.port = self._listener.getsockname()[1]
+        threading.Thread(target=self._accept, daemon=True).start()
+
+    def _accept(self):
+        while True:
+            try:
+                client, _ = self._listener.accept()
+            except OSError:
+                return
+            server = socket.create_connection(self._server)
+            silent = threading.Event()
+            for source, sink in ((client, server), (server, client)):
+                threading.Thread(
+                    target=self._pump, args=(source, sink, silent), daemon=True
+                ).start()
+
+    def _pump(self, source, sink, silent):
+        try:
+            while data := source.recv(65536):
+                if b"SKIP LOCKED" in data:
+                    self._renewals.append(silent)
+                if not silent.is_set():
+                    sink.sendall(data)
+        except OSError:
+            pass
+
+    def silence(self):
+        assert self._renewals, "no renewal has gone through yet"
+        for connection in self._renewals:
+            connection.set()
+
+    def close(self):
+        self._listener.close()
+
+
+@pytest.fixture
+def silencer(db, monkeypatch):
+    proxy = Silencer(db.url.host, db.url.port or 5432)
+    url = db.url.set(host="127.0.0.1", port=proxy.port)
+    monkeypatch.setenv("TASKQ_DB_URL", url.render_as_string(hide_password=False))
+    yield proxy
+    proxy.close()
+
+
+def test_pg_renewal_outlives_a_connection_that_goes_silent(
+    silencer, service, monkeypatch
+):
+    monkeypatch.setattr(lease, "RENEW_EVERY", 0.3)
+    monkeypatch.setattr(lease, "FENCE_AFTER", 12.0)
+    client = service.start(task_timeout="60")
+    task = service.task(client, "t", "sleep 16")
+    assert _run(client, task) == 202
+    wait_until(lambda: service.state(task)[0] == "running")
+    time.sleep(1)
+
+    silencer.silence()
+
+    wait_until(lambda: service.state(task)[0] != "running", limit=25)
+    assert service.state(task) == ("done", False, 1)

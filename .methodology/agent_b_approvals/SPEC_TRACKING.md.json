@@ -40,12 +40,30 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "f013ec8b4bc53ad92afe2c110e9c15bbefef8c1dd560889973c7c21a50e75ab1",
+  "reviewed_sha256": "ccc4a3507472d7e2bd5bfab637254fb5d9fd80501caf876868afedb55c0b062c",
   "framework_writes": [
     {
       "from": "f013ec8b4bc53ad92afe2c110e9c15bbefef8c1dd560889973c7c21a50e75ab1",
       "to": "26aeafe0b7447de0676b1e708d23fe711a9784b7ab69dd68d5015f27a56dfcdb",
       "writer": "spec_tracking_render"
+    }
+  ],
+  "change_reviews": [
+    {
+      "from": "26aeafe0b7447de0676b1e708d23fe711a9784b7ab69dd68d5015f27a56dfcdb",
+      "to": "ccc4a3507472d7e2bd5bfab637254fb5d9fd80501caf876868afedb55c0b062c",
+      "reason": "The FR-02, FR-07 and FR-08 rows show AC-2.7, AC-7.10, AC-8.5 and four revisions, which matches SRS.md and SPEC.md. No row or requirement is removed.",
+      "citations": [
+        "01-requirements/SPEC_TRACKING.md:22",
+        "01-requirements/SPEC_TRACKING.md:27",
+        "01-requirements/SPEC_TRACKING.md:28"
+      ],
+      "gaps": [
+        {
+          "severity": "info",
+          "message": "The update log has no CR-09 entry."
+        }
+      ]
     }
   ]
 }

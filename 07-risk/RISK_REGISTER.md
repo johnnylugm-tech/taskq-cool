@@ -11,7 +11,7 @@ Likelihood (L) and impact (I) are 1-5; score = L x I. HIGH >= 9, MEDIUM 5-8, LOW
 - SPEC.md#L387-L402 (all 12 risks carried).
 - .methodology/bug_hunt_report.json: 8 confirmed open findings, mapped to R13-R17.
 - .methodology/deferred_fixes.md does not exist, so it contributes nothing.
-- RELEASE_NOTES.md#L47-L62 and 02-architecture/SAD.md#L304 (R18-R22).
+- RELEASE_NOTES.md#L47-L62 and 02-architecture/SAD.md#L318 (R18-R22).
 - Full test suite re-run on 2026-12-27 at 8262fd0: 224 passed.
 - Commit 2d29001 (NUL bytes in captured output replaced with U+FFFD) is reflected in R1.
 
@@ -63,7 +63,7 @@ Likelihood (L) and impact (I) are 1-5; score = L x I. HIGH >= 9, MEDIUM 5-8, LOW
 | R15 | 03-development/src/taskq_api/api/middleware.py#L64-L68; 03-development/src/taskq_api/api/problems.py#L63-L70 |
 | R16 | 03-development/src/taskq_api/logging_setup.py#L22-L28 |
 | R17 | 03-development/src/taskq_api/service/metrics.py#L29-L32 |
-| R18 | 02-architecture/SAD.md#L229, #L304; 02-architecture/adr/ADR.md#L154; RELEASE_NOTES.md#L49, #L53 |
+| R18 | 02-architecture/SAD.md#L242, #L318; 02-architecture/adr/ADR.md#L155; RELEASE_NOTES.md#L49, #L53 |
 | R19 | 03-development/src/taskq_api/config.py#L51; 03-development/src/taskq_api/service/executor.py#L158; RELEASE_NOTES.md#L54 |
 | R20 | RELEASE_NOTES.md#L55 |
 | R21 | RELEASE_NOTES.md#L56 (the gap as released); 07-risk/RISK_MITIGATION_PLANS.md, R21 (measurement of 2026-12-29 and deployment conditions) |

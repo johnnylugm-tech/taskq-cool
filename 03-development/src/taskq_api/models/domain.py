@@ -1,6 +1,6 @@
 """Plain data types. [FR-01]
 
-Citations: 02-architecture/SAD.md#L128
+Citations: 02-architecture/SAD.md#L137
 """
 
 # pragma: no error-handling - declarations or pure logic, no I/O to recover
@@ -10,10 +10,14 @@ from datetime import datetime
 from enum import Enum
 
 
+# How long a reservation holds without renewal by its server.
+LEASE_SECONDS = 30.0
+
+
 class TaskStatus(str, Enum):
     """Task states, stored as their lower-case value. [FR-01]
 
-    Citations: 02-architecture/SAD.md#L237
+    Citations: 02-architecture/SAD.md#L250
     """
 
     PENDING = "pending"
@@ -27,7 +31,7 @@ class TaskStatus(str, Enum):
 class Scope(str, Enum):
     """API key scopes, stored as their lower-case value. [FR-03]
 
-    Citations: SPEC.md#L105; 02-architecture/SAD.md#L128
+    Citations: SPEC.md#L105; 02-architecture/SAD.md#L137
     """
 
     READ = "read"

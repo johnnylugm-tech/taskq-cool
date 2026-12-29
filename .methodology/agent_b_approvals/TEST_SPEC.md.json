@@ -78,5 +78,21 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "a06798c58cdc8464074664dbdb72042b29680c9884d128add52172cb72aee02c"
+  "reviewed_sha256": "5d0b21d761ad209b5903332db1e011cad3eecc703292e03b695fca62f080be8f",
+  "change_reviews": [
+    {
+      "from": "a06798c58cdc8464074664dbdb72042b29680c9884d128add52172cb72aee02c",
+      "to": "5d0b21d761ad209b5903332db1e011cad3eecc703292e03b695fca62f080be8f",
+      "reason": "Case 24's inputs now match its test, and case 28's new network_timeout input and AC-8.5-renewal-bounded sub-assertion match the code. The summary counts agree with the 192 catalogued rows.",
+      "citations": [
+        "02-architecture/TEST_SPEC.md:465",
+        "02-architecture/TEST_SPEC.md:469",
+        "02-architecture/TEST_SPEC.md:516",
+        "02-architecture/TEST_SPEC.md:844",
+        "03-development/tests/test_fr08.py:678",
+        "03-development/tests/test_fr08.py:947"
+      ],
+      "gaps": []
+    }
+  ]
 }

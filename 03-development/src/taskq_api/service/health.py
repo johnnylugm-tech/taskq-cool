@@ -1,6 +1,6 @@
 """Readiness decision. [FR-09]
 
-Citations: SPEC.md#L157-L160; 02-architecture/SAD.md#L119
+Citations: SPEC.md#L157-L160; 02-architecture/SAD.md#L128
 """
 
 # pragma: no error-handling - schema_state raises the typed not-ready error

@@ -47,6 +47,11 @@
         "taskq_api.service.tasks",
         "taskq_api.service.runs",
         "taskq_api.service.executor",
+        "taskq_api.service.job_writes",
+        "taskq_api.service.lease",
+        "taskq_api.repository.lease_repo",
+        "taskq_api.service.fence",
+        "taskq_api.service.watchdog",
         "taskq_api.service.runner",
         "taskq_api.service.auth",
         "taskq_api.service.ratelimit",
@@ -71,6 +76,7 @@
         "taskq_api.repository.key_repo",
         "taskq_api.repository.rate_repo",
         "taskq_api.repository.schema_state",
+        "taskq_api.repository.lease_repo",
         "taskq_api.repository"
       ],
       "allowed_dependencies": [
@@ -118,6 +124,7 @@
         "migrations.versions.v1_initial",
         "migrations.versions.v2_tags",
         "migrations.versions.v3_split_results",
+        "migrations.versions.v4_leases",
         "migrations.env",
         "migrations.versions"
       ],
@@ -287,6 +294,10 @@
       "taskq_api.api.runs",
       "taskq_api.service.runs",
       "taskq_api.service.executor",
+      "taskq_api.service.job_writes",
+      "taskq_api.service.lease",
+      "taskq_api.repository.lease_repo",
+      "taskq_api.service.fence",
       "taskq_api.service.runner",
       "taskq_api.repository.task_repo",
       "taskq_api.repository.result_repo"
@@ -313,10 +324,16 @@
     "FR-07": [
       "migrations.versions.v1_initial",
       "migrations.versions.v2_tags",
-      "migrations.versions.v3_split_results"
+      "migrations.versions.v3_split_results",
+      "migrations.versions.v4_leases"
     ],
     "FR-08": [
       "taskq_api.service.executor",
+      "taskq_api.service.job_writes",
+      "taskq_api.service.lease",
+      "taskq_api.repository.lease_repo",
+      "taskq_api.service.fence",
+      "taskq_api.service.watchdog",
       "taskq_api.service.runner",
       "taskq_api.app"
     ],
@@ -433,6 +450,10 @@
     },
     {
       "path": "03-development/src/migrations/versions/v3_split_results.py",
+      "required_by_phase": 3
+    },
+    {
+      "path": "03-development/src/migrations/versions/v4_leases.py",
       "required_by_phase": 3
     },
     {

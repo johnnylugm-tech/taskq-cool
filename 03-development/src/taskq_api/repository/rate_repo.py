@@ -1,6 +1,6 @@
 """Token bucket rows. [FR-05]
 
-Citations: SPEC.md#L119; 02-architecture/SAD.md#L126; 02-architecture/SAD.md#L204
+Citations: SPEC.md#L119; 02-architecture/SAD.md#L135; 02-architecture/SAD.md#L214
 """
 
 # pragma: no error-handling - database errors surface at RequestSession.transaction
@@ -17,13 +17,13 @@ from taskq_api.repository.orm import RateBucketRow
 class RateRepository:
     """``rate_buckets`` access bound to one session. [FR-05]
 
-    Citations: SPEC.md#L119; 02-architecture/SAD.md#L126
+    Citations: SPEC.md#L119; 02-architecture/SAD.md#L135
     """
 
     def __init__(self, session: Session) -> None:
         """Bind to the unit of work's session. [FR-05]
 
-        Citations: 02-architecture/SAD.md#L154
+        Citations: 02-architecture/SAD.md#L164
         """
         self._session = session
 
@@ -33,7 +33,7 @@ class RateRepository:
         One upsert creates a full bucket or rewrites the existing row in place,
         so the lock is held before the token count is read.
 
-        Citations: SPEC.md#L119; 02-architecture/SAD.md#L204
+        Citations: SPEC.md#L119; 02-architecture/SAD.md#L214
         """
         name = self._session.get_bind().dialect.name
         insert = postgresql.insert if name == "postgresql" else sqlite.insert
@@ -54,7 +54,7 @@ class RateRepository:
     ) -> None:
         """Store the new level of a locked bucket. [FR-05]
 
-        Citations: SPEC.md#L119; 02-architecture/SAD.md#L205
+        Citations: SPEC.md#L119; 02-architecture/SAD.md#L215
         """
         statement = update(RateBucketRow).where(RateBucketRow.key_id == key_id)
         self._session.execute(

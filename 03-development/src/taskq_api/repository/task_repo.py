@@ -1,17 +1,18 @@
 """Task queries and keyset pagination. [FR-01]
 
-Citations: 01-requirements/SRS.md#L106-L118; 02-architecture/SAD.md#L241-L244
+Citations: 01-requirements/SRS.md#L106-L118; 02-architecture/SAD.md#L254-L258
 """
 
 from datetime import datetime
 from typing import Any, cast
 
-from sqlalchemy import CursorResult, delete, func, select, tuple_, update
+from sqlalchemy import CursorResult, delete, func, or_, select, tuple_, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from taskq_api.errors import ConflictError, NotReadyError
-from taskq_api.models.domain import Task, TaskStatus
+from taskq_api.models.domain import LEASE_SECONDS, Task, TaskStatus
+from taskq_api.repository.lease_repo import database_now
 from taskq_api.repository.orm import TaskResultRow, TaskRow, TaskTagRow
 
 
@@ -38,20 +39,20 @@ def _to_row(task: Task) -> TaskRow:
 class TaskRepository:
     """Task persistence bound to one session. [FR-01]
 
-    Citations: 02-architecture/SAD.md#L123
+    Citations: 02-architecture/SAD.md#L132
     """
 
     def __init__(self, session: Session) -> None:
         """Bind to the unit of work's session. [FR-01]
 
-        Citations: 02-architecture/SAD.md#L154
+        Citations: 02-architecture/SAD.md#L164
         """
         self._session = session
 
     def add(self, task: Task) -> None:
         """Insert a task; a duplicate name is a conflict. [FR-01]
 
-        Citations: 01-requirements/SRS.md#L115; 02-architecture/SAD.md#L260
+        Citations: 01-requirements/SRS.md#L115; 02-architecture/SAD.md#L274
         """
         self._session.add(_to_row(task))
         try:
@@ -90,7 +91,7 @@ class TaskRepository:
 
         The task row is locked first. Returns False for an unknown id.
 
-        Citations: 01-requirements/SRS.md#L110; 02-architecture/SAD.md#L228
+        Citations: 01-requirements/SRS.md#L110; 02-architecture/SAD.md#L241
         """
         locked = select(TaskRow.id).where(TaskRow.id == task_id).with_for_update()
         if self._session.scalar(locked) is None:
@@ -104,15 +105,20 @@ class TaskRepository:
     def reserve(self, task_id: str, run_id: str) -> bool:
         """Mark an idle task as queued for ``run_id``. [FR-02]
 
-        One conditional update, so concurrent requests cannot both win.
+        One conditional update, so concurrent requests cannot both win. A
+        reservation whose lease ran out no longer holds the task.
 
-        Citations: 02-architecture/SAD.md#L226
+        Citations: 02-architecture/SAD.md#L237
         """
         return self._transition(
             task_id,
-            TaskRow.active_run_id.is_(None),
+            or_(
+                TaskRow.active_run_id.is_(None),
+                TaskRow.lease_until < database_now(self._session),
+            ),
             status=TaskStatus.PENDING.value,
             active_run_id=run_id,
+            lease_until=database_now(self._session) + LEASE_SECONDS,
         )
 
     def claim(self, task_id: str, run_id: str) -> str | None:
@@ -120,26 +126,28 @@ class TaskRepository:
 
         Returns None when the reservation no longer holds.
 
-        Citations: SPEC.md#L97; 02-architecture/SAD.md#L227
+        Citations: SPEC.md#L97; 02-architecture/SAD.md#L238
         """
         claimed = self._transition(
             task_id,
             TaskRow.active_run_id == run_id,
             TaskRow.status == TaskStatus.PENDING.value,
             status=TaskStatus.RUNNING.value,
+            lease_until=database_now(self._session) + LEASE_SECONDS,
         )
         return self._session.get_one(TaskRow, task_id).command if claimed else None
 
     def finish(self, task_id: str, run_id: str, status: TaskStatus) -> bool:
         """Set the final status and release the reservation. [FR-02]
 
-        Citations: SPEC.md#L97; 02-architecture/SAD.md#L227
+        Citations: SPEC.md#L97; 02-architecture/SAD.md#L238
         """
         return self._transition(
             task_id,
             TaskRow.active_run_id == run_id,
             status=status.value,
             active_run_id=None,
+            lease_until=None,
         )
 
     def release(self, task_id: str, run_id: str) -> None:
@@ -150,7 +158,7 @@ class TaskRepository:
         writer whose connection broke can keep it for hours. Raises
         ``NotReadyError`` then, to be tried again.
 
-        Citations: 02-architecture/SAD.md#L226; 02-architecture/SAD.md#L235
+        Citations: 02-architecture/SAD.md#L237; 02-architecture/SAD.md#L248
         """
         row = select(TaskRow.id).where(TaskRow.id == task_id)
         if self._session.scalar(row.with_for_update(skip_locked=True)) is not None:

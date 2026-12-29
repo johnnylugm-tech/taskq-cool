@@ -40,7 +40,7 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "458a604dc16d485bac50bb42022ff226724879f373b8cb210dd4cf9c6d03fd78",
+  "reviewed_sha256": "9a6b1c3542857bdf960ce3442bc7089aef34a2f79ef76de977de3c924538ec48",
   "change_reviews": [
     {
       "from": "27a405f933abf54e88c27131f69194170fadee137f3a807b74344951e77a7c97",
@@ -127,6 +127,28 @@
         {
           "severity": "info",
           "message": "The SRS does not state the result for an invalid or out-of-range cursor. The code returns 422 /errors/validation, which is compatible with section 2.5 but is not written as an acceptance criterion."
+        }
+      ]
+    },
+    {
+      "from": "458a604dc16d485bac50bb42022ff226724879f373b8cb210dd4cf9c6d03fd78",
+      "to": "9a6b1c3542857bdf960ce3442bc7089aef34a2f79ef76de977de3c924538ec48",
+      "reason": "The CR-09 edits match the SPEC.md diff. AC-7.10 now cites SPEC.md:139, AC-8.5 names the per-process watchdog and the extra connection, and OI-07 and AC-N9.5 are updated. No requirement is dropped.",
+      "citations": [
+        "01-requirements/SRS.md:132",
+        "01-requirements/SRS.md:195",
+        "01-requirements/SRS.md:206",
+        "01-requirements/SRS.md:387",
+        "01-requirements/SRS.md:497"
+      ],
+      "gaps": [
+        {
+          "severity": "low",
+          "message": "ADR-014 records two limits on AC-8.5 that the SRS does not mention: deleting a task does not stop its command, and commands run unguarded while no watchdog can be started. Neither is among the four behaviour changes recorded as owner-approved in CR-09, so confirm the owner knows about them."
+        },
+        {
+          "severity": "low",
+          "message": "SPEC.md:66 still says 'v1 → v2 → v3' and SPEC.md:256 still says '三步 migration', while the SRS now says four."
         }
       ]
     }

@@ -1,6 +1,6 @@
 """Log handler with secret redaction. [FR-02] [NFR-04]
 
-Citations: SPEC.md#L209-L211; 02-architecture/SAD.md#L104
+Citations: SPEC.md#L209-L211; 02-architecture/SAD.md#L109
 """
 
 # pragma: no error-handling - in-process formatting and handler setup only
@@ -50,7 +50,7 @@ def configure(level: str = "INFO", log_format: str = "json") -> None:
 
     Calling it again adds nothing and applies the new level and format.
 
-    Citations: SPEC.md#L209-L211; SPEC.md#L299-L300; 02-architecture/SAD.md#L104
+    Citations: SPEC.md#L209-L211; SPEC.md#L299-L300; 02-architecture/SAD.md#L109
     """
     logger = logging.getLogger("taskq_api")
     if not logger.handlers:

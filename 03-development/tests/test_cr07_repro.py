@@ -16,14 +16,14 @@ from taskq_api.errors import DatabaseUnavailableError, NotReadyError
 from taskq_api.models.domain import TaskStatus
 from taskq_api.repository.session import session_scope
 from taskq_api.repository.task_repo import TaskRepository
-from taskq_api.service import executor as executor_module
+from taskq_api.service import job_writes
 from taskq_api.service.runs import run_task
 from test_bughunt_executor import ExecutorEnv, _eventually
 
 
 @pytest.fixture
 def env(tmp_path, monkeypatch):
-    monkeypatch.setattr(executor_module, "_RETRY_MAX_DELAY", 0.05)
+    monkeypatch.setattr(job_writes, "_RETRY_MAX_DELAY", 0.05)
     environment = ExecutorEnv(tmp_path)
     yield environment
     environment.dispose()

@@ -55,7 +55,7 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "8d6303e2a1dd4376905dddd20115870d7c131cbac3a6db40aa1d002fed1d3062",
+  "reviewed_sha256": "5bd54f04b3ddcaecdec8a1d85a79c3e5d834b07c13b90a323ab184e4f52a29d7",
   "change_reviews": [
     {
       "from": "0f582ae892eb48adff0338c8b7262fafe044158955570a00056ba23de7021a1b",
@@ -340,6 +340,20 @@
           "message": "I did not run the GitHub Actions workflow itself. I ran its pytest command locally on macOS against postgres:16, and confirmed that requirements.lock plus requirements-dev.txt resolve together for Python 3.11 on Linux, with pytest 9.2.0 and httpx 0.29.0 included. The first real CI run is still unverified."
         }
       ]
+    },
+    {
+      "from": "8d6303e2a1dd4376905dddd20115870d7c131cbac3a6db40aa1d002fed1d3062",
+      "to": "5bd54f04b3ddcaecdec8a1d85a79c3e5d834b07c13b90a323ab184e4f52a29d7",
+      "reason": "All three low gaps are closed. Watchdog.tell no longer raises when no replacement can start, so a finished command keeps its result and a renewal round reaches every batch. The task_repo dependency row now matches the imports, and the 34 tests in test_fr08.py pass.",
+      "citations": [
+        "02-architecture/SAD.md:133",
+        "02-architecture/SAD.md:630",
+        "03-development/src/taskq_api/service/fence.py:108",
+        "03-development/src/taskq_api/service/fence.py:126",
+        "03-development/src/taskq_api/service/lease.py:99",
+        "03-development/tests/test_fr08.py:1051"
+      ],
+      "gaps": []
     }
   ]
 }

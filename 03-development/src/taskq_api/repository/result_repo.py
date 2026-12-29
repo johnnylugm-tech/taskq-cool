@@ -1,6 +1,6 @@
 """Run result persistence. [FR-02]
 
-Citations: SPEC.md#L98-L99; 02-architecture/SAD.md#L124
+Citations: SPEC.md#L98-L99; 02-architecture/SAD.md#L133
 """
 
 # pragma: no error-handling - database errors surface at RequestSession.transaction
@@ -29,13 +29,13 @@ def _to_domain(row: TaskResultRow) -> Run:
 class ResultRepository:
     """``task_results`` access bound to one session. [FR-02]
 
-    Citations: 02-architecture/SAD.md#L124
+    Citations: 02-architecture/SAD.md#L133
     """
 
     def __init__(self, session: Session) -> None:
         """Bind to the unit of work's session. [FR-02]
 
-        Citations: 02-architecture/SAD.md#L154
+        Citations: 02-architecture/SAD.md#L164
         """
         self._session = session
 

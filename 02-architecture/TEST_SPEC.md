@@ -148,12 +148,16 @@ PROP-FR01-pages-partition: accepted — walking every cursor page must yield eac
 | 18 | `test_fr02_truncation_drops_leading_partial_secret_line` | secret_prefix="token="; fill_char="Z"; fill_multiple="2"; secret_fragment="ZZZZ"; next_line="after-cut"; precondition="seed a command printing secret_prefix, then fill_char repeated fill_multiple times the runner's tail bound (read from the runner constant), a newline, then next_line"; state_mode="isolate_per_test"; subprocess_mode="in_process"; shared_TASKQ_HOME="false" | the cut secret line is dropped; next_line is kept | boundary | Q3; SEC: T-11; ADR-013 |
 | 19 | `test_fr02_truncated_single_long_line_stored_as_redacted` | secret_prefix="token="; fill_char="Z"; fill_multiple="2"; secret_fragment="ZZZZ"; expected_line="[REDACTED]"; precondition="as the previous case but with no newline anywhere, so the tail holds no complete line start"; state_mode="isolate_per_test"; subprocess_mode="in_process"; shared_TASKQ_HOME="false" | stored tail is [REDACTED] | boundary | Q3; SEC: T-11; ADR-013 |
 | 20 | `test_fr02_stderr_secret_line_redacted` | command="ls token=errsecret123 taskq-plain-missing"; secret_value="errsecret123"; plain_fragment="taskq-plain-missing"; expected_line="[REDACTED]"; precondition="seed the task row directly; ls reports each missing operand on its own stderr line"; state_mode="isolate_per_test"; subprocess_mode="in_process"; shared_TASKQ_HOME="false" | stored stderr_tail has the secret line replaced and the plain line kept | nfr_pattern | Q6/1c/NP-08, NP-14; SEC: T-11; AC-N4.1 |
+| 21 | `test_fr02_expired_reservation_can_be_run_again` | command="true"; lease_until="0"; expected_status="202"; expected_state="done"; state_mode="isolate_per_test" | 202 and the run finishes | state_transition | Q4; AC-2.7 |
+| 22 | `test_fr02_unexpired_reservation_still_conflicts` | command="true"; lease_seconds_left="3600"; expected_status="409"; state_mode="isolate_per_test" | 409, nothing spawned | negative_constraint | Q8; AC-2.7 |
+| 23 | `test_fr02_lease_is_renewed_while_the_run_lasts` | command="sleep 1"; renew_every="0.05"; state_mode="isolate_per_test" | lease moves forward, then is cleared | state_transition | Q4; AC-2.7 |
+| 24 | `test_fr02_lease_times_come_from_the_database_clock` | db_url="postgresql+pg8000://u:p@db.invalid/taskq"; clock_call="clock_timestamp()" | the PostgreSQL statement reads the server clock | interface_contract | Step 2.5; AC-2.7 |
 
 **Sub-assertions**:
 
 | rule_id | predicate | applies_to |
 |---|---|---|
-| status-matches | `result_status_code == int(expected_status)` | 1, 8, 9, 10, 12 |
+| status-matches | `result_status_code == int(expected_status)` | 1, 8, 9, 10, 12, 21, 22 |
 | AC-2.1-run-id | `len(result_run_id) > 0` | 1 |
 | AC-2.2-argv | `len(result_argv) == int(expected_argc)` | 2 |
 | AC-2.2-no-shell | `result_used_shell == (expected_shell == "True")` | 2 |
@@ -193,6 +197,11 @@ PROP-FR01-pages-partition: accepted — walking every cursor page must yield eac
 | N4-stderr-redacted | `expected_line in result_stderr_tail` | 20 |
 | N4-stderr-no-secret | `secret_value not in result_stderr_tail` | 20 |
 | N4-stderr-plain-kept | `plain_fragment in result_stderr_tail` | 20 |
+| AC-2.7-state | `result_task_status == expected_state` | 21 |
+| AC-2.7-no-spawn | `result_spawn_count == 0` | 22 |
+| AC-2.7-renewed | `result_second_lease > result_first_lease` | 23 |
+| AC-2.7-cleared | `result_final_lease is None` | 23 |
+| AC-2.7-db-clock | `clock_call in result_sql` | 24 |
 
 ### FR-03: API key authentication
 
@@ -359,7 +368,7 @@ PROP-FR05-bounds: accepted — for any sequence of consumes and elapsed times th
 | AC-6.2-commit-fault-status | `result_status_code == int(expected_status)` | 8 |
 | AC-6.2-commit-fault-no-row | `result_row_count == int(expected_rows)` | 8 |
 
-### FR-07: Schema migration (Alembic v1, v2, v3)
+### FR-07: Schema migration (Alembic v1, v2, v3, v4)
 
 **Classification**: INFRASTRUCTURE, DATA_ENTITY  
 **Active Patterns**: NP-10, NP-11
@@ -374,17 +383,19 @@ PROP-FR05-bounds: accepted — for any sequence of consumes and elapsed times th
 | 6 | `test_fr07_v3_upgrade_moves_result_json_into_task_results` | exit_code="3"; stdout_tail="out"; db_kind="sqlite_file"; state_mode="isolate_per_test" | row moved; result_json column gone | nfr_pattern | Q6/NP-10; AC-7.4 |
 | 7 | `test_fr07_v3_downgrade_restores_result_json_without_loss` | results_per_task="2"; expected_count="2"; db_kind="sqlite_file"; state_mode="isolate_per_test" | result_json array holds both results | boundary | Q3; AC-7.5 |
 | 8 | `test_fr07_upgrade_head_and_downgrade_base_leave_no_tables` | expected_exit="0"; expected_tables="0"; state_mode="isolate_per_test"; subprocess_mode="out_of_process"; shared_TASKQ_HOME="false" | both commands exit 0; no application table left | interface_contract | Step 2.5; AC-7.6 |
-| 9 | `test_fr07_round_trip_preserves_sample_data_column_by_column` | sample_tasks="3"; downgrade_step="-1"; seeded_result_rows="3"; unicode_tail="結果 ok"; precondition="at head, each sample task gets one task_results row before the downgrade"; db_kind="sqlite_file"; state_mode="isolate_per_test" | every column equal after down and up | nfr_pattern | Q6/NP-10; AC-7.7 |
+| 9 | `test_fr07_round_trip_preserves_sample_data_column_by_column` | sample_tasks="3"; downgrade_step="v2"; seeded_result_rows="3"; unicode_tail="結果 ok"; precondition="at head, each sample task gets one task_results row before the downgrade"; db_kind="sqlite_file"; state_mode="isolate_per_test" | every column equal after down and up | nfr_pattern | Q6/NP-10; AC-7.7 |
 | 10 | `test_fr07_migrations_have_no_destructive_drop_table_shortcut` | scanned_dir="migrations/versions"; expected_hits="0" | no op.execute DROP TABLE | negative_constraint | Q8; AC-7.8 |
 | 11 | `test_fr07_migration_offline_sql_generation` | revision_range="base:head" | offline SQL names each table | happy_path | Q1; AC-7.9 |
 | 12 | `test_fr07_cli_migrate_upgrades_to_head` | argv="migrate"; expected_exit="0"; precondition="behaviour derived in SAD OI-09"; state_mode="isolate_per_test"; subprocess_mode="out_of_process"; shared_TASKQ_HOME="false" | exit 0 and revision is head | interface_contract | Step 2.5 |
 | 13 | `test_fr07_v3_data_move_failure_keeps_v2_revision_and_data` | fault="v3_data_move_raises"; start_revision="v2"; seeded_tasks="2"; db_kind="sqlite_file"; state_mode="isolate_per_test" | upgrade fails; revision stays v2, result_json data unchanged, no task_results table | fault_injection | Q5; AC-7.4 |
+| 14 | `test_fr07_v4_upgrade_expires_existing_reservations` | start_revision="v3"; expected_lease="0"; db_kind="sqlite_file"; state_mode="isolate_per_test" | held task expired, idle task untouched | state_transition | Q4; AC-7.10 |
+| 15 | `test_fr07_v4_downgrade_drops_lease_until` | from_revision="v4"; to_revision="v3"; db_kind="sqlite_file"; state_mode="isolate_per_test" | column dropped, task rows kept | state_transition | Q4; AC-7.10 |
 
 **Sub-assertions**:
 
 | rule_id | predicate | applies_to |
 |---|---|---|
-| AC-7.1-revision | `result_current_revision == to_revision` | 1, 2, 3 |
+| AC-7.1-revision | `result_current_revision == to_revision` | 1, 2, 3, 15 |
 | AC-7.2-created | `all(t in result_tables_after_upgrade for t in ["tasks", "api_keys", "rate_buckets"])` | 4 |
 | AC-7.2-dropped | `all(t not in result_tables_after_downgrade for t in ["tasks", "api_keys", "rate_buckets"])` | 4 |
 | AC-7.3-tables | `all(t in result_tables_after_upgrade for t in ["tags", "task_tags"])` | 5 |
@@ -407,6 +418,9 @@ PROP-FR05-bounds: accepted — for any sequence of consumes and elapsed times th
 | AC-7.4-fail-revision | `result_current_revision == start_revision` | 13 |
 | AC-7.4-fail-data | `result_json_after == result_json_before` | 13 |
 | AC-7.4-fail-no-table | `"task_results" not in result_tables` | 13 |
+| AC-7.10-expired | `result_held_lease == float(expected_lease)` | 14 |
+| AC-7.10-idle | `result_idle_lease is None` | 14 |
+| AC-7.10-dropped | `"lease_until" not in result_task_columns` | 15 |
 
 **Properties**:
 
@@ -437,6 +451,26 @@ PROP-FR07-round-trip: accepted — v3 downgrade followed by upgrade must be the 
 | 10 | `test_fr08_missing_executable_marks_failed_and_worker_continues` | bad_command="taskq-no-such-binary-xyz"; next_command="true"; max_concurrent="1"; expected_first="failed"; expected_second="done"; precondition="seed both task rows directly"; state_mode="isolate_per_test"; subprocess_mode="in_process"; shared_TASKQ_HOME="false" | first failed, the same worker finishes the second | fault_injection | Q5; SAD 3.3; ADR-007 |
 | 11 | `test_fr08_delete_running_task_discards_result` | command="sleep 0.5"; scope="admin"; expected_status="204"; expected_rows="0"; precondition="DELETE once the task is running, then wait for the worker to finish the job"; state_mode="isolate_per_test"; subprocess_mode="in_process"; shared_TASKQ_HOME="false" | 204; no task or result row afterwards | state_transition | Q4; SAD 3.3; ADR-006 |
 | 12 | `test_fr08_delete_queued_task_skips_claim` | blocker_command="sleep 0.5"; command="true"; max_concurrent="1"; scope="admin"; expected_status="204"; expected_spawns="1"; precondition="DELETE the second task while it waits behind the blocker"; state_mode="isolate_per_test"; subprocess_mode="in_process"; shared_TASKQ_HOME="false" | 204; only the blocker is spawned | state_transition | Q4; SAD 3.3; ADR-006 |
+| 13 | `test_fr08_watchdog_kills_group_at_its_deadline` | seconds_to_deadline="0.2" | group killed | nfr_pattern | Q6/1b/NP-15; AC-8.5 |
+| 14 | `test_fr08_watchdog_kills_every_group_when_its_pipe_closes` | group_count="2" | every group killed | fault_injection | Q5; AC-8.5 |
+| 15 | `test_fr08_watchdog_leaves_a_forgotten_group_alone` | seconds_to_deadline="3600" | process still alive | negative_constraint | Q8; AC-8.5 |
+| 16 | `test_fr08_killed_server_leaves_no_command` | script="sleep 30 & wait"; expected_alive="0"; subprocess_mode="out_of_process" | no process of the command's group survives | fault_injection | Q5; AC-8.5 |
+| 17 | `test_fr08_unrenewed_command_is_stopped_and_marked_interrupted` | command="sleep 30"; fence_after="0.4"; expected_state="interrupted"; fault="renewal_raises"; state_mode="isolate_per_test" | command stopped, run recorded as interrupted | fault_injection | Q5; AC-8.5 |
+| 18 | `test_fr08_superseded_run_is_stopped_and_discarded` | command="sleep 30"; new_owner="theirs"; state_mode="isolate_per_test" | command stopped, no result, new owner kept | state_transition | Q4; AC-8.5 |
+| 19 | `test_fr08_claim_after_a_database_wait_gets_its_full_deadline` | command="sleep 0.1"; fence_after="0.4"; database_away="0.6"; expected_state="done"; state_mode="isolate_per_test" | run completes | boundary | Q3; AC-8.5 |
+| 20 | `test_fr08_dead_watchdog_is_replaced` | seconds_overdue="3600"; fault="watchdog_killed" | a new watchdog takes the group | fault_injection | Q5; AC-8.5 |
+| 21 | `test_fr08_watchdog_ignores_a_group_that_already_ended` | ended_groups="1" | later groups are still watched | boundary | Q3; AC-8.5 |
+| 22 | `test_fr08_watchdog_program_outlives_interrupts_until_its_pipe_closes` | signal_count="2" | survives both signals, kills the group when the pipe closes | interface_contract | Step 2.5; AC-8.5 |
+| 23 | `test_fr08_deleted_task_leaves_its_command_running` | command="sh -c 'sleep 1.2; touch finished'"; state_mode="isolate_per_test" | the command finishes | negative_constraint | Q8; AC-8.5 |
+| 24 | `test_fr08_renewal_that_failed_is_retried_before_the_deadline` | command="sleep 2.2"; renew_every="0.6"; fence_after="1.6"; database_away="0.7"; expected_state="done"; state_mode="isolate_per_test" | run completes | fault_injection | Q5; AC-8.5 |
+| 25 | `test_fr08_replacement_watchdog_is_told_every_group` | group_count="2"; fault="watchdog_killed" | every group is killed when the pipe closes | fault_injection | Q5; AC-8.5 |
+| 26 | `test_fr08_watchdog_that_dies_during_an_outage_is_replaced` | command="sleep 30"; fence_after="0.6"; expected_state="interrupted"; fault="watchdog_killed"; state_mode="isolate_per_test" | the new watchdog stops the command | fault_injection | Q5; AC-8.5 |
+| 27 | `test_fr08_renewal_connection_is_bounded_on_postgresql` | db_url="postgresql+pg8000://u:p@db.invalid/taskq"; network_timeout="5.0" | the socket wait is bounded | interface_contract | Step 2.5; AC-8.5 |
+| 28 | `test_fr08_shipped_lease_times_and_own_renewal_connection` | lease_seconds="30"; renew_every="10"; fence_after="25"; network_timeout="5" | shipped times; renewal has its own engine | interface_contract | Step 2.5; AC-8.5 |
+| 29 | `test_fr08_renewal_cost_does_not_grow_with_the_backlog` | backlog="300"; statement_limit="4"; state_mode="isolate_per_test" | all renewed by a fixed number of statements | boundary | Q3/NP-15; AC-8.5 |
+| 30 | `test_fr08_backlog_is_renewed_in_batches_running_commands_first` | command="sleep 0.5"; batch_size="2"; queued_count="3"; state_mode="isolate_per_test" | batches of the size, the running command first | boundary | Q3; AC-8.5 |
+| 31 | `test_fr08_renewal_goes_on_when_no_watchdog_can_be_started` | command="true"; attempts="1"; fault="watchdog_spawn_fails"; state_mode="isolate_per_test" | leases are still renewed | fault_injection | Q5; AC-8.5 |
+| 32 | `test_fr08_command_keeps_its_result_without_a_watchdog` | command="sleep 0.3"; expected_state="done"; fault="watchdog_spawn_fails"; state_mode="isolate_per_test" | run recorded as done | fault_injection | Q5; AC-8.5 |
 
 **Sub-assertions**:
 
@@ -461,6 +495,31 @@ PROP-FR07-round-trip: accepted — v3 downgrade followed by upgrade must be the 
 | SAD33-delete-no-task | `result_task_rows == int(expected_rows)` | 11 |
 | SAD33-delete-no-result | `result_result_rows == int(expected_rows)` | 11 |
 | SAD33-delete-skip-claim | `result_spawn_count == int(expected_spawns)` | 12 |
+| AC-8.5-deadline | `result_exit_code == -9` | 13, 20 |
+| AC-8.5-all-killed | `result_killed_count == int(group_count)` | 14 |
+| AC-8.5-forgotten | `result_child_alive == True` | 15 |
+| AC-8.5-server-gone | `result_live_descendants == int(expected_alive)` | 16 |
+| AC-8.5-interrupted | `result_task_status == expected_state` | 17, 26 |
+| AC-8.5-recorded | `result_result_rows == 1` | 17 |
+| AC-8.5-owner-kept | `result_active_run == new_owner` | 18 |
+| AC-8.5-discarded | `result_result_rows == 0` | 18 |
+| AC-8.5-late-claim | `result_task_status == expected_state` | 19 |
+| AC-8.5-replaced | `result_replaced == True` | 20 |
+| AC-8.5-still-watching | `result_survivor_exit == -9` | 21 |
+| AC-8.5-own-signals | `result_watcher_alive == True` | 22 |
+| AC-8.5-delete | `result_finished == True` | 23 |
+| AC-8.5-retried | `result_task_status == expected_state` | 24 |
+| AC-8.5-all-retold | `result_killed_count == int(group_count)` | 25 |
+| AC-8.5-bounded | `result_connect_timeout == float(network_timeout)` | 27 |
+| AC-8.5-times | `result_times == (float(lease_seconds), float(renew_every), float(fence_after))` | 28 |
+| AC-8.5-own-connection | `result_own_engine == True` | 28 |
+| AC-8.5-renewal-bounded | `bounds == [float(network_timeout)]` | 28 |
+| AC-8.5-all-renewed | `result_renewed == int(backlog)` | 29 |
+| AC-8.5-set-based | `result_statement_count <= int(statement_limit)` | 29 |
+| AC-8.5-batched | `result_largest_batch == int(batch_size)` | 30 |
+| AC-8.5-running-first | `result_first_renewed == run_id` | 30 |
+| AC-8.5-still-renews | `result_complete == True` | 31 |
+| AC-8.5-unguarded-result | `result_task_status == expected_state` | 32 |
 
 ### FR-09: Health checks and observability
 
@@ -676,7 +735,7 @@ PROP-FR07-round-trip: accepted — v3 downgrade followed by upgrade must be the 
 | 6 | `test_nfr10_each_error_code_422` | trigger="empty_command"; expected_status="422"; state_mode="isolate_per_test" | 422 end to end | validation | Q2; AC-N10.3 |
 | 7 | `test_nfr10_each_error_code_429` | trigger="burst_exhausted"; expected_status="429"; state_mode="isolate_per_test" | 429 end to end | validation | Q2; AC-N10.3 |
 | 8 | `test_nfr10_each_error_code_503` | trigger="database_unreachable"; path="/v1/tasks"; expected_status="503"; state_mode="isolate_per_test" | 503 end to end | validation | Q2; AC-N10.3 |
-| 9 | `test_nfr10_migration_round_trip` | db_kind="sqlite_file"; downgrade_step="-1"; state_mode="isolate_per_test" | data equal after down and up | integration | Q7/FR-07; AC-N10.3 |
+| 9 | `test_nfr10_migration_round_trip` | db_kind="sqlite_file"; downgrade_step="v2"; state_mode="isolate_per_test" | data equal after down and up | integration | Q7/FR-07; AC-N10.3 |
 | 10 | `test_nfr10_rate_limit_trigger_and_recovery` | burst="1"; rate_per_sec="0.01"; advance_seconds="100"; precondition="the app uses an injected rate-limit clock that the test advances; no sleeping"; expected_statuses="200,429,200"; state_mode="isolate_per_test" | limited then recovered | integration | Q7/FR-05; AC-N10.3 |
 | 11 | `test_nfr10_graceful_drain` | command="sleep 0.3"; drain_timeout="5"; expected_state="done"; state_mode="isolate_per_test"; subprocess_mode="in_process"; shared_TASKQ_HOME="false" | lifespan shutdown waits for the run | integration | Q7/FR-08; AC-N10.3 |
 
@@ -782,16 +841,16 @@ Deferred: AC-N12.5 — `make verify-system` (system-verification tool at Gates 2
 |---|---|
 | FRs covered | 10 |
 | NFRs covered | 12 |
-| Total test cases | 197 (166 catalogued + 31 deferred) |
+| Total test cases | 223 (192 catalogued + 31 deferred) |
 | By type: happy_path | 24 |
 | By type: validation | 41 |
-| By type: boundary | 10 |
-| By type: state_transition | 9 |
-| By type: fault_injection | 12 |
-| By type: nfr_pattern | 31 |
+| By type: boundary | 14 |
+| By type: state_transition | 14 |
+| By type: fault_injection | 21 |
+| By type: nfr_pattern | 32 |
 | By type: integration | 9 |
-| By type: negative_constraint | 17 |
-| By type: interface_contract | 12 |
+| By type: negative_constraint | 20 |
+| By type: interface_contract | 16 |
 | By type: smoke | 1 |
 | Unit/static NFR declarations (Deferred table) | 31 |
 | Property tests (not counted above) | 4 |

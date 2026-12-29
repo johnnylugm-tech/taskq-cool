@@ -61,7 +61,7 @@ def test_pg_v3_round_trip_keeps_every_column(db):
     tasks = db.query("SELECT * FROM tasks ORDER BY id")
     assert [row[0] for row in tasks] == ["with", "without"]
 
-    _alembic("downgrade", "-1")
+    _alembic("downgrade", "v2")
     folded = dict(db.query("SELECT id, result_json FROM tasks"))
     assert folded["without"] is None
     assert len(json.loads(folded["with"])) == len(RESULTS)
@@ -79,3 +79,24 @@ def test_pg_downgrade_to_base_leaves_no_application_table(db):
     assert db.query("SELECT tablename FROM pg_tables WHERE schemaname = 'public'") == [
         ("alembic_version",)
     ]
+
+
+def test_pg_v4_expires_what_was_held_and_downgrades_cleanly(db):
+    _alembic("upgrade", "v3")
+    for task_id, run_id in (("held", "run-1"), ("idle", None)):
+        db.query(
+            "INSERT INTO tasks (id, name, command, status, created_at, active_run_id)"
+            " VALUES (:id, :id, 'echo', 'pending', :stamp, :run_id)",
+            id=task_id,
+            stamp=STAMP,
+            run_id=run_id,
+        )
+
+    _alembic("upgrade", "v4")
+    leases = db.query("SELECT id, lease_until FROM tasks ORDER BY id")
+    _alembic("downgrade", "v3")
+
+    assert leases == [("held", 0.0), ("idle", None)]
+    assert not db.query(
+        "SELECT 1 FROM information_schema.columns WHERE column_name = 'lease_until'"
+    )

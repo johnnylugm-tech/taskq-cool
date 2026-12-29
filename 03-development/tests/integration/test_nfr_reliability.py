@@ -130,4 +130,4 @@ def test_nfr09_migrations_tested_on_real_sqlite_file(env):
     result_database_file_size = env.db_path.stat().st_size
 
     assert result_database_file_size > 0  # AC-N9.5-file
-    assert _query(env.db_path, "SELECT version_num FROM alembic_version") == [("v3",)]
+    assert _query(env.db_path, "SELECT version_num FROM alembic_version") == [("v4",)]

@@ -1,6 +1,6 @@
 """Task CRUD routes. [FR-01]
 
-Citations: 01-requirements/SRS.md#L106-L118; 02-architecture/SAD.md#L164-L169
+Citations: 01-requirements/SRS.md#L106-L118; 02-architecture/SAD.md#L174-L179
 """
 
 # pragma: no error-handling - errors propagate to the handlers in api/problems.py

@@ -1,11 +1,12 @@
 # Harness-executed: pytest-cov
 # returncode: 0
-# agent_score: 100.0 | threshold: 80.0
+# agent_score: 85.9 | threshold: 80.0
 
-........................................................................ [ 26%]
-........................................................................ [ 52%]
-........................................................................ [ 79%]
-........................................................                 [100%]
+........................................................................ [ 24%]
+........................................................................ [ 48%]
+........................................................................ [ 72%]
+........................................................................ [ 96%]
+..........                                                               [100%]
 =============================== warnings summary ===============================
 .venv/lib/python3.11/site-packages/fastapi/testclient.py:1
   /Users/johnny/projects/taskq-cool/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
@@ -13,6 +14,10 @@
 
 03-development/tests/integration/test_nfr_flows.py::test_app_entrypoint_wires_middleware_auth_executor_and_database
   <frozen runpy>:128: RuntimeWarning: 'taskq_api.app' found in sys.modules after import of package 'taskq_api', but prior to execution of 'taskq_api.app'; this may result in unpredictable behaviour
+
+03-development/tests/test_fr08.py::test_fr08_shipped_lease_times_and_own_renewal_connection
+  /Users/johnny/projects/taskq-cool/03-development/tests/test_fr08.py:132: PytestWarning: Value of environment variable TASKQ_MAX_CONCURRENT type should be str, but got 1 (type: int); converted to str implicitly
+    self._monkeypatch.setenv("TASKQ_MAX_CONCURRENT", max_concurrent)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 ================================ tests coverage ================================
@@ -26,6 +31,7 @@ Name                                                         Stmts   Miss  Cover
 03-development/src/migrations/versions/v1_initial.py            17      0   100%
 03-development/src/migrations/versions/v2_tags.py               16      0   100%
 03-development/src/migrations/versions/v3_split_results.py      17      0   100%
+03-development/src/migrations/versions/v4_leases.py             11      0   100%
 03-development/src/taskq_api/__init__.py                         0      0   100%
 03-development/src/taskq_api/__main__.py                        45      0   100%
 03-development/src/taskq_api/api/__init__.py                     0      0   100%
@@ -37,42 +43,47 @@ Name                                                         Stmts   Miss  Cover
 03-development/src/taskq_api/api/runs.py                        15      0   100%
 03-development/src/taskq_api/api/schemas.py                     47      0   100%
 03-development/src/taskq_api/api/tasks.py                       25      0   100%
-03-development/src/taskq_api/app.py                             31      0   100%
+03-development/src/taskq_api/app.py                             32      0   100%
 03-development/src/taskq_api/config.py                          20      0   100%
 03-development/src/taskq_api/errors.py                          59      0   100%
 03-development/src/taskq_api/logging_setup.py                   27      0   100%
 03-development/src/taskq_api/models/__init__.py                  0      0   100%
-03-development/src/taskq_api/models/domain.py                   48      0   100%
+03-development/src/taskq_api/models/domain.py                   49      0   100%
 03-development/src/taskq_api/models/redaction.py                 5      0   100%
 03-development/src/taskq_api/models/validation.py               16      0   100%
 03-development/src/taskq_api/repository/__init__.py              0      0   100%
 03-development/src/taskq_api/repository/key_repo.py             16      0   100%
-03-development/src/taskq_api/repository/orm.py                  43      0   100%
+03-development/src/taskq_api/repository/lease_repo.py           24      0   100%
+03-development/src/taskq_api/repository/orm.py                  44      0   100%
 03-development/src/taskq_api/repository/rate_repo.py            20      0   100%
 03-development/src/taskq_api/repository/result_repo.py          18      0   100%
 03-development/src/taskq_api/repository/schema_state.py         23      0   100%
-03-development/src/taskq_api/repository/session.py              61      0   100%
-03-development/src/taskq_api/repository/task_repo.py            60      0   100%
+03-development/src/taskq_api/repository/session.py              66      0   100%
+03-development/src/taskq_api/repository/task_repo.py            61      0   100%
 03-development/src/taskq_api/service/__init__.py                 0      0   100%
 03-development/src/taskq_api/service/auth.py                    28      0   100%
-03-development/src/taskq_api/service/executor.py               138      0   100%
+03-development/src/taskq_api/service/executor.py               113      0   100%
+03-development/src/taskq_api/service/fence.py                   58      0   100%
 03-development/src/taskq_api/service/health.py                   6      0   100%
+03-development/src/taskq_api/service/job_writes.py              50      0   100%
+03-development/src/taskq_api/service/lease.py                   67      0   100%
 03-development/src/taskq_api/service/metrics.py                 13      0   100%
 03-development/src/taskq_api/service/ratelimit.py               11      0   100%
-03-development/src/taskq_api/service/runner.py                  50      0   100%
+03-development/src/taskq_api/service/runner.py                  55      0   100%
 03-development/src/taskq_api/service/runs.py                    49      0   100%
 03-development/src/taskq_api/service/tasks.py                   37      0   100%
+03-development/src/taskq_api/service/watchdog.py                38      0   100%
 ------------------------------------------------------------------------------------------
-TOTAL                                                         1095      0   100%
+TOTAL                                                         1332      0   100%
 
------------------------------------------------------------------------------------------------- benchmark: 2 tests -----------------------------------------------------------------------------------------------
-Name (time in ms)                                         Min               Max              Mean            StdDev            Median               IQR            Outliers       OPS            Rounds  Iterations
--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-test_nfr01_get_task_p95_under_30ms_with_10k_rows       2.0427 (1.0)      6.3314 (1.66)     2.2503 (1.0)      0.4499 (1.19)     2.1481 (1.0)      0.1405 (1.0)          5;12  444.3893 (1.0)         100           1
-test_nfr01_list_tasks_p95_under_80ms_with_10k_rows     2.5555 (1.25)     3.8172 (1.0)      2.9222 (1.30)     0.3792 (1.0)      2.6821 (1.25)     0.6928 (4.93)         26;0  342.2125 (0.77)        100           1
--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------ benchmark: 2 tests ------------------------------------------------------------------------------------------------
+Name (time in ms)                                         Min                Max              Mean            StdDev            Median               IQR            Outliers       OPS            Rounds  Iterations
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+test_nfr01_get_task_p95_under_30ms_with_10k_rows       2.0645 (1.0)       8.5572 (1.0)      2.2348 (1.0)      0.6461 (1.0)      2.1486 (1.0)      0.0655 (1.0)           1;6  447.4722 (1.0)         100           1
+test_nfr01_list_tasks_p95_under_80ms_with_10k_rows     2.5121 (1.22)     25.1201 (2.94)     3.1568 (1.41)     2.2587 (3.50)     2.7298 (1.27)     0.6462 (9.87)          1;2  316.7807 (0.71)        100           1
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Legend:
   Outliers: 1 Standard Deviation from Mean; 1.5 IQR (InterQuartile Range) from 1st Quartile and 3rd Quartile.
   OPS: Operations Per Second, computed as 1 / Mean
-272 passed, 2 warnings in 24.17s
+298 passed, 3 warnings in 36.12s

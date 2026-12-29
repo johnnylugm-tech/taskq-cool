@@ -40,5 +40,18 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "162768eae7a8f662ab131358abef297d50a1ebefdcf735b750deaa3e3a4d1d8c"
+  "reviewed_sha256": "194faadc12d47f70309ee67be8fad873083bdae6cd8207bf26471bb9d4e43ca1",
+  "change_reviews": [
+    {
+      "from": "162768eae7a8f662ab131358abef297d50a1ebefdcf735b750deaa3e3a4d1d8c",
+      "to": "194faadc12d47f70309ee67be8fad873083bdae6cd8207bf26471bb9d4e43ca1",
+      "reason": "The NFR-03 cross reference is back on TC-FR08-05 and all 126 entries at HEAD are unchanged. The 26 new entries, the counts, fr_tests, TEST_SPEC names and test definitions are all consistent.",
+      "citations": [
+        "TEST_INVENTORY.yaml:378",
+        "TEST_INVENTORY.yaml:474",
+        "TEST_INVENTORY.yaml:832"
+      ],
+      "gaps": []
+    }
+  ]
 }

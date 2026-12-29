@@ -13,7 +13,7 @@ import pytest
 from taskq_api.errors import DatabaseUnavailableError, NotReadyError
 from taskq_api.models.domain import TaskStatus
 from taskq_api.repository.session import make_session_factory, session_scope
-from taskq_api.service import executor as executor_module
+from taskq_api.service import job_writes
 from test_bughunt_executor import ExecutorEnv, _eventually
 
 # More refusals than the attempts a failing write gets.
@@ -22,7 +22,7 @@ OUTAGE = 7
 
 @pytest.fixture
 def env(tmp_path, monkeypatch):
-    monkeypatch.setattr(executor_module, "_RETRY_MAX_DELAY", 0.05)
+    monkeypatch.setattr(job_writes, "_RETRY_MAX_DELAY", 0.05)
     environment = ExecutorEnv(tmp_path)
     yield environment
     environment.dispose()
@@ -156,7 +156,7 @@ def test_cr06_every_wait_is_logged(env, step, caplog, monkeypatch):
     task_id, run_id = env.seed_reserved("true")
     setattr(env.executor, step, Flaky(getattr(env.executor, step), 3))
 
-    with caplog.at_level(logging.WARNING, "taskq_api.service.executor"):
+    with caplog.at_level(logging.WARNING, "taskq_api.service.job_writes"):
         _run_to_end(env, task_id, run_id)
 
     waits = [r.getMessage() for r in caplog.records if "waits for" in r.getMessage()]

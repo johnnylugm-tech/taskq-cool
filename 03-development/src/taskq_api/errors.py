@@ -1,6 +1,6 @@
 """Domain errors with their problem+json metadata. [FR-01]
 
-Citations: 01-requirements/SRS.md#L114-L116; 02-architecture/SAD.md#L249-L258
+Citations: 01-requirements/SRS.md#L114-L116; 02-architecture/SAD.md#L263-L272
 """
 
 # pragma: no error-handling - declarations or pure logic, no I/O to recover
@@ -13,7 +13,7 @@ from http import HTTPStatus
 class ProblemError(Exception):
     """Base class; ``detail`` is a fixed safe string per class. [FR-01]
 
-    Citations: 02-architecture/SAD.md#L262
+    Citations: 02-architecture/SAD.md#L276
     """
 
     status = 500
@@ -59,7 +59,7 @@ class ValidationError(ProblemError):
 class UnauthenticatedError(ProblemError):
     """No accepted credentials. [FR-01]
 
-    Citations: 02-architecture/SAD.md#L252
+    Citations: 02-architecture/SAD.md#L266
     """
 
     status = 401
@@ -71,7 +71,7 @@ class UnauthenticatedError(ProblemError):
 class ForbiddenError(ProblemError):
     """The key's scope is insufficient; says nothing of the resource. [FR-04]
 
-    Citations: SPEC.md#L111-L112; 02-architecture/SAD.md#L249-L258
+    Citations: SPEC.md#L111-L112; 02-architecture/SAD.md#L263-L272
     """
 
     status = 403
@@ -95,7 +95,7 @@ class NotFoundError(ProblemError):
 class ConflictError(ProblemError):
     """Duplicate task name or a run already active. [FR-01] [FR-02]
 
-    Citations: 01-requirements/SRS.md#L115; 02-architecture/SAD.md#L226
+    Citations: 01-requirements/SRS.md#L115; 02-architecture/SAD.md#L237
     """
 
     status = 409
@@ -107,7 +107,7 @@ class ConflictError(ProblemError):
 class RateLimitedError(ProblemError):
     """The key's token bucket is empty. [FR-05]
 
-    Citations: SPEC.md#L118; 02-architecture/SAD.md#L256
+    Citations: SPEC.md#L118; 02-architecture/SAD.md#L270
     """
 
     status = 429
@@ -127,7 +127,7 @@ class RateLimitedError(ProblemError):
 class NotReadyError(ProblemError):
     """A required dependency is unavailable. [FR-05]
 
-    Citations: SPEC.md#L119; 02-architecture/SAD.md#L249-L258
+    Citations: SPEC.md#L119; 02-architecture/SAD.md#L263-L272
     """
 
     status = 503

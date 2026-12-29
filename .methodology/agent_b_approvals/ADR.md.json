@@ -62,7 +62,7 @@
       "category": "nit"
     }
   ],
-  "reviewed_sha256": "5c51625ffb91a9bff01d98e1b47afbcb917d0ddfbd0bb9b40f219df6d4cf7ba1",
+  "reviewed_sha256": "8779f693e2b67a99ebcc3e1e8f54bb7520f734eb327ec2b6f08da36ed0925328",
   "change_reviews": [
     {
       "from": "1cb853115b17c874952b80de4da43843a843f1c8121572a6dc174d892f2f7e4b",
@@ -208,6 +208,17 @@
           "message": "Non-blocking. The number of concurrent releases still has no fixed cap; ADR.md:170 limits them by cause (one per failed commit), not by number. I consider this compatible with SPEC.md:148 because they are not runs and need a request that passed authentication and rate limiting and reached its commit, but it is an interpretation of the SPEC wording."
         }
       ]
+    },
+    {
+      "from": "5c51625ffb91a9bff01d98e1b47afbcb917d0ddfbd0bb9b40f219df6d4cf7ba1",
+      "to": "8779f693e2b67a99ebcc3e1e8f54bb7520f734eb327ec2b6f08da36ed0925328",
+      "reason": "The ADR-014 consequences now record both cases that were missing: commands run unguarded while no watchdog can be started, and the accepted window in which a reused process group id could be killed. Both agree with SAD section 6 and with the code.",
+      "citations": [
+        "02-architecture/adr/ADR.md:362",
+        "02-architecture/SAD.md:630",
+        "03-development/src/taskq_api/service/fence.py:119"
+      ],
+      "gaps": []
     }
   ]
 }

@@ -16,26 +16,36 @@ Contract GREEN must satisfy (SAD sections 2.2, 3.1 and 3.3):
 """
 
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 import signal
 import os
+import runpy
 import subprocess
+import sys
+import threading
 import time
 import uuid
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime, timezone
+from pathlib import Path
 
 import httpx
 import pytest
-from sqlalchemy import create_engine, func, select
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, event, func, select
 
 from taskq_api.app import create_app
 from taskq_api.config import load_settings
+from taskq_api.errors import DatabaseUnavailableError, NotReadyError
 from taskq_api.models.domain import Scope, Task, TaskStatus
 from taskq_api.repository.orm import Base, TaskResultRow, TaskRow
 from taskq_api.repository.result_repo import ResultRepository
 from taskq_api.repository.session import session_scope
-from taskq_api.service import auth
+from taskq_api.repository import session
+from taskq_api import app as app_module
+from taskq_api.service import auth, fence, lease, watchdog
 from taskq_api.service.runner import run_command
+from test_bughunt_executor import ExecutorEnv
 
 WAIT_LIMIT = 10.0
 
@@ -564,3 +574,510 @@ def test_fr08_task_timeout_is_enforced_by_wait_for(spawns, monkeypatch):
 
     assert result.timed_out
     assert limits == [task_timeout]
+
+
+@contextmanager
+def _watchdog():
+    """The watchdog loop on a pipe of this process; yields the line sender."""
+    read_end, write_end = os.pipe()
+    thread = threading.Thread(target=watchdog.main, args=(read_end,), daemon=True)
+    thread.start()
+    closed = []
+
+    def close():
+        if not closed:
+            closed.append(os.close(write_end))
+            thread.join(WAIT_LIMIT)
+
+    try:
+        yield lambda text: os.write(write_end, f"{text}\n".encode()), close
+    finally:
+        close()
+        os.close(read_end)
+
+
+def _sleeper():
+    return subprocess.Popen(["sleep", "30"], start_new_session=True)
+
+
+def test_fr08_watchdog_kills_group_at_its_deadline():
+    seconds_to_deadline = "0.2"
+    child = _sleeper()
+
+    with _watchdog() as (send, _):
+        send(f"{child.pid} {time.monotonic() + float(seconds_to_deadline)}")
+        result_exit_code = child.wait(WAIT_LIMIT)
+
+    assert result_exit_code == -9  # AC-8.5-deadline
+
+
+def test_fr08_watchdog_kills_every_group_when_its_pipe_closes():
+    group_count = "2"
+    children = [_sleeper() for _ in range(int(group_count))]
+
+    with _watchdog() as (send, close):
+        for child in children:
+            send(f"{child.pid} {time.monotonic() + 3600}")
+        close()
+        result_killed_count = [c.wait(WAIT_LIMIT) for c in children].count(-9)
+
+    assert result_killed_count == int(group_count)  # AC-8.5-all-killed
+
+
+def test_fr08_watchdog_leaves_a_forgotten_group_alone():
+    seconds_to_deadline = "3600"
+    child = _sleeper()
+
+    with _watchdog() as (send, close):
+        send(f"{child.pid} {time.monotonic() + float(seconds_to_deadline)}")
+        send(f"{child.pid} -")
+        close()
+        try:
+            child.wait(0.5)
+            result_child_alive = False
+        except subprocess.TimeoutExpired:
+            result_child_alive = True
+    child.kill()
+    child.wait()
+
+    assert result_child_alive == True  # AC-8.5-forgotten  # noqa: E712
+
+
+_SERVER_THAT_DIES = """
+import asyncio, sys, time
+from taskq_api.service import lease, runner
+
+async def main():
+    leases = lease.Leases(None)
+    leases.start()
+    fence = leases.fence("run", time.monotonic())
+    await runner.run_command(sys.argv[1], 60, fence)
+
+asyncio.run(main())
+"""
+
+
+def test_fr08_killed_server_leaves_no_command(tmp_path):
+    script = "sleep 30 & wait"
+    expected_alive = "0"
+    marker = tmp_path / "pid"
+    command = f"sh -c 'echo $$ > {marker}; {script}'"
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(Path(watchdog.__file__).parents[2])
+    server = subprocess.Popen(
+        [sys.executable, "-c", _SERVER_THAT_DIES, command], env=env
+    )
+    deadline = time.monotonic() + WAIT_LIMIT
+    while not (marker.exists() and marker.read_text().strip()):
+        assert time.monotonic() < deadline, "the command never started"
+        time.sleep(0.02)
+    group = int(marker.read_text())
+
+    server.kill()
+    server.wait()
+    deadline = time.monotonic() + WAIT_LIMIT  # start-up has its own
+    while _group_members(group) and time.monotonic() < deadline:
+        time.sleep(0.02)
+    result_live_descendants = len(_group_members(group))
+
+    assert result_live_descendants == int(expected_alive)  # AC-8.5-server-gone
+
+
+@pytest.fixture
+def leased(tmp_path, monkeypatch):
+    monkeypatch.setattr(lease, "RENEW_EVERY", 0.05)
+    monkeypatch.setattr(lease, "FENCE_AFTER", 0.4)
+    environment = ExecutorEnv(tmp_path)
+    yield environment
+    environment.dispose()
+
+
+def _run_until_released(env, task_id, run_id, meanwhile=None):
+    async def scenario():
+        await env.executor.start()
+        env.executor.submit(task_id, run_id)
+        if meanwhile:
+            await meanwhile()
+        await _eventually(lambda: not env.executor._unfinished, "the run to end")
+        await asyncio.sleep(0.1)
+        await env.executor.drain()
+
+    asyncio.run(scenario())
+
+
+def test_fr08_unrenewed_command_is_stopped_and_marked_interrupted(leased, monkeypatch):
+    command = "sleep 30"
+    fence_after = "0.4"
+    expected_state = "interrupted"
+    monkeypatch.setattr(lease, "FENCE_AFTER", float(fence_after))
+
+    def unreachable(self, held):
+        raise NotReadyError
+
+    monkeypatch.setattr(lease.Leases, "_renew", unreachable)
+    task_id, run_id = leased.seed_reserved(command)
+
+    _run_until_released(leased, task_id, run_id)
+    result_task_status = leased.status(task_id)
+    result_result_rows = leased.result_rows(task_id)
+
+    assert result_task_status == expected_state  # AC-8.5-interrupted
+    assert result_result_rows == 1  # AC-8.5-recorded
+
+
+def test_fr08_superseded_run_is_stopped_and_discarded(leased):
+    command = "sleep 30"
+    new_owner = "theirs"
+    task_id, run_id = leased.seed_reserved(command)
+
+    async def another_process_takes_over():
+        await _eventually(
+            lambda: leased.status(task_id) == TaskStatus.RUNNING, "the run to start"
+        )
+        with leased.factory.begin() as session:
+            session.get(TaskRow, task_id).active_run_id = new_owner
+
+    _run_until_released(leased, task_id, run_id, another_process_takes_over)
+    result_active_run = leased.row(task_id).active_run_id
+    result_result_rows = leased.result_rows(task_id)
+
+    assert result_active_run == new_owner  # AC-8.5-owner-kept
+    assert result_result_rows == 0  # AC-8.5-discarded
+
+
+def test_fr08_claim_after_a_database_wait_gets_its_full_deadline(leased, monkeypatch):
+    command = "sleep 0.1"
+    fence_after = "0.4"
+    database_away = "0.6"
+    expected_state = "done"
+    monkeypatch.setattr(lease, "FENCE_AFTER", float(fence_after))
+    monkeypatch.setattr(lease, "RENEW_EVERY", 3600.0)  # no renewal can rescue it
+    task_id, run_id = leased.seed_reserved(command)
+    claim, started = leased.executor._claim, time.monotonic()
+
+    def away_for_a_while(*args):
+        if time.monotonic() - started < float(database_away):
+            raise DatabaseUnavailableError
+        return claim(*args)
+
+    leased.executor._claim = away_for_a_while
+
+    _run_until_released(leased, task_id, run_id)
+    result_task_status = leased.status(task_id)
+
+    assert result_task_status == expected_state  # AC-8.5-late-claim
+
+
+def test_fr08_dead_watchdog_is_replaced(caplog):
+    seconds_overdue = "3600"
+    child = _sleeper()
+
+    async def scenario():
+        leases = lease.Leases(None)
+        leases.start()
+        first = leases.watchdog.process
+        first.kill()
+        first.wait()
+        overdue = time.monotonic() - float(seconds_overdue)
+        leases.fence("run", overdue).attach(child.pid)
+        replaced = leases.watchdog.process.pid != first.pid
+        await leases.stop()
+        return replaced
+
+    result_replaced = asyncio.run(scenario())
+    result_exit_code = child.wait(WAIT_LIMIT)
+
+    assert result_replaced == True  # AC-8.5-replaced  # noqa: E712
+    assert result_exit_code == -9  # AC-8.5-deadline
+    assert "watchdog lost" in caplog.text
+
+
+def test_fr08_watchdog_ignores_a_group_that_already_ended():
+    ended_groups = "1"
+    ended = [_sleeper() for _ in range(int(ended_groups))]
+    for child in ended:
+        child.kill()
+        child.wait()
+    survivor = _sleeper()
+
+    with _watchdog() as (send, _):
+        for child in ended:
+            send(f"{child.pid} {time.monotonic() - 1}")
+        send(f"{survivor.pid} {time.monotonic() + 0.2}")
+        result_survivor_exit = survivor.wait(WAIT_LIMIT)
+
+    assert result_survivor_exit == -9  # AC-8.5-still-watching
+
+
+def _run_as_program():
+    """The watchdog's ``__main__`` on an already closed pipe."""
+    read_end, write_end = os.pipe()
+    os.close(write_end)
+    saved_stdin = os.dup(0)
+    handlers = {s: signal.getsignal(s) for s in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        os.dup2(read_end, 0)
+        runpy.run_path(watchdog.__file__, run_name="__main__")
+    finally:
+        os.dup2(saved_stdin, 0)
+        os.close(saved_stdin)
+        os.close(read_end)
+        for number, handler in handlers.items():
+            signal.signal(number, handler)
+
+
+def test_fr08_watchdog_program_outlives_interrupts_until_its_pipe_closes():
+    signal_count = "2"
+    child = _sleeper()
+    interrupts = [signal.SIGINT, signal.SIGTERM][: int(signal_count)]
+
+    watcher = subprocess.Popen(
+        [sys.executable, "-I", "-S", watchdog.__file__],
+        stdin=subprocess.PIPE,
+        start_new_session=True,
+    )
+
+    os.write(
+        watcher.stdin.fileno(), f"{child.pid} {time.monotonic() + 3600}\n".encode()
+    )
+    time.sleep(0.5)  # let it install its handlers
+    for number in interrupts:
+        watcher.send_signal(number)
+    time.sleep(0.3)
+    result_watcher_alive = watcher.poll() is None
+    watcher.stdin.close()
+    result_exit_code = child.wait(WAIT_LIMIT)
+    watcher.wait(WAIT_LIMIT)
+    _run_as_program()  # in this process too, where coverage can see it
+
+    assert result_watcher_alive == True  # AC-8.5-own-signals  # noqa: E712
+    assert result_exit_code == -9  # AC-8.5-deadline
+
+
+def test_fr08_deleted_task_leaves_its_command_running(leased, tmp_path):
+    command = f"sh -c 'sleep 1.2; touch {tmp_path / 'finished'}'"
+    task_id, run_id = leased.seed_reserved(command)
+
+    async def delete_it():
+        await _eventually(
+            lambda: leased.status(task_id) == TaskStatus.RUNNING, "the run to start"
+        )
+        with session_scope(leased.factory) as uow:
+            assert uow.tasks.delete(task_id)
+
+    _run_until_released(leased, task_id, run_id, delete_it)
+    result_finished = (tmp_path / "finished").exists()
+
+    assert result_finished == True  # AC-8.5-delete  # noqa: E712
+
+
+def test_fr08_renewal_that_failed_is_retried_before_the_deadline(leased, monkeypatch):
+    command = "sleep 2.2"
+    renew_every = "0.6"
+    fence_after = "1.6"
+    database_away = "0.7"
+    expected_state = "done"
+    monkeypatch.setattr(lease, "RENEW_EVERY", float(renew_every))
+    monkeypatch.setattr(lease, "FENCE_AFTER", float(fence_after))
+    renew, begun = lease.Leases._renew, []
+
+    def away_across_two_renewals(self, held):
+        begun.append(time.monotonic())
+        if time.monotonic() - begun[0] < float(database_away):
+            raise NotReadyError
+        return renew(self, held)
+
+    monkeypatch.setattr(lease.Leases, "_renew", away_across_two_renewals)
+    task_id, run_id = leased.seed_reserved(command)
+
+    _run_until_released(leased, task_id, run_id)
+    result_task_status = leased.status(task_id)
+
+    assert result_task_status == expected_state  # AC-8.5-retried
+
+
+def test_fr08_replacement_watchdog_is_told_every_group():
+    group_count = "2"
+    children = [_sleeper() for _ in range(int(group_count))]
+
+    async def scenario():
+        leases = lease.Leases(None)
+        leases.start()
+        later = time.monotonic() + 3600
+        for number, child in enumerate(children):
+            leases.fence(str(number), later).attach(child.pid)
+        leases.watchdog.process.kill()
+        leases.watchdog.process.wait()
+        leases.fence("0", later).attach(children[0].pid)
+        await leases.stop()
+
+    asyncio.run(scenario())
+    result_killed_count = [c.wait(WAIT_LIMIT) for c in children].count(-9)
+
+    assert result_killed_count == int(group_count)  # AC-8.5-all-retold
+
+
+def test_fr08_shipped_lease_times_and_own_renewal_connection(env, monkeypatch):
+    lease_seconds = "30"
+    renew_every = "10"
+    fence_after = "25"
+    network_timeout = "5"
+    bounds, make = [], app_module.make_session_factory
+
+    def recording(db_url, pool_size, *network):
+        bounds.extend(network)
+        return make(db_url, pool_size, *network)
+
+    monkeypatch.setattr(app_module, "make_session_factory", recording)
+    app = env.app(max_concurrent=1)
+
+    with TestClient(app):
+        renewal = app.state.executor._leases._factory
+        result_own_engine = (
+            renewal.kw["bind"] is not (app.state.session_factory.kw["bind"])
+        )
+    result_times = (lease.LEASE_SECONDS, lease.RENEW_EVERY, lease.FENCE_AFTER)
+
+    assert result_times == (  # AC-8.5-times
+        float(lease_seconds),
+        float(renew_every),
+        float(fence_after),
+    )
+    assert result_own_engine == True  # AC-8.5-own-connection  # noqa: E712
+    assert bounds == [float(network_timeout)]  # AC-8.5-renewal-bounded
+
+
+def test_fr08_watchdog_that_dies_during_an_outage_is_replaced(leased, monkeypatch):
+    command = "sleep 30"
+    fence_after = "0.6"
+    expected_state = "interrupted"
+    monkeypatch.setattr(lease, "FENCE_AFTER", float(fence_after))
+
+    def unreachable(self, held):
+        raise NotReadyError
+
+    monkeypatch.setattr(lease.Leases, "_renew", unreachable)
+    task_id, run_id = leased.seed_reserved(command)
+
+    async def lose_the_watchdog():
+        await _eventually(
+            lambda: leased.status(task_id) == TaskStatus.RUNNING, "the run to start"
+        )
+        leased.executor._leases.watchdog.process.kill()
+
+    _run_until_released(leased, task_id, run_id, lose_the_watchdog)
+    result_task_status = leased.status(task_id)
+
+    assert result_task_status == expected_state  # AC-8.5-interrupted
+
+
+def test_fr08_renewal_connection_is_bounded_on_postgresql(monkeypatch):
+    db_url = "postgresql+pg8000://u:p@db.invalid/taskq"
+    network_timeout = "5.0"
+    seen = {}
+    real = session.create_engine
+
+    def recording(url, **options):
+        seen.update(options)
+        return real(url, **options)
+
+    monkeypatch.setattr(session, "create_engine", recording)
+
+    session.make_session_factory(db_url, 1, float(network_timeout))
+    result_connect_timeout = seen["connect_args"]["timeout"]
+
+    assert result_connect_timeout == float(network_timeout)  # AC-8.5-bounded
+
+
+def test_fr08_renewal_cost_does_not_grow_with_the_backlog(leased):
+    backlog = "300"
+    statement_limit = "4"
+    held = [leased.seed_reserved("true")[::-1] for _ in range(int(backlog))]
+    leases = leased.executor._leases
+    statements = []
+
+    def record(connection, cursor, statement, *rest):
+        statements.append(statement)
+
+    event.listen(leased.factory.kw["bind"], "before_cursor_execute", record)
+    leases._factory = leased.factory
+    answers = leases._renew(held)
+    result_renewed = list(answers.values()).count(True)
+    result_statement_count = len(statements)
+
+    assert result_renewed == int(backlog)  # AC-8.5-all-renewed
+    assert result_statement_count <= int(statement_limit)  # AC-8.5-set-based
+
+
+def test_fr08_backlog_is_renewed_in_batches_running_commands_first(leased, monkeypatch):
+    command = "sleep 0.5"
+    batch_size = "2"
+    queued_count = "3"
+    monkeypatch.setattr(lease, "RENEW_BATCH", int(batch_size))
+    renew, batches = lease.Leases._renew, []
+
+    def recording(self, batch):
+        batches.append([run for run, _ in batch])
+        return renew(self, batch)
+
+    monkeypatch.setattr(lease.Leases, "_renew", recording)
+    queued = [leased.seed_reserved("true") for _ in range(int(queued_count))]
+    task_id, run_id = leased.seed_reserved(command)
+    for queued_task, queued_run in queued:  # held, waiting for a worker
+        leased.executor._leases.held[queued_run] = queued_task
+
+    _run_until_released(leased, task_id, run_id)
+    result_largest_batch = max(len(batch) for batch in batches)
+    result_first_renewed = batches[0][0]
+
+    assert result_largest_batch == int(batch_size)  # AC-8.5-batched
+    assert result_first_renewed == run_id  # AC-8.5-running-first
+
+
+def test_fr08_renewal_goes_on_when_no_watchdog_can_be_started(leased, caplog):
+    attempts = "1"
+    command = "true"
+    held = [leased.seed_reserved(command)[::-1]]
+    leases = leased.executor._leases
+    leases._factory = leased.factory
+
+    class Unstartable:
+        fences: dict = {}
+
+        def revive(self):
+            raise OSError("no more processes")
+
+    leases.watchdog, leases.held = Unstartable(), dict(held)
+
+    async def one_round():
+        leases._thread = ThreadPoolExecutor(int(attempts))
+        return await leases._renew_held()
+
+    result_complete = asyncio.run(one_round())
+
+    assert result_complete == True  # AC-8.5-still-renews  # noqa: E712
+    assert "cannot start a watchdog" in caplog.text
+
+
+def test_fr08_command_keeps_its_result_without_a_watchdog(leased, monkeypatch):
+    command = "sleep 0.3"
+    expected_state = "done"
+    task_id, run_id = leased.seed_reserved(command)
+
+    def cannot_start(self):
+        raise OSError("no more processes")
+
+    async def lose_the_watchdog():
+        await _eventually(
+            lambda: leased.status(task_id) == TaskStatus.RUNNING, "the run to start"
+        )
+        monkeypatch.setattr(fence.Watchdog, "_spawn", cannot_start)
+        leased.executor._leases.watchdog.process.kill()
+        leased.executor._leases.watchdog.process.wait()
+
+    _run_until_released(leased, task_id, run_id, lose_the_watchdog)
+    result_task_status = leased.status(task_id)
+    result_result_rows = leased.result_rows(task_id)
+
+    assert result_task_status == expected_state  # AC-8.5-unguarded-result
+    assert result_result_rows == 1  # AC-8.5-recorded
