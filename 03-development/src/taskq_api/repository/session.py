@@ -1,6 +1,6 @@
 """Engine and transaction boundary. [FR-01] [FR-06]
 
-Citations: 02-architecture/SAD.md#L130; 02-architecture/SAD.md#L164
+Citations: 02-architecture/SAD.md#L131; 02-architecture/SAD.md#L166
 """
 
 from collections.abc import Iterator
@@ -27,13 +27,13 @@ _NO_SYNC_COMMIT = text("PRAGMA synchronous=NORMAL")
 class UnitOfWork:
     """Repositories sharing one transaction. [FR-01] [FR-02] [FR-03] [FR-05]
 
-    Citations: SPEC.md#L98; 02-architecture/SAD.md#L164
+    Citations: SPEC.md#L98; 02-architecture/SAD.md#L166
     """
 
     def __init__(self, session: Session) -> None:
         """Expose repositories over ``session``. [FR-01]
 
-        Citations: 02-architecture/SAD.md#L164
+        Citations: 02-architecture/SAD.md#L166
         """
         self.tasks = TaskRepository(session)
         self.leases = LeaseRepository(session)
@@ -72,7 +72,7 @@ def make_session_factory(
     request commits). ``network_timeout`` bounds each wait on a PostgreSQL
     socket, so a connection that stops answering is replaced.
 
-    Citations: SPEC.md#L128; 02-architecture/SAD.md#L130
+    Citations: SPEC.md#L128; 02-architecture/SAD.md#L131
     """
     options = {}
     if network_timeout and make_url(db_url).get_driver_name() == "pg8000":
@@ -87,7 +87,7 @@ def make_session_factory(
 class RequestSession:
     """The one ``Session`` of an API request, used for its transactions. [FR-06]
 
-    Citations: SPEC.md#L125; 02-architecture/SAD.md#L164
+    Citations: SPEC.md#L125; 02-architecture/SAD.md#L166
     """
 
     def __init__(self, session: Session) -> None:
@@ -103,7 +103,7 @@ class RequestSession:
         ``pg8000`` reports a server's refusal as ``ProgrammingError``, the class
         it also uses for a wrong statement, so the two are told apart by phase.
 
-        Citations: SPEC.md#L343; 02-architecture/SAD.md#L274
+        Citations: SPEC.md#L343; 02-architecture/SAD.md#L276
         """
         try:
             self._session.connection()
@@ -117,8 +117,8 @@ class RequestSession:
         Connection failures surface as ``NotReadyError``. With ``durable=False``
         a SQLite commit does not wait for the disk: a power loss may drop it.
 
-        Citations: 01-requirements/SRS.md#L110; 02-architecture/SAD.md#L209;
-        02-architecture/SAD.md#L274
+        Citations: 01-requirements/SRS.md#L110; 02-architecture/SAD.md#L211;
+        02-architecture/SAD.md#L276
         """
         try:
             with self._session.begin():
@@ -134,7 +134,7 @@ class RequestSession:
 def request_session(factory: SessionFactory) -> Iterator[RequestSession]:
     """Open one ``Session`` and close it on exit. [FR-06]
 
-    Citations: SPEC.md#L125; 02-architecture/SAD.md#L164
+    Citations: SPEC.md#L125; 02-architecture/SAD.md#L166
     """
     with factory() as session:
         yield RequestSession(session)
@@ -144,7 +144,7 @@ def request_session(factory: SessionFactory) -> Iterator[RequestSession]:
 def session_scope(factory: SessionFactory) -> Iterator[UnitOfWork]:
     """One transaction on its own ``Session``, outside a request. [FR-06]
 
-    Citations: SPEC.md#L125; 02-architecture/SAD.md#L164
+    Citations: SPEC.md#L125; 02-architecture/SAD.md#L166
     """
     with request_session(factory) as session, session.transaction() as uow:
         yield uow

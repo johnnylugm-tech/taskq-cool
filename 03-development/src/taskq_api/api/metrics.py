@@ -1,6 +1,6 @@
 """Metrics route. [FR-09]
 
-Citations: SPEC.md#L158; 02-architecture/SAD.md#L117
+Citations: SPEC.md#L158; 02-architecture/SAD.md#L118
 """
 
 # pragma: no error-handling - errors propagate to the handlers in api/problems.py

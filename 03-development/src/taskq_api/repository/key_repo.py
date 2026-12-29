@@ -1,6 +1,6 @@
 """API key lookup and insert. [FR-03]
 
-Citations: SPEC.md#L101-L107; 02-architecture/SAD.md#L134
+Citations: SPEC.md#L101-L107; 02-architecture/SAD.md#L136
 """
 
 # pragma: no error-handling - database errors surface at RequestSession.transaction
@@ -17,7 +17,7 @@ from taskq_api.repository.orm import ApiKeyRow
 def _to_api_key(row: ApiKeyRow) -> ApiKey:
     """Convert a stored row to the domain type. [FR-03]
 
-    Citations: 02-architecture/SAD.md#L134
+    Citations: 02-architecture/SAD.md#L136
     """
     return ApiKey(
         id=row.id,
@@ -31,13 +31,13 @@ def _to_api_key(row: ApiKeyRow) -> ApiKey:
 class KeyRepository:
     """``api_keys`` access bound to one session. [FR-03]
 
-    Citations: 02-architecture/SAD.md#L134
+    Citations: 02-architecture/SAD.md#L136
     """
 
     def __init__(self, session: Session) -> None:
         """Bind to the unit of work's session. [FR-03]
 
-        Citations: 02-architecture/SAD.md#L164
+        Citations: 02-architecture/SAD.md#L166
         """
         self._session = session
 
@@ -51,7 +51,7 @@ class KeyRepository:
     def find_by_hash(self, key_hash: str) -> ApiKey | None:
         """Fetch the key with this digest, revoked or not. [FR-03]
 
-        Citations: SPEC.md#L104; 02-architecture/SAD.md#L199
+        Citations: SPEC.md#L104; 02-architecture/SAD.md#L201
         """
         statement = select(ApiKeyRow).where(ApiKeyRow.key_hash == key_hash)
         row = self._session.scalar(statement)

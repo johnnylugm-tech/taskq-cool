@@ -1,6 +1,6 @@
 """Request and response models. [FR-01]
 
-Citations: 01-requirements/SRS.md#L106; 02-architecture/SAD.md#L113
+Citations: 01-requirements/SRS.md#L106; 02-architecture/SAD.md#L114
 """
 
 # pragma: no error-handling - declarations or pure logic, no I/O to recover
@@ -102,7 +102,7 @@ class RunList(BaseModel):
 class LatencyOut(BaseModel):
     """Run latency quantiles; null until a run has finished. [FR-09]
 
-    Citations: SPEC.md#L158; 02-architecture/SAD.md#L315
+    Citations: SPEC.md#L158; 02-architecture/SAD.md#L317
     """
 
     p50: int | None
@@ -113,7 +113,7 @@ class LatencyOut(BaseModel):
 class MetricsOut(BaseModel):
     """Body of ``GET /v1/metrics``. [FR-09]
 
-    Citations: SPEC.md#L158; 02-architecture/SAD.md#L113
+    Citations: SPEC.md#L158; 02-architecture/SAD.md#L114
     """
 
     task_counts: dict[TaskStatus, int]

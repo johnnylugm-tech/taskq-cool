@@ -1,6 +1,6 @@
 """Token bucket arithmetic. [FR-05]
 
-Citations: SPEC.md#L117-L119; 02-architecture/SAD.md#L127
+Citations: SPEC.md#L117-L119; 02-architecture/SAD.md#L128
 """
 
 # pragma: no error-handling - database errors surface at RequestSession.transaction
@@ -20,7 +20,7 @@ def consume_token(
 ) -> float:
     """Take one token; return 0, or the seconds to wait when empty. [FR-05]
 
-    Citations: SPEC.md#L117-L119; 02-architecture/SAD.md#L214-L215
+    Citations: SPEC.md#L117-L119; 02-architecture/SAD.md#L216-L217
     """
     tokens, updated_at = uow.rates.lock(key_id, burst, now)
     # A caller that waited for the lock may hold an older clock reading.

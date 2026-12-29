@@ -1,6 +1,6 @@
 """Application factory. [FR-01]
 
-Citations: 02-architecture/SAD.md#L105
+Citations: 02-architecture/SAD.md#L106
 """
 
 # pragma: no error-handling - wiring only; a startup failure must propagate
@@ -32,8 +32,8 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app(settings: Settings) -> FastAPI:
     """Wire routers, handlers, logging, database and executor. [FR-01] [FR-02] [FR-08] [FR-09] [FR-10]
 
-    Citations: SPEC.md#L147-L148; SPEC.md#L152-L168; 02-architecture/SAD.md#L105;
-    02-architecture/SAD.md#L167
+    Citations: SPEC.md#L147-L148; SPEC.md#L152-L168; 02-architecture/SAD.md#L106;
+    02-architecture/SAD.md#L169
     """
     logging_setup.configure(settings.log_level, settings.log_format)
     app = FastAPI(title="taskq-api", lifespan=_lifespan)

@@ -1,6 +1,6 @@
 """Task execution routes. [FR-02]
 
-Citations: SPEC.md#L95-L99; 02-architecture/SAD.md#L115
+Citations: SPEC.md#L95-L99; 02-architecture/SAD.md#L116
 """
 
 # pragma: no error-handling - errors propagate to the handlers in api/problems.py

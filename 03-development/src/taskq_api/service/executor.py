@@ -1,6 +1,6 @@
 """Queue and fixed worker pool that carries out accepted runs. [FR-02] [FR-08]
 
-Citations: SPEC.md#L145-L150; 02-architecture/SAD.md#L237-L248
+Citations: SPEC.md#L145-L150; 02-architecture/SAD.md#L239-L250
 """
 
 import asyncio
@@ -42,7 +42,7 @@ def _status_of(result: RunResult) -> TaskStatus:
 class Executor(JobWrites):
     """Bounded workers inside one task group. [FR-02] [FR-08]
 
-    Citations: SPEC.md#L147-L148; 02-architecture/SAD.md#L244
+    Citations: SPEC.md#L147-L148; 02-architecture/SAD.md#L246
     """
 
     def __init__(
@@ -55,7 +55,7 @@ class Executor(JobWrites):
     ) -> None:
         """Remember the settings; nothing runs until ``start``. [FR-02] [FR-08]
 
-        Citations: 02-architecture/SAD.md#L167
+        Citations: 02-architecture/SAD.md#L169
         """
         self._factory = session_factory
         self._timeout = task_timeout
@@ -66,7 +66,7 @@ class Executor(JobWrites):
     async def start(self) -> None:
         """Create the queue and workers on the running loop. [FR-02] [FR-08]
 
-        Citations: 02-architecture/SAD.md#L244
+        Citations: 02-architecture/SAD.md#L246
         """
         self._queue: asyncio.Queue[tuple[str, str]] = asyncio.Queue()
         # Accepted runs that have not finished, as run id -> task id.
@@ -85,7 +85,7 @@ class Executor(JobWrites):
         their children) and marks what is left ``interrupted``. Calling it
         again after it has finished does nothing.
 
-        Citations: SPEC.md#L147; 02-architecture/SAD.md#L248
+        Citations: SPEC.md#L147; 02-architecture/SAD.md#L250
         """
         self._draining = True
         if self._serving.done():
@@ -109,7 +109,7 @@ class Executor(JobWrites):
     def submit(self, task_id: str, run_id: str) -> None:
         """Queue a reserved run; refused once draining. [FR-02] [FR-08]
 
-        Citations: 02-architecture/SAD.md#L244; 02-architecture/SAD.md#L248
+        Citations: 02-architecture/SAD.md#L246; 02-architecture/SAD.md#L250
         """
         if self._draining:
             raise NotReadyError
@@ -125,7 +125,7 @@ class Executor(JobWrites):
         needs no worker, so accepted runs are not held back. Refused once
         draining.
 
-        Citations: 02-architecture/SAD.md#L237
+        Citations: 02-architecture/SAD.md#L239
         """
         if self._draining:
             raise NotReadyError

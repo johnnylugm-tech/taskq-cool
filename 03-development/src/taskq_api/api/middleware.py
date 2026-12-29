@@ -1,6 +1,6 @@
 """Correlation id and CORS middleware. [FR-10] [NFR-02]
 
-Citations: SPEC.md#L162-L168; 02-architecture/SAD.md#L111
+Citations: SPEC.md#L162-L168; 02-architecture/SAD.md#L112
 """
 
 # pragma: no error-handling - errors propagate to the handlers in api/problems.py
@@ -22,7 +22,7 @@ def add_cors(app: Starlette, origins: tuple[str, ...]) -> None:
 
     With no origin nothing is installed, so no response grants access.
 
-    Citations: SPEC.md#L298; 02-architecture/SAD.md#L111
+    Citations: SPEC.md#L298; 02-architecture/SAD.md#L112
     """
     if origins:
         app.add_middleware(
@@ -36,13 +36,13 @@ def add_cors(app: Starlette, origins: tuple[str, ...]) -> None:
 class CorrelationIdMiddleware:
     """Give each HTTP request a new id, in its state, logs and response. [FR-10]
 
-    Citations: SPEC.md#L162-L168; 02-architecture/SAD.md#L111
+    Citations: SPEC.md#L162-L168; 02-architecture/SAD.md#L112
     """
 
     def __init__(self, app: ASGIApp) -> None:
         """Wrap ``app``. [FR-10]
 
-        Citations: 02-architecture/SAD.md#L111
+        Citations: 02-architecture/SAD.md#L112
         """
         self.app = app
 

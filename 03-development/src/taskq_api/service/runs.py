@@ -1,6 +1,6 @@
 """Accept a run and list run history. [FR-02]
 
-Citations: SPEC.md#L95-L99; 02-architecture/SAD.md#L119; 02-architecture/SAD.md#L237
+Citations: SPEC.md#L95-L99; 02-architecture/SAD.md#L120; 02-architecture/SAD.md#L239
 """
 
 import asyncio
@@ -53,8 +53,8 @@ async def run_task(transaction: Transaction, executor: Executor, task_id: str) -
     A run refused during drain is marked ``interrupted`` before the error. A
     reservation whose commit was not confirmed is released, not run.
 
-    Citations: SPEC.md#L95; SPEC.md#L147; 02-architecture/SAD.md#L237;
-    02-architecture/SAD.md#L248
+    Citations: SPEC.md#L95; SPEC.md#L147; 02-architecture/SAD.md#L239;
+    02-architecture/SAD.md#L250
     """
     run_id = str(uuid.uuid4())
     try:

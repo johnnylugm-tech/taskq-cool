@@ -1,6 +1,6 @@
 """Task queries and keyset pagination. [FR-01]
 
-Citations: 01-requirements/SRS.md#L106-L118; 02-architecture/SAD.md#L254-L258
+Citations: 01-requirements/SRS.md#L106-L118; 02-architecture/SAD.md#L256-L260
 """
 
 from datetime import datetime
@@ -39,20 +39,20 @@ def _to_row(task: Task) -> TaskRow:
 class TaskRepository:
     """Task persistence bound to one session. [FR-01]
 
-    Citations: 02-architecture/SAD.md#L132
+    Citations: 02-architecture/SAD.md#L133
     """
 
     def __init__(self, session: Session) -> None:
         """Bind to the unit of work's session. [FR-01]
 
-        Citations: 02-architecture/SAD.md#L164
+        Citations: 02-architecture/SAD.md#L166
         """
         self._session = session
 
     def add(self, task: Task) -> None:
         """Insert a task; a duplicate name is a conflict. [FR-01]
 
-        Citations: 01-requirements/SRS.md#L115; 02-architecture/SAD.md#L274
+        Citations: 01-requirements/SRS.md#L115; 02-architecture/SAD.md#L276
         """
         self._session.add(_to_row(task))
         try:
@@ -91,7 +91,7 @@ class TaskRepository:
 
         The task row is locked first. Returns False for an unknown id.
 
-        Citations: 01-requirements/SRS.md#L110; 02-architecture/SAD.md#L241
+        Citations: 01-requirements/SRS.md#L110; 02-architecture/SAD.md#L243
         """
         locked = select(TaskRow.id).where(TaskRow.id == task_id).with_for_update()
         if self._session.scalar(locked) is None:
@@ -108,7 +108,7 @@ class TaskRepository:
         One conditional update, so concurrent requests cannot both win. A
         reservation whose lease ran out no longer holds the task.
 
-        Citations: 02-architecture/SAD.md#L237
+        Citations: 02-architecture/SAD.md#L239
         """
         return self._transition(
             task_id,
@@ -126,7 +126,7 @@ class TaskRepository:
 
         Returns None when the reservation no longer holds.
 
-        Citations: SPEC.md#L97; 02-architecture/SAD.md#L238
+        Citations: SPEC.md#L97; 02-architecture/SAD.md#L240
         """
         claimed = self._transition(
             task_id,
@@ -140,7 +140,7 @@ class TaskRepository:
     def finish(self, task_id: str, run_id: str, status: TaskStatus) -> bool:
         """Set the final status and release the reservation. [FR-02]
 
-        Citations: SPEC.md#L97; 02-architecture/SAD.md#L238
+        Citations: SPEC.md#L97; 02-architecture/SAD.md#L240
         """
         return self._transition(
             task_id,
@@ -158,7 +158,7 @@ class TaskRepository:
         writer whose connection broke can keep it for hours. Raises
         ``NotReadyError`` then, to be tried again.
 
-        Citations: 02-architecture/SAD.md#L237; 02-architecture/SAD.md#L248
+        Citations: 02-architecture/SAD.md#L239; 02-architecture/SAD.md#L250
         """
         row = select(TaskRow.id).where(TaskRow.id == task_id)
         if self._session.scalar(row.with_for_update(skip_locked=True)) is not None:

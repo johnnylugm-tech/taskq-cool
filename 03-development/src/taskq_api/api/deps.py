@@ -1,6 +1,6 @@
 """Authorization gate and unit-of-work provider. [FR-01] [FR-03] [FR-04] [FR-05]
 
-Citations: 02-architecture/SAD.md#L110; 02-architecture/SAD.md#L213
+Citations: 02-architecture/SAD.md#L111; 02-architecture/SAD.md#L215
 """
 
 # pragma: no error-handling - errors propagate to the handlers in api/problems.py
@@ -24,7 +24,7 @@ _api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 def get_session(request: Request) -> Iterator[RequestSession]:
     """Provide the request's one ``Session``; FastAPI caches it. [FR-06]
 
-    Citations: SPEC.md#L125; 02-architecture/SAD.md#L164
+    Citations: SPEC.md#L125; 02-architecture/SAD.md#L166
     """
     with request_session(request.app.state.session_factory) as session:
         yield session
@@ -40,7 +40,7 @@ def _admit(request: Request, session: RequestSession, api_key: str | None) -> Ap
     Fails closed: without the database nothing is admitted. The commit does not
     wait for the disk (NFR-01); a power loss may refund the last tokens.
 
-    Citations: SPEC.md#L117-L119; 02-architecture/SAD.md#L213
+    Citations: SPEC.md#L117-L119; 02-architecture/SAD.md#L215
     """
     settings = request.app.state.settings
     with session.transaction(durable=False) as uow:
@@ -69,8 +69,8 @@ def authorize(
     The single authorization gate. It runs in its own short transaction,
     before any resource lookup, and denies a route that declares no scope.
 
-    Citations: SPEC.md#L103-L106; SPEC.md#L111-L113; 02-architecture/SAD.md#L164;
-    02-architecture/SAD.md#L213; SPEC.md#L117-L119
+    Citations: SPEC.md#L103-L106; SPEC.md#L111-L113; 02-architecture/SAD.md#L166;
+    02-architecture/SAD.md#L215; SPEC.md#L117-L119
     """
     key = _admit(request, session, api_key)
     if not security_scopes.scopes:
@@ -82,7 +82,7 @@ def authorize(
 def requires(scope: Scope) -> params.Security:
     """Declare the scope a route needs, enforced by ``authorize``. [FR-04]
 
-    Citations: SPEC.md#L111-L113; 02-architecture/SAD.md#L213
+    Citations: SPEC.md#L111-L113; 02-architecture/SAD.md#L215
     """
     return Security(authorize, scopes=[scope.value])
 
@@ -90,7 +90,7 @@ def requires(scope: Scope) -> params.Security:
 def get_uow(session: CurrentSession) -> Iterator[UnitOfWork]:
     """Provide the request's business transaction. [FR-01]
 
-    Citations: 02-architecture/SAD.md#L164; 02-architecture/SAD.md#L209
+    Citations: 02-architecture/SAD.md#L166; 02-architecture/SAD.md#L211
     """
     with session.transaction() as uow:
         yield uow

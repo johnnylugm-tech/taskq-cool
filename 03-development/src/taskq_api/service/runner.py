@@ -1,6 +1,6 @@
 """Run one command and keep bounded, redacted output tails. [FR-02] [FR-08]
 
-Citations: SPEC.md#L96; SPEC.md#L149-L150; 02-architecture/SAD.md#L245-L246
+Citations: SPEC.md#L96; SPEC.md#L149-L150; 02-architecture/SAD.md#L247-L248
 """
 
 import asyncio
@@ -78,7 +78,7 @@ async def run_command(
     On timeout or cancellation the process group is killed and reaped;
     cancellation propagates. ``fence`` puts the group under the watchdog.
 
-    Citations: SPEC.md#L96; SPEC.md#L149-L150; 02-architecture/SAD.md#L245-L246
+    Citations: SPEC.md#L96; SPEC.md#L149-L150; 02-architecture/SAD.md#L247-L248
     """
     started = time.monotonic()
     process = await _spawn(command)

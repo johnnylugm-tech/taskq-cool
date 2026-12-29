@@ -1,6 +1,6 @@
 """API key creation, verification and scope rules. [FR-03] [FR-04]
 
-Citations: SPEC.md#L101-L113; 02-architecture/SAD.md#L126
+Citations: SPEC.md#L101-L113; 02-architecture/SAD.md#L127
 """
 
 # pragma: no error-handling - database errors surface at RequestSession.transaction
@@ -44,7 +44,7 @@ def create_key(uow: UnitOfWork, scope: Scope | str) -> str:
 def authenticate(uow: UnitOfWork, presented: str | None) -> ApiKey:
     """Return the known, unrevoked key for ``presented``, else raise. [FR-03]
 
-    Citations: SPEC.md#L103-L106; 02-architecture/SAD.md#L266
+    Citations: SPEC.md#L103-L106; 02-architecture/SAD.md#L268
     """
     if presented is None:
         raise UnauthenticatedError

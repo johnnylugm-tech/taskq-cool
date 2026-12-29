@@ -1,6 +1,6 @@
 """Operational metrics. [FR-09]
 
-Citations: SPEC.md#L158; 02-architecture/SAD.md#L129; 02-architecture/SAD.md#L315
+Citations: SPEC.md#L158; 02-architecture/SAD.md#L130; 02-architecture/SAD.md#L317
 """
 
 # pragma: no error-handling - database errors surface at RequestSession.transaction
@@ -25,7 +25,7 @@ def _nearest_rank(ordered: list[int], percent: int) -> int | None:
 def collect_metrics(uow: UnitOfWork) -> dict[str, Any]:
     """Gather task counts, run latency quantiles and rejections. [FR-09]
 
-    Citations: SPEC.md#L158; 02-architecture/SAD.md#L315
+    Citations: SPEC.md#L158; 02-architecture/SAD.md#L317
     """
     counts = uow.tasks.count_by_status()
     durations = uow.results.durations()

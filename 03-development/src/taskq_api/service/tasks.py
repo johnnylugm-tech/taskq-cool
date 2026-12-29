@@ -1,6 +1,6 @@
 """Task use cases and cursor encoding. [FR-01]
 
-Citations: 01-requirements/SRS.md#L106-L118; 02-architecture/SAD.md#L118
+Citations: 01-requirements/SRS.md#L106-L118; 02-architecture/SAD.md#L119
 """
 
 import base64

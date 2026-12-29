@@ -1,6 +1,6 @@
 """v2: tags and unique task names. [FR-07]
 
-Citations: SPEC.md#L137; 02-architecture/SAD.md#L141
+Citations: SPEC.md#L137; 02-architecture/SAD.md#L143
 """
 
 # pragma: no error-handling - a failed step must raise so Alembic rolls it back

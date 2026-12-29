@@ -1,6 +1,6 @@
 """SQLAlchemy table mappings. [FR-01]
 
-Citations: 02-architecture/SAD.md#L131; 02-architecture/SAD.md#L254-L258
+Citations: 02-architecture/SAD.md#L132; 02-architecture/SAD.md#L256-L260
 """
 
 # pragma: no error-handling - declarations or pure logic, no I/O to recover
@@ -14,7 +14,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 class Base(DeclarativeBase):
     """Declarative base. [FR-01]
 
-    Citations: 02-architecture/SAD.md#L131
+    Citations: 02-architecture/SAD.md#L132
     """
 
 
@@ -59,7 +59,7 @@ class TaskResultRow(Base):
 class TagRow(Base):
     """``tags`` table. [FR-01]
 
-    Citations: 02-architecture/SAD.md#L141
+    Citations: 02-architecture/SAD.md#L143
     """
 
     __tablename__ = "tags"
@@ -71,7 +71,7 @@ class TagRow(Base):
 class TaskTagRow(Base):
     """``task_tags`` link table. [FR-01]
 
-    Citations: 02-architecture/SAD.md#L141
+    Citations: 02-architecture/SAD.md#L143
     """
 
     __tablename__ = "task_tags"
@@ -83,7 +83,7 @@ class TaskTagRow(Base):
 class ApiKeyRow(Base):
     """``api_keys`` table; the plaintext key is never stored. [FR-03]
 
-    Citations: SPEC.md#L104; SPEC.md#L106; 02-architecture/SAD.md#L255
+    Citations: SPEC.md#L104; SPEC.md#L106; 02-architecture/SAD.md#L257
     """
 
     __tablename__ = "api_keys"
@@ -98,7 +98,7 @@ class ApiKeyRow(Base):
 class RateBucketRow(Base):
     """``rate_buckets`` table, one token bucket per API key. [FR-05]
 
-    Citations: SPEC.md#L119; SPEC.md#L313; 02-architecture/SAD.md#L215
+    Citations: SPEC.md#L119; SPEC.md#L313; 02-architecture/SAD.md#L217
     """
 
     __tablename__ = "rate_buckets"

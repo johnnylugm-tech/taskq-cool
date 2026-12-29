@@ -1,7 +1,7 @@
 """Map every error to problem+json. [FR-01] [FR-10]
 
 Citations: SPEC.md#L162-L168; 01-requirements/SRS.md#L114-L116;
-02-architecture/SAD.md#L112; 02-architecture/SAD.md#L276
+02-architecture/SAD.md#L113; 02-architecture/SAD.md#L278
 """
 
 # pragma: no error-handling - these functions are the error handlers
@@ -26,7 +26,7 @@ def problem_response(
 ) -> JSONResponse:
     """Build the RFC 7807 response for ``error`` and log its id. [FR-10]
 
-    Citations: SPEC.md#L162-L168; 02-architecture/SAD.md#L276
+    Citations: SPEC.md#L162-L168; 02-architecture/SAD.md#L278
     """
     correlation_id = request.state.correlation_id
     body = {
@@ -74,8 +74,8 @@ async def _handle_unexpected(request: Request, exc: Exception) -> JSONResponse:
 def register_handlers(app: FastAPI) -> None:
     """Install the problem+json exception handlers. [FR-01] [FR-10]
 
-    Citations: SPEC.md#L162-L168; 02-architecture/SAD.md#L112;
-    02-architecture/SAD.md#L276
+    Citations: SPEC.md#L162-L168; 02-architecture/SAD.md#L113;
+    02-architecture/SAD.md#L278
     """
     app.exception_handler(ProblemError)(_handle_problem)
     app.exception_handler(RequestValidationError)(_handle_validation)

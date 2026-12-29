@@ -1,6 +1,6 @@
 """v1: ``tasks``, ``api_keys`` and ``rate_buckets``. [FR-07]
 
-Citations: SPEC.md#L136; 02-architecture/SAD.md#L140; 02-architecture/SAD.md#L255
+Citations: SPEC.md#L136; 02-architecture/SAD.md#L142; 02-architecture/SAD.md#L257
 """
 
 # pragma: no error-handling - a failed step must raise so Alembic rolls it back
@@ -17,7 +17,7 @@ depends_on = None
 def upgrade() -> None:
     """Create the initial tables and their indexes. [FR-07]
 
-    Citations: SPEC.md#L136; 02-architecture/SAD.md#L255
+    Citations: SPEC.md#L136; 02-architecture/SAD.md#L257
     """
     op.create_table(
         "tasks",

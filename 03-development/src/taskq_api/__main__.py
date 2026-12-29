@@ -1,6 +1,6 @@
 """Management CLI composition root. [FR-03] [FR-07] [FR-09]
 
-Citations: SPEC.md#L54; SPEC.md#L105; 02-architecture/SAD.md#L106; 02-architecture/SAD.md#L317
+Citations: SPEC.md#L54; SPEC.md#L105; 02-architecture/SAD.md#L107; 02-architecture/SAD.md#L319
 """
 
 import argparse
@@ -26,7 +26,7 @@ def _session_factory() -> SessionFactory:
 def _migrate(args: argparse.Namespace) -> int:
     """Upgrade the database to the newest revision. [FR-07]
 
-    Citations: 02-architecture/SAD.md#L317
+    Citations: 02-architecture/SAD.md#L319
     """
     schema_state.upgrade_head()
     return 0
@@ -48,7 +48,7 @@ def _create_key(args: argparse.Namespace) -> int:
 def _healthcheck(args: argparse.Namespace) -> int:
     """Run the readiness check; 1 and the reason when it fails. [FR-09]
 
-    Citations: SPEC.md#L54; SPEC.md#L157; 02-architecture/SAD.md#L317
+    Citations: SPEC.md#L54; SPEC.md#L157; 02-architecture/SAD.md#L319
     """
     factory = _session_factory()
     try:
@@ -77,7 +77,7 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     """Run ``migrate``, ``key create`` or ``healthcheck``. [FR-03] [FR-07] [FR-09]
 
-    Citations: SPEC.md#L105; 02-architecture/SAD.md#L317
+    Citations: SPEC.md#L105; 02-architecture/SAD.md#L319
     """
     args = _parse(argv)
     return args.handler(args)

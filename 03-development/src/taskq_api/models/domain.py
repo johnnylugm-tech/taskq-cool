@@ -1,6 +1,6 @@
 """Plain data types. [FR-01]
 
-Citations: 02-architecture/SAD.md#L137
+Citations: 02-architecture/SAD.md#L139
 """
 
 # pragma: no error-handling - declarations or pure logic, no I/O to recover
@@ -17,7 +17,7 @@ LEASE_SECONDS = 30.0
 class TaskStatus(str, Enum):
     """Task states, stored as their lower-case value. [FR-01]
 
-    Citations: 02-architecture/SAD.md#L250
+    Citations: 02-architecture/SAD.md#L252
     """
 
     PENDING = "pending"
@@ -31,7 +31,7 @@ class TaskStatus(str, Enum):
 class Scope(str, Enum):
     """API key scopes, stored as their lower-case value. [FR-03]
 
-    Citations: SPEC.md#L105; 02-architecture/SAD.md#L137
+    Citations: SPEC.md#L105; 02-architecture/SAD.md#L139
     """
 
     READ = "read"
