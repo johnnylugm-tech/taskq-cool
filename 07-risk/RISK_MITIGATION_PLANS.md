@@ -97,7 +97,7 @@ Owner is the role "Project owner"; no individual has been assigned in the reposi
 ### R10: Connection pool exhaustion
 
 - Score: 3 x 3 = 9 (HIGH); residual 2 x 3 = 6; status Closed
-- Strategy: Mitigate: pool_pre_ping and a fixed worker count. Behaviour under load is tracked as R21
+- Strategy: Mitigate: pool_pre_ping and a fixed worker count. Behaviour under load was measured with R21
 - Action: Pool use was measured with R21 on 2026-12-29: at most 15 connections per process, no checkout timeout up to 100 concurrent requests
 - Verification: No pool timeout in the load run
 - Contingency: Raise TASKQ_DB_POOL_SIZE or lower TASKQ_MAX_CONCURRENT
@@ -131,7 +131,7 @@ Owner is the role "Project owner"; no individual has been assigned in the reposi
 
 - Score: 3 x 3 = 9 (HIGH); residual 2 x 3 = 6; status Closed
 - Strategy: Mitigate: measured on PostgreSQL; deploy within the conditions below
-- Action: Deploy with a round trip from the application to PostgreSQL of at most 0.5 ms; add server processes when one averages more than about 5 concurrent requests; measure again on the production host
+- Action: Deploy with a round trip from the application to PostgreSQL of at most 0.25 ms, or confirm a longer one (up to 0.5 ms) by measuring on the production host; add server processes when one averages more than about 5 concurrent requests, keeping processes x 15 within the connections the database can give (with the PostgreSQL default max_connections of 100, at most 6 processes; calculated, 6 was not run); measure again on the production host
 - Verification: Results recorded against the NFR-01 limits
 - Contingency: Reduce the database round trips of a read request (22 client messages counted per GET)
 - Owner: Project owner
@@ -144,17 +144,21 @@ Measured on 2026-12-29: 10,000 tasks, PostgreSQL 16, pg8000 1.31.8, one server p
 | Concurrent requests | PostgreSQL get / list | SQLite get / list |
 |---|---|---|
 | 1 | 2-3 / about 3 (application and database both in containers) | 1.3 / 1.8 |
-| 5 | 11 / 14 | 8 / 10 |
+| 5 | 11-13 / 14-16 | 7-9 / 10-13 |
 | 10 | 28-31 / 33-37 | 19-22 / 35-46 |
-| 20 | 48-52 / 61-67 | 54 / 92 |
-| 50 | 127-137 / 169-178 | 111-115 / 301-322 |
+| 20 | 48-52 / 61-67 | 54-57 / 90-93 |
+| 50 | 127-137 / 169-178 | 111-115 / 299-322 |
 
-- No request failed, up to 100 concurrent requests. One process served about 400-570 requests per second on PostgreSQL, limited by application CPU. Four processes at 20 concurrent: 30 / 29. Application and database in a 2 CPU Linux container, 10 concurrent: get 43.
+- Left out of the table: runs over HTTP whose load generator was a single Python process gave 330-580 (get or list) at 50 concurrent; they were taken as limited by the generator.
+- With one process no request failed, up to 100 concurrent requests. One process served about 400-570 requests per second on PostgreSQL, limited by application CPU. Four processes at 20 concurrent: 30 / 29. Application and database in a 2 CPU Linux container, 10 concurrent: get 43.
 - With background runs and 5 concurrent requests: 17 / 21.
 - 20 concurrent requests sharing one API key: p95 105-141, because the rate bucket row is locked in turn.
-- Added network delay (Linux netem, CPU kept awake), sequential get p95: 0.25 ms gives 11, 0.5 ms gives 17, 1 ms gives 28. At 2 ms it was not measured reliably; from 22 messages per request it would be about 47. With an idle virtual machine the 0.5 ms figure was about 38, a wake-up effect whose size on a production host is unknown.
+- Added network delay (Linux netem), sequential get p95. Virtual machine otherwise idle: 0.25 ms gives 27-29, 0.5 ms gives 37-39 (over the limit), 1 ms gives 55. CPU kept awake by low priority busy loops: 11, 17 and 28. The difference is taken to be a wake-up effect; its size on a production host is unknown. At 2 ms it was not measured reliably; from 22 messages per request it would be about 47 with the CPU awake.
 - Connection pool: 5 plus 10 overflow per process. Peak in use was 15 from about 20 concurrent requests; up to 100 concurrent no checkout timed out (limit 30 s).
-- Not measured: a real network between hosts, more than 10,000 rows, several processes with background runs or shutdown (the run queue and TASKQ_MAX_CONCURRENT are per process), a slow database with a full pool.
+- Several processes (uvicorn --workers 4; the run queue and TASKQ_MAX_CONCURRENT are per process): 10 concurrent run requests for each of 30 tasks gave no overlapping runs (one run under heavier load accepted 3 tasks a second time, after their first run had ended); a burst of 20 admitted exactly 20 of 300 requests; 40 running tasks were deleted with no result left behind; on SIGTERM or SIGINT all 80 accepted runs finished, and with TASKQ_DRAIN_TIMEOUT=2 and 5 s commands all became interrupted; no task stayed reserved.
+- max_connections 100 with 200 concurrent requests: 4 processes had no error; 8 processes answered many requests with 503, and every refused run left its task pending.
+- These several-process checks were run once by script and are not in the test suite.
+- Not measured: a real network between hosts, more than 10,000 rows, 6 processes at the connection limit, one of several processes being killed, several application hosts, a slow database with a full pool.
 
 ### R22: Verification gaps: two test cases without functions, 8 deferred criteria, pragma exemptions, migrations outside import contracts, no branch coverage
 

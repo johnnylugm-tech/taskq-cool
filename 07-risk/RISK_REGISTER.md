@@ -28,7 +28,7 @@ Likelihood (L) and impact (I) are 1-5; score = L x I. HIGH >= 9, MEDIUM 5-8, LOW
 | R7 | Swallowed CancelledError hangs shutdown | Reliability | 3 | 3 | 9 | HIGH | 1 x 3 = 3 | Closed | Mitigate: re-raise, with test assertions. Code-reading note, not reproduced: runner.py#L103-L104 suppresses CancelledError after completion.cancel() and could absorb an outer cancel arriving at that await |
 | R8 | Task timeout leaves an orphan process | Reliability | 3 | 3 | 9 | HIGH | 1 x 3 = 3 | Closed | Mitigate: kill the process group and reap with a bound. The reader-error path is tracked as R14 |
 | R9 | Migration forgotten after deployment | Operational | 3 | 4 | 12 | HIGH | 2 x 3 = 6 | Closed | Detect: /readyz fails closed when the revision is not head |
-| R10 | Connection pool exhaustion | Capacity | 3 | 3 | 9 | HIGH | 2 x 3 = 6 | Closed | Mitigate: pool_pre_ping and a fixed worker count. Behaviour under load is tracked as R21 |
+| R10 | Connection pool exhaustion | Capacity | 3 | 3 | 9 | HIGH | 2 x 3 = 6 | Closed | Mitigate: pool_pre_ping and a fixed worker count. Behaviour under load was measured with R21 |
 | R11 | Incompatible licence from a transitive dependency | Compliance | 3 | 3 | 9 | HIGH | 1 x 3 = 3 | Closed | Detect: lock file and full-tree licence test |
 | R12 | Rate-bucket race over-admits | Concurrency | 3 | 2 | 6 | MEDIUM | 1 x 2 = 2 | Closed | Avoid: one transaction with a write-locking upsert |
 | R13 | TASKQ_RATE_PER_SEC <= 0 is not validated: 0 turns 429 into 500 | Availability | 2 | 3 | 6 | MEDIUM | 2 x 3 = 6 | Open | Mitigate: reject values <= 0 in load_settings. Findings: service/ratelimit.py#1, service/ratelimit.py#2, service/ratelimit.py#3 |
