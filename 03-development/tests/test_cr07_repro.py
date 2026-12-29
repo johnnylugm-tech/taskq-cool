@@ -98,6 +98,8 @@ def test_cr07_task_is_freed_and_runs_on_retry(env):
         assert env.status(task_id) == TaskStatus.INTERRUPTED
         assert env.result_rows(task_id) == 0, "a refused run must not start"
         await run_task(lambda: session_scope(env.factory), executor, task_id)
+        # Before drain: its short timeout must not be what times the command.
+        await _eventually(lambda: env.status(task_id) == TaskStatus.DONE, "the retry")
 
     _drive(env, body)
 
@@ -170,6 +172,7 @@ def test_cr07_waiting_release_holds_no_worker(env, monkeypatch, caplog):
 def test_cr07_drain_waits_for_the_release(env):
     task_id = _idle_task(env)
     attempts = _refuse_release(env, 3)
+    env.executor._drain_timeout = 10.0  # it returns as soon as the release ends
 
     _drive(env, lambda executor: _refused_run(env, executor, task_id))
 
