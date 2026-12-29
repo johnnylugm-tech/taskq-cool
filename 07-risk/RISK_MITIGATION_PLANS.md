@@ -98,7 +98,7 @@ Owner is the role "Project owner"; no individual has been assigned in the reposi
 
 - Score: 3 x 3 = 9 (HIGH); residual 2 x 3 = 6; status Closed
 - Strategy: Mitigate: pool_pre_ping and a fixed worker count. Behaviour under load is tracked as R21
-- Action: Measure pool use at the configured concurrency (with R21)
+- Action: Pool use was measured with R21 on 2026-12-29: at most 15 connections per process, no checkout timeout up to 100 concurrent requests
 - Verification: No pool timeout in the load run
 - Contingency: Raise TASKQ_DB_POOL_SIZE or lower TASKQ_MAX_CONCURRENT
 - Owner: Project owner
@@ -129,14 +129,32 @@ Owner is the role "Project owner"; no individual has been assigned in the reposi
 
 ### R21: No concurrency or PostgreSQL performance measurement
 
-- Score: 3 x 3 = 9 (HIGH); residual 3 x 3 = 9; status Open
-- Strategy: Mitigate: load and integration run on PostgreSQL
-- Action: Measure p95 with concurrent requests on PostgreSQL
+- Score: 3 x 3 = 9 (HIGH); residual 2 x 3 = 6; status Closed
+- Strategy: Mitigate: measured on PostgreSQL; deploy within the conditions below
+- Action: Deploy with a round trip from the application to PostgreSQL of at most 0.5 ms; add server processes when one averages more than about 5 concurrent requests; measure again on the production host
 - Verification: Results recorded against the NFR-01 limits
-- Contingency: Limit deployment to the measured SQLite sequential profile
+- Contingency: Reduce the database round trips of a read request (22 client messages counted per GET)
 - Owner: Project owner
-- Deadline: 2027-01-15 (proposed)
-- Citations: RELEASE_NOTES.md#L56
+- Deadline: Done 2026-12-29 (closed by the project owner)
+- Interpretation (project owner, 2026-12-29): NFR-01 states no concurrency, so its limits apply to sequential requests
+- Citations: SPEC.md#L177-L181; 03-development/tests/integration/test_nfr_performance.py
+
+Measured on 2026-12-29: 10,000 tasks, PostgreSQL 16, pg8000 1.31.8, one server process, p95 in ms. Limits: get one task 30, list 50 tasks 80. The host was a developer Mac (M3 Ultra) with a 2 CPU Docker virtual machine; each cell was run once or twice. The scripts were not committed.
+
+| Concurrent requests | PostgreSQL get / list | SQLite get / list |
+|---|---|---|
+| 1 | 2-3 / about 3 (application and database both in containers) | 1.3 / 1.8 |
+| 5 | 11 / 14 | 8 / 10 |
+| 10 | 28-31 / 33-37 | 19-22 / 35-46 |
+| 20 | 48-52 / 61-67 | 54 / 92 |
+| 50 | 127-137 / 169-178 | 111-115 / 301-322 |
+
+- No request failed, up to 100 concurrent requests. One process served about 400-570 requests per second on PostgreSQL, limited by application CPU. Four processes at 20 concurrent: 30 / 29. Application and database in a 2 CPU Linux container, 10 concurrent: get 43.
+- With background runs and 5 concurrent requests: 17 / 21.
+- 20 concurrent requests sharing one API key: p95 105-141, because the rate bucket row is locked in turn.
+- Added network delay (Linux netem, CPU kept awake), sequential get p95: 0.25 ms gives 11, 0.5 ms gives 17, 1 ms gives 28. At 2 ms it was not measured reliably; from 22 messages per request it would be about 47. With an idle virtual machine the 0.5 ms figure was about 38, a wake-up effect whose size on a production host is unknown.
+- Connection pool: 5 plus 10 overflow per process. Peak in use was 15 from about 20 concurrent requests; up to 100 concurrent no checkout timed out (limit 30 s).
+- Not measured: a real network between hosts, more than 10,000 rows, several processes with background runs or shutdown (the run queue and TASKQ_MAX_CONCURRENT are per process), a slow database with a full pool.
 
 ### R22: Verification gaps: two test cases without functions, 8 deferred criteria, pragma exemptions, migrations outside import contracts, no branch coverage
 
@@ -154,7 +172,7 @@ Owner is the role "Project owner"; no individual has been assigned in the reposi
 | ID | Level | Action | Verification | Owner | Deadline |
 |---|---|---|---|---|---|
 | R2 | MEDIUM | Keep the SQL concatenation scan and injection test in each release | Scan has 0 hits | Project owner | Ongoing |
-| R12 | MEDIUM | Keep the concurrency tests; repeat on PostgreSQL with R21 | test_fr05.py#L260 passes | Project owner | Ongoing |
+| R12 | MEDIUM | Keep the concurrency tests; the exact limit is also tested on PostgreSQL since CR-08 | test_fr05.py#L260 and tests_postgres pass | Project owner | Ongoing |
 | R13 | MEDIUM | Raise at startup when TASKQ_RATE_PER_SEC <= 0 | Test: load_settings rejects 0 and negative values | Project owner | 2027-01-15 (proposed) |
 | R14 | MEDIUM | In the finally block, kill when process.returncode is None | Test: a raising reader leaves no live child | Project owner | 2027-01-15 (proposed) |
 | R15 | MEDIUM | Set correlation_id_var in _handle_unexpected | Test: the 500 log record field equals the response id | Project owner | 2027-02-15 (proposed) |
