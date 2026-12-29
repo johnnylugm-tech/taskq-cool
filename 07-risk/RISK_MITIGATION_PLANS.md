@@ -118,20 +118,20 @@ Owner is the role "Project owner"; no individual has been assigned in the reposi
 
 ### R18: Task stays reserved (409) after a process kill, a shutdown while the database is away, or terminal writes that keep failing; queued work is lost on restart
 
-- Score: 3 x 3 = 9 (HIGH); residual 3 x 3 = 9; status Open
-- Strategy: Decide on OI-10, then mitigate or formally accept
-- Action: Decide OI-10: design a stale-reservation recovery or accept it and document the delete procedure
-- Verification: Decision recorded in ADR; if implemented, a kill-and-restart test passes
-- Contingency: Delete the stuck task and create it again
+- Score: 3 x 3 = 9 (HIGH); residual 3 x 2 = 6; status Open
+- Strategy: Mitigate (owner decision on OI-10, 2026-12-29): reservations expire unless renewed, and a watchdog stops commands their server no longer covers (CR-09, ADR-014). Stays Open until the owner decides to close
+- Action: Stop every server before upgrading to v4. What remains: queued work is still lost on restart; an abandoned task keeps its status until it is run again; a database outage longer than 25 s stops running commands; commands run unguarded while no watchdog can be started
+- Verification: CR-09, 2026-12-29: kill -9, Ctrl-C, a frozen server and database outages were run against real servers on SQLite, PostgreSQL 16 and Linux with no overlapping execution (before the review fixes); the tests in test_fr02.py, test_fr08.py and tests_postgres cover the final code and passed in CI on 9cceecf
+- Contingency: Run the task again once its lease (30 s) has run out
 - Owner: Project owner
 - Deadline: 2027-01-15 (proposed)
-- Citations: 02-architecture/SAD.md#L242, #L318; 02-architecture/adr/ADR.md#L155; RELEASE_NOTES.md#L49, #L53
+- Citations: 02-architecture/SAD.md#L244, #L320; 02-architecture/adr/ADR.md#L155; RELEASE_NOTES.md#L49, #L53
 
 ### R21: No concurrency or PostgreSQL performance measurement
 
 - Score: 3 x 3 = 9 (HIGH); residual 2 x 3 = 6; status Closed
 - Strategy: Mitigate: measured on PostgreSQL; deploy within the conditions below
-- Action: Deploy with a round trip from the application to PostgreSQL of at most 0.25 ms, or confirm a longer one (up to 0.5 ms) by measuring on the production host; add server processes when one averages more than about 5 concurrent requests, keeping processes x 15 within the connections the database can give (with the PostgreSQL default max_connections of 100, at most 6 processes; calculated, 6 was not run); measure again on the production host
+- Action: Deploy with a round trip from the application to PostgreSQL of at most 0.25 ms, or confirm a longer one (up to 0.5 ms) by measuring on the production host; add server processes when one averages more than about 5 concurrent requests, keeping processes x 16 (CR-09 adds one renewal connection per process) within the connections the database can give (with the PostgreSQL default max_connections of 100, at most 6 processes; calculated, not run since CR-09); measure again on the production host
 - Verification: Results recorded against the NFR-01 limits
 - Contingency: Reduce the database round trips of a read request (22 client messages counted per GET)
 - Owner: Project owner
