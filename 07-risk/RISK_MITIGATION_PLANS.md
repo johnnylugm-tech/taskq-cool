@@ -8,13 +8,13 @@ Owner is the role "Project owner"; no individual has been assigned in the reposi
 
 ### R1: v3 data migration loses data
 
-- Score: 3 x 4 = 12 (HIGH); residual 2 x 4 = 8; status Open
-- Strategy: Mitigate: column-by-column round-trip test; add a PostgreSQL run
+- Score: 3 x 4 = 12 (HIGH); residual 2 x 4 = 8; status Closed
+- Strategy: Mitigate: column-by-column round-trip test on SQLite and PostgreSQL
 - Action: Run the upgrade/downgrade round trip against PostgreSQL; back up the database before any v3 upgrade or downgrade; before a downgrade, check stored output tails for NUL in rows written before 2d29001
 - Verification: Column-by-column comparison passes on PostgreSQL
 - Contingency: Restore the backup
 - Owner: Project owner
-- Deadline: 2027-01-15 (proposed)
+- Deadline: Done 2026-12-29 (closed by the project owner)
 - Citations: SPEC.md#L391; 03-development/src/migrations/versions/v3_split_results.py#L75-L106; 03-development/tests/test_fr07.py#L331. The tests in test_fr07.py use a SQLite file (test_fr07.py#L101). Since CR-08 the PostgreSQL statements (v3_split_results.py#L32-L43, #L60-L71) are exercised too: 03-development/tests_postgres/test_postgres_migrations.py#L53 compares every column after a round trip and passed on PostgreSQL 16 in CI run 52349152549 (2026-12-28, commit 171e647)
 
 ### R3: API key disclosure

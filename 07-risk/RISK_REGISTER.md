@@ -19,7 +19,7 @@ Likelihood (L) and impact (I) are 1-5; score = L x I. HIGH >= 9, MEDIUM 5-8, LOW
 
 | ID | Risk | Category | Likelihood | Impact | Score | Level | Residual (L x I) | Status | Mitigation approach |
 |---|---|---|---|---|---|---|---|---|---|
-| R1 | v3 data migration loses data | Data integrity | 3 | 4 | 12 | HIGH | 2 x 4 = 8 | Open | Mitigate: column-by-column round-trip test; add a PostgreSQL run |
+| R1 | v3 data migration loses data | Data integrity | 3 | 4 | 12 | HIGH | 2 x 4 = 8 | Closed | Mitigate: column-by-column round-trip test on SQLite and PostgreSQL. Still back up before any v3 upgrade or downgrade |
 | R2 | SQL injection | Security | 2 | 4 | 8 | MEDIUM | 1 x 4 = 4 | Closed | Avoid: ORM and bound parameters only; literal migration SQL |
 | R3 | API key disclosure | Security | 3 | 4 | 12 | HIGH | 1 x 4 = 4 | Closed | Mitigate: SHA-256 storage, constant-time compare, plaintext printed once |
 | R4 | 403 reveals whether a resource exists | Security | 3 | 3 | 9 | HIGH | 1 x 3 = 3 | Closed | Avoid: authorize before any resource lookup |
